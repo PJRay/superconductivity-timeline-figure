@@ -27,8 +27,6 @@ TODO: Describe the purpose and scope of the figure.
 The main file to compile is `Superconductivity_Timeline_figure.tex`. 
 This file calls the LaTeX background files, and the version of the figure file that is the most up to date. 
 
-Compile this file with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages.
-
 ### Figure version files
 Each of the individual files named like `SCtimeline_YYYYversionN.tex` are significant versions of the figure. 
 They are kept in history as different files, since I have used the major versions in different places, and hence want to be able to reproduce the older versions once in a while. 
@@ -48,9 +46,12 @@ The other few files in this directory contain different guides and notes that I 
 The file `how_to_crop_and_convert_PDF_with_figure.txt` contains commands that I typically use to convert the PDF produced by LaTeX, into different file formats for sharing (for example an SVG version that I can put on WikiMedia Commons). 
 The file `git_workflow_cheat_sheet.txt` contains simple copy/paste commands for myself to put into a Bash terminal, to keep this Github repository up to date. 
 
+
 ## Compilation
 
-TODO: Document the commands and tools required to compile the figure.
+Compile the standalone file (`Superconductivity_Timeline_figure.tex`) with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages. 
+
+You can use the suggested conversion commands listed in the `how_to_crop_and_convert_PDF_with_figure.txt` file to get other file format versions of the output, after that.
 
 
 ## Version history
