@@ -1,81 +1,64 @@
 Git workflow cheat sheet — Superconductivity Timeline Figure
 ==============================================================
-
 Run these commands in your Bash terminal from the project folder:
-
   /mnt/c/Onlime Sync/latex/SC_timeline_standalone_figure
 
 If you are not already in that folder, run:
-
   cd "/mnt/c/Onlime Sync/latex/SC_timeline_standalone_figure"
 
 
 1. CHECK WHICH FILES HAVE CHANGED
 ---------------------------------
-
-  git status
-
 Shows which files have changed, which are new, which are staged for the next commit, and which are ignored/untracked. Run this often.
+  git status
 
 
 2. REVIEW CHANGES TO FILES ALREADY TRACKED BY GIT
 -------------------------------------------------
-
-  git diff
-
 Shows the actual line-by-line changes to tracked files that have not yet been staged. It does not show changes to new, untracked files.
+  git diff
 
 
 3. STAGE ONE SPECIFIC FILE
 --------------------------
-
+Marks changes to this file for inclusion in your next commit. Replace the filename with the file you actually changed.
   git add SCtimeline_2026version6.tex
 
-Marks changes to this file for inclusion in your next commit. Replace the filename with the file you actually changed.
-
 For example:
-
   git add README.md
   git add macros.tex
 
 
 4. STAGE ALL NON-IGNORED CHANGES
 --------------------------------
-
-  git add .
-
 Stages all new and modified files under the current project folder, except files excluded by .gitignore. Review the staged files with 'git status' before committing.
+  git add .
 
 
 5. REVIEW THE CHANGES THAT ARE STAGED FOR COMMIT
 ------------------------------------------------
-
-  git diff --cached
-
 Shows the line-by-line changes that are currently staged and will be included in the next commit. This is useful before you commit.
+  git diff --cached
 
 
 6. SAVE A SNAPSHOT IN GIT HISTORY (COMMIT)
 ------------------------------------------
-
-  git commit -m "Update timeline data points"
-
 Creates a local snapshot of the staged changes, with a short message describing what you changed. Edit the message inside the quotation marks to suit the changes.
+  git commit -m "Update timeline data points"
 
 A commit is saved in your local Git repository. It is not uploaded to GitHub until you push it.
 
 
 7. UPLOAD YOUR COMMITS TO GITHUB
 --------------------------------
-
+Uploads your local commits to the connected GitHub repository. Use this after committing when you want your changes backed up on GitHub.
   git push
 
-Uploads your local commits to the connected GitHub repository. Use this after committing when you want your changes backed up on GitHub.
+
 
 
 A TYPICAL WORKFLOW AFTER EDITING YOUR LATEX FILES
 -------------------------------------------------
-
 Copy and run these commands one at a time:
 
   git status
@@ -91,6 +74,8 @@ Before running the commit command, replace "Describe your changes here" with a m
   git commit -m "Correct timeline data and references"
 
 If 'git status' says there is nothing to commit, there may be no new changes to save, or you may not have staged any changes.
+
+
 
 
 IMPORTANT NOTES
