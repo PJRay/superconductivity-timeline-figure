@@ -1,0 +1,63 @@
+First, we have generated the figure on a page in the PDF file named Superconductivity_Timeline_figure.pdf.
+We want to crop that page so it just has a nice margin around the figure, and everything else is gone. This is done with the pdfcrop exe (installed by miktex, requires that perl - just get strawberry perl - is installed):
+
+  in windows cmd:
+  pdfcrop --hires --margin 1 Superconductivity_Timeline_figure.pdf Superconductivity_Timeline_figure_cropped.pdf
+  
+Now, I can convert that figure to formats I want:
+
+SVG (using pdftocairo, another install from miktex) note though that this one turns text into paths - it forces things to look right, but stops other people from editing the text later...:
+  pdftocairo -svg Superconductivity_Timeline_figure_cropped.pdf Superconductivity_Timeline_figure_converted.svg
+
+instead doing the conversion with inkscape like this, should keep the text:
+  "C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_cropped.pdf --export-type=svg --export-filename=Superconductivity_Timeline_figure_converted_withtext.svg --export-text-to-path=false
+
+PNG at 900 DPI (using Ghostscript):
+  "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_converted.png Superconductivity_Timeline_figure_cropped.pdf
+
+to keep transparency:
+  "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_converted_transp.png Superconductivity_Timeline_figure_cropped.pdf
+
+
+
+
+The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version is the one I put on Wikipedia in June 2026!
+
+
+last run of each of the different types (note that I deleted the non-cropped PDF files afterwards):
+
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground.pdf   Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_cropped.pdf
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground.pdf Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_cropped.pdf
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground.pdf    Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground_cropped.pdf
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground.pdf  Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground_cropped.pdf
+
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_cropped.pdf   --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_withtext.svg --export-text-to-path=false
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_cropped.pdf --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_withtext.svg --export-text-to-path=false
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground.pdf            --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground_withtext.svg --export-text-to-path=false
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground.pdf          --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground_withtext.svg --export-text-to-path=false
+
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground.png   Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground.png Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground.png    Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground.png  Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground_cropped.pdf
+
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_transp.png   Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_transp.png Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground_transp.png    Superconductivity_Timeline_figure_2026vs4-noPressure-greyBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground_transp.png  Superconductivity_Timeline_figure_2026vs4-withPressure-greyBackground_cropped.pdf
+
+
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground.pdf    Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_cropped.pdf
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground.pdf  Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_cropped.pdf
+
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground.pdf            --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_withtext.svg --export-text-to-path=false
+"C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground.pdf          --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_withtext.svg --export-text-to-path=false
+
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground.png    Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground.png  Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_cropped.pdf
+
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_transp.png    Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_transp.png  Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_cropped.pdf
+
+
+

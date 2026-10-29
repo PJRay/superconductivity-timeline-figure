@@ -1,0 +1,848 @@
+%   Superconductor Timeline Figure (PSTricks)
+%   ========================================================================================================================
+%   Version:       2026 version 2
+%   Last update:   May 1, 2026
+%   Author:        Pia Jensen Ray
+%
+%   DESCRIPTION
+%   ------------------------------------------------------------------------------------------------------------------------
+%   This file generates a fully self-contained PSTricks figure showing the historical development of superconducting materials, 
+%   plotting critical temperature Tc [K] versus discovery/publication year.
+%
+%   The figure includes:
+%     - Multiple superconductor families (BCS, cuprates, pnictides, etc.)
+%     - Custom markers and colors per material class
+%     - Optional pressure annotations
+%     - Nonlinear axes with visual "cut" indicators
+%     - Optional internal legend
+%     - Language-dependent labels (English / Danish)
+%
+%   This is not a static figure: it is a configurable plotting system designed for reuse in papers, slides, and the PhD thesis.
+%
+%   HOW TO USE
+%   ------------------------------------------------------------------------------------------------------------------------
+%   This file is intended to be included via:
+%       \input{fig/SCtimeline_2026version2.tex}
+%   Before inclusion, define configuration macros (see below).
+%
+%   USER CONFIGURATION OPTIONS
+%   ------------------------------------------------------------------------------------------------------------------------
+%   \inclusiontype       "standalone" or "in_thesis"       Controls bounding box and margins
+%   \languagesetting     "english" (default) or "danish"   Switches all axis labels and annotations
+%   \showlegendsetting   "yes" or "no"                     Enables/disables legend inside the plot
+%   \ShowPressureValues  "true" (default) or "false"       true → show explicit pressure values (e.g. @155 GPa); false → replace with "*" marker only
+%   \smallersizenumber   integer (default = 1)             Controls size reduction for tick labels
+%   \smallestsizenumber  integer (default = 2)             Controls size reduction for point labels
+%
+%   REQUIRED EXTERNAL DEFINITIONS
+%   ------------------------------------------------------------------------------------------------------------------------
+%   The following must be defined BEFORE inclusion:
+%     - Color scheme:  \SCtimelineBCSCOLOR, \SCtimelineCUPRATECOLOR, ... (see example block in main document)
+%     - PSTricks-related macros:  \standardLW, \standardLWsmall, \standardLWbig, \psaxeslinewidth, \psarrowinset, \psarrowsize, ...
+%     - Optional:  \SCtimelineStandardGridColor (overrides default grid color if defined)
+%
+%   AXIS CONVENTION
+%   ------------------------------------------------------------------------------------------------------------------------
+%   The axes use piecewise linear (non-uniform) scaling. No data is omitted; instead, the scale (slope) changes at specific points 
+%   (marked with "cut" markers) to accommodate a wide range of values.
+%
+%   x-axis: Year
+%     0     →  1900
+%     1     →  1940
+%     2     →  1980 (change of scale)
+%     3-11  →  1985-2025 (linear, finer resolution)
+%
+%   y-axis: Critical temperature Tc [K]
+%     0-100    →  linear (0-40 K)
+%     125      →  change of scale (~50 K)
+%     150-250  →  compressed linear scale up to 300 K
+%
+%   STRUCTURE OF THIS FILE
+%   ------------------------------------------------------------------------------------------------------------------------
+%     1. Global settings and helper macros
+%     2. Language-dependent text definitions
+%     3. Grid and axes construction
+%     4. Reference temperature markers (He, N2, room T, etc.)
+%     5. Lines connecting material families
+%     6. Point definitions (grouped by material class)
+%     7. Optional legend
+%
+%   ADDING / MODIFYING DATA
+%   ------------------------------------------------------------------------------------------------------------------------
+%   New superconductors can be added by inserting the following line, if the family is already defined:
+%       \rput(x,y){ \superconductordot \uput[...]...{label} }
+%   
+%   Notes:
+%     - Coordinates (x,y) must follow the custom axis scaling
+%     - Use \pressure{...} for pressure annotations
+%     - Use \contouredlabel{} for readability on dense regions
+%
+%   DESIGN NOTES
+%   ------------------------------------------------------------------------------------------------------------------------
+%   - Labels use a white contour to improve readability on colored markers
+%   - Marker shapes encode material classes (circle, diamond, square, etc.)
+%   - Grid is manually constructed to ensure consistent dot spacing
+%   - Figure is optimized for print (thesis) and standalone export
+%
+%   KNOWN LIMITATIONS
+%   ------------------------------------------------------------------------------------------------------------------------
+%   - Coordinates are hardcoded (no automatic scaling)
+%   - Axis breaks require manual consistency when adding data
+%   - PSTricks dependency requires dvips / XeLaTeX workflow
+%
+%   CHANGELOG
+%   ------------------------------------------------------------------------------------------------------------------------
+%   Notes:
+%     - The figure evolved from a static MSc figure into a configurable PSTricks-based plotting system
+%     - Retracted or controversial results (e.g. C-S-H room-temperature claim) are intentionally excluded or marked accordingly
+%     - The figure is continuously updated as new superconducting materials are reported in the literature
+%  
+%   2015 (MSc thesis version — original implementation):
+%     - First complete version of the superconductivity timeline figure
+%     - Linear PSTricks implementation with:
+%         * Basic grid and axis system
+%         * Manual placement of all labels and annotations
+%     - Included major superconductor classes known at the time:
+%         * BCS, cuprates, heavy fermions, iron-based SCs, fullerenes
+%     - Pressure values written explicitly in labels (no abstraction)
+%     - No configurability (single layout, English-only)
+%     - Axis range limited to ~200 K
+%
+%   2020 versions:
+%     - Transition toward more modular PSTricks structure
+%     - Initial refinements of layout and spacing
+%     - Early experiments with improving axis readability
+%
+%   2021 version:
+%     - Introduced current axis concept:
+%         * Nonlinear axes with visual "cut" indicators
+%         * Extended temperature range beyond 200 K
+%     - Standardized gridline system and tick placement
+%     - Established core geometry still used in later versions
+%
+%   2024 versions (major feature expansion):
+%     - Expanded material coverage:
+%         * Added Kagome superconductors
+%         * Broader inclusion of organic superconductors
+%     - Introduced language switching (English / Danish)
+%     - Improved pressure annotation handling
+%     - General restructuring toward a reusable figure system
+%
+%   2025 v1:
+%     - Migration and cleanup for PhD thesis usage
+%     - Improved consistency in layout and labeling
+%
+%   2025 v2:
+%     - Added Zhou2025 results (nickelate developments)
+%     - Minor axis and alignment refinements
+%
+%   2025 v3:
+%     - Introduced configurable pressure display:
+%         * Full values vs "*" indicator
+%     - Improved annotation abstraction (\pressure macro)
+%     - Added historical entries (e.g. Weller2005, Hsu2008)
+%
+%   2026 v1:
+%     - Introduced contoured labels (white outline) for improved readability
+%     - Significant visual polish in dense regions
+%     - Expanded nickelate family representation
+%     - Updated hydride entries and annotations
+%     - Improved legend layout and consistency
+%
+%   2026 v2 (current):
+%     - Added extra rotated versions on top to each of the data points defined with \PstPolygon, to close the shapes
+%     - Added Li2026 nickelate result
+%     - Added structured documentation header (usage, options, dependencies)
+%     - Added white background to the axis box
+
+
+
+% Initial settings and macros
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Simple settings of sizes
+\providelength{\plotwidth}           \setlength{\plotwidth}{11cm} % width of the axes only
+\providelength{\MarkerSize}          \setlength{\MarkerSize}{4pt}
+\psset{xunit=0.1111\plotwidth,yunit=0.002941\plotwidth}
+
+% Macro to use for the pressure add-on info on point names:
+\providecommand\ShowPressureValues{true}                     %define default if not already defined
+\ifthenelse{\equal{\ShowPressureValues}{true}}{%             %conditional on whether the option is set
+  %\newcommand\pressure[1]{\smaller[4]\color{black}~@#1}  
+  %\newcommand\pressure[1]{\smaller[3]\color{white!30!black}~[#1]}  
+  %\newcommand\pressure[1]{\textsuperscript{\color{white!30!black}[#1]}}
+  %\newcommand\pressure[1]{\scalebox{0.6}{\color{black}~@#1}}  
+  %\newcommand\pressure[1]{\raisebox{0.5ex}{\scalebox{0.6}{\color{black}~@#1}}}
+  \newcommand\pressure[1]{\raisebox{0.5ex}{\scalebox{0.6}{\color{black}@#1}}}%
+}{%
+  %overwrite the pressure with just an indicator that it's there
+  \newcommand\pressure[1]{\raisebox{0.0ex}{*}}%
+}
+
+% Macro to easily add white contours around black letters, making labels inside the figure easier to read
+\newcommand\contouredlabel[1]{%
+  % Note that this is the same function as the \contouredtext{} defined in my standard macros, but this one makes a smaller outline size!
+  \begingroup
+    \setbox0=\hbox{#1}% measure natural size and baseline
+    \leavevmode
+    % Overlay the contour, but don't contribute size (rlap)
+    \rlap{\pscharpath[fillstyle=solid,fillcolor=Black,linecolor=White,linewidth=1.0pt,strokeopacity=0.5]{\copy0}}%
+    % Now output the real text box so the "hitbox" is correct
+    \box0
+  \endgroup
+}
+
+% Set the figure size depending on whether to use it in the thesis or as a standalone figure
+\ifthenelse{\equal{\inclusiontype}{standalone}}{%
+  \ifthenelse{\equal{\languagesetting}{danish}}{%
+    % Version to use for standalone figure with Danish labels
+    \begin{pspicture}(3,-29.03)(12.95,260)
+    \PSTricksFigureFrame{3,-29.03}{12.95,260}
+  }{%
+    % Version to use for standalone figure with English labels
+    \begin{pspicture}(3.5,-29.03)(12.6,260)
+    \PSTricksFigureFrame{3.5,-29.03}{12.6,260}
+  }
+}{%
+  % Version to use for inclusion in thesis
+  \begin{pspicture}(0.6,-29.030769)(10.45,255)
+  \PSTricksFigureFrame{0.6,-29.030769}{10.45,255}
+}
+
+% Set the figure texts to the language that's wanted (English is default)
+\ifthenelse{\equal{\languagesetting}{danish}}{%
+  % Everything in Danish
+  \def\roomtemptext{stuetemperatur}
+  \def\solidtext{solidt}
+  \def\fluidtext{flydende}
+  \def\yeartext{År}
+  \def\criticaltemptext{Kritisk temperatur {\slshape T}\textsubscript{c} [K]}
+}{%
+  % Standard labels, if nothing else is picked
+  \def\roomtemptext{room {\slshape T}}
+  \def\solidtext{solid}
+  \def\fluidtext{liq.}
+  \def\yeartext{Year}
+  \def\criticaltemptext{Critical temperature {\slshape T}\textsubscript{c} [K]}
+}
+
+% Set the sizes of tickmarks, temperature labels, and point labels, either to \smaller[2] if not set, or \smaller[\smallersizenumber]
+\ifthenelse{\equal{\smallersizenumber}{}}{\def\smallersizenumber{1}}{}
+\ifthenelse{\equal{\smallestsizenumber}{}}{\def\smallestsizenumber{2}}{}
+
+% If the special \SCtimelineStandardGridColor has been defined, use that as the grid line color instead of the standard \gridlinecolor
+\ifdefined\SCtimelineStandardGridColor
+  \let\gridlinecolorSC\SCtimelineStandardGridColor
+  \let\gridlinecolorSCDashes\SCtimelineStandardGridColor
+\else
+  \let\gridlinecolorSC\gridlinecolor
+  \def\gridlinecolorSCDashes{Black!30!White}
+\fi
+
+% If the macro \showlegendinside has been defined, also include a legend inside of the plot
+\ifdefined\showlegendsetting
+  \ifthenelse{\equal{\showlegendsetting}{yes}}{\def\showlegendinside{true}}{\def\showlegendinside{false}}
+\else
+  \def\showlegendinside{false}
+\fi
+
+
+
+% Mark liquid gasses temperatures, etc.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rput(2.1,0){
+  \psset{linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength}
+  
+  \psline{<-}(9.15, 10   )(9.5, 10   )    \uput{3pt}[0](9.5, 10   ){\smaller[\smallersizenumber]\fluidtext~He\strut}
+  \psline{<-}(9.15, 50   )(9.5, 50   )    \uput{3pt}[0](9.5, 50   ){\smaller[\smallersizenumber]\fluidtext~\ce{H_2}\strut}
+  \psline{<-}(9.15,138.25)(9.5,138.25)    \uput{3pt}[0](9.5,138.25){\smaller[\smallersizenumber]\fluidtext~\ce{N_2}\strut}
+  \psline{<-}(9.15,165   )(9.5,165   )    \uput{3pt}[0](9.5,165   ){\smaller[\smallersizenumber]\fluidtext~\ce{CF_4}\strut}
+  \psline{<-}(9.15,194.65)(9.5,194.65)    \uput{3pt}[0](9.5,194.65){\smaller[\smallersizenumber]\solidtext~\ce{CO_2}\strut}
+  
+  \rput(0,3){
+    %moving it up a bit, so RT is kinda between 15 deg C (288 K) and 300 K? for now keeping it at 288
+    %room temperature is 298 K according to most people: https://chemistry.stackexchange.com/questions/125025/what-is-considered-room-temperature-in-celsius
+    %wikipedia says that RT is 296 K: https://simple.wikipedia.org/wiki/Room_temperature#Science
+    \psline{<-}(9.15,244   )(9.5,244   )    \uput{3pt}[0](9.5,244   ){\smaller[\smallersizenumber]\roomtemptext\strut}%    
+  }
+}
+
+
+
+% Fill the background of the axes with white!
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pspolygon[linestyle=none,fillstyle=solid,fillcolor=white](0,0)(11.2,0)(11.2,255)(0,255)(0,0)
+
+
+% Draw gridlines
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+{ \psset{linewidth=\standardLWsmall,linestyle=dotted,linecolor=\gridlinecolorSC,dotsep=\standardgriddot}
+ 
+  % horizontal grid lines 
+  %\psline(0, 25)(11.2, 25)  % 10
+  %\psline(0, 50)(11.2, 50)  % 20
+  %\psline(0, 75)(11.2, 75)  % 30
+  %\psline(0,100)(11.2,100)  % 40
+  %\psline[linestyle=dashed,dash=\standardtightdash,linecolor=\gridlinecolorSCDashes](0,125)(11.2,125)  % 50    cut-line here, so dashed instead
+  %\psline(0,150)(11.2,150)  %100
+  %\psline(0,175)(11.2,175)  %150
+  %\psline(0,200)(11.2,200)  %200
+  %\psline(0,225)(11.2,225)  %250
+  %\psline(0,250)(11.2,250)  %300
+  
+  % vertical grid lines 
+  %\psline( 1,0)( 1,255)  %1940
+  %\psline[linestyle=dashed,dash=\standardtightdash,linecolor=\gridlinecolorSCDashes]( 2,0)( 2,255)  %1980   cut-line here, so dashed instead
+  %\psline( 3,0)( 3,255)  %1985
+  %\psline( 4,0)( 4,255)  %1990
+  %\psline( 5,0)( 5,255)  %1995
+  %\psline( 6,0)( 6,255)  %2000
+  %\psline( 7,0)( 7,255)  %2005
+  %\psline( 8,0)( 8,255)  %2010
+  %\psline( 9,0)( 9,255)  %2015
+  %\psline(10,0)(10,255)  %2020
+  %\psline(11,0)(11,255)  %2025
+  
+  % alternative way of placing the gridlines, to make the dots appear exactly as I want them
+  { \psset{dotsize=\standardLWsmall}
+
+    { \psset{linestyle=solid,linewidth=\standardLWsmall,linecolor=\gridlinecolorSCDashes}
+    
+      % the horizontal special dashed line
+      \def\ygridval{125} \multido{\r=0.2+0.1}{109}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
+      
+      % the vertical special dashed line
+      \def\xgridval{ 2} \multido{\r=5+5}{50}{\rput(\xgridval,\r){\psline(0,-1.25pt)(0,1.25pt)}}
+    }
+    
+    % horizontal grid lines 
+    \def\ygridval{ 25} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 50} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 75} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{100} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    %\def\ygridval{125} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{150} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{175} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{200} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{225} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    \def\ygridval{250} \multido{\r=0.2+0.1}{109}{\psdot(\r,\ygridval)}
+    
+    % vertical grid lines 
+    \def\xgridval{ 1} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}  %\def\xgridval{ 1} \multido{\r=5+5}{50}{\psdot(\xgridval,\r)}
+    %\def\xgridval{ 2} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 3} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 4} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 5} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 6} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 7} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 8} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 9} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{10} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+    \def\xgridval{11} \multido{\r=4.16666666667+4.16666666667}{59}{\psdot(\xgridval,\r)}
+  }
+}
+
+
+% Draw Axes: 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pspolygon[linewidth=\psaxeslinewidth](0,0)(11.2,0)(11.2,255)(0,255)(0,0)
+
+{ \small % FontSizeXYlabel
+  \uput{17pt}[-90](5.2,0){\yeartext} % x-Label
+  \uput{25pt}[180](0,117.5){\rput{90}(0,0){\criticaltemptext}}  % y-Label   127.5 ?
+}
+
+
+% Insert little symbols to show where the axes change
+\newcommand\cutlines{%
+  \rput{25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,1.5pt)(3.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,-1.5pt)(2.5pt,-1.5pt)
+  }
+}
+\newcommand\cutlinesx{%
+  \rput{-25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,1.5pt)(2.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,-1.5pt)(3.5pt,-1.5pt)
+  }
+}
+
+\rput{90}(2,0){\cutlinesx}%\small$\approx$}
+\rput{90}(2,255){\cutlinesx}%\small$\approx$}
+\rput(0,125){\cutlines}%\small$\approx$}
+\rput(11.2,125){\cutlines}%\small$\approx$}
+
+
+% Draw Ticks:
+% x-Ticks:
+\rput(1,0){\xTick}
+%\rput(2,0){\xTick}
+\rput(3,0){\xTick}
+\rput(4,0){\xTick}
+\rput(5,0){\xTick}
+\rput(6,0){\xTick}
+\rput(7,0){\xTick}
+\rput(8,0){\xTick}
+\rput(9,0){\xTick}
+\rput(10,0){\xTick}
+\rput(11,0){\xTick}
+% x-Ticks:
+\rput(1,255){\xTickminus}
+%\rput(2,255){\xTickminus}
+\rput(3,255){\xTickminus}
+\rput(4,255){\xTickminus}
+\rput(5,255){\xTickminus}
+\rput(6,255){\xTickminus}
+\rput(7,255){\xTickminus}
+\rput(8,255){\xTickminus}
+\rput(9,255){\xTickminus}
+\rput(10,255){\xTickminus}
+\rput(11,255){\xTickminus}
+% y-Ticks:
+\rput(0,25){\yTick}
+\rput(0,50){\yTick}
+\rput(0,75){\yTick}
+\rput(0,100){\yTick}
+%\rput(0,125){\yTick}
+\rput(0,150){\yTick}
+\rput(0,175){\yTick}
+\rput(0,200){\yTick}
+\rput(0,225){\yTick}
+\rput(0,250){\yTick}
+% y-Ticks:
+\rput(11.2,25){\yTickminus}
+\rput(11.2,50){\yTickminus}
+\rput(11.2,75){\yTickminus}
+\rput(11.2,100){\yTickminus}
+%\rput(11.2,125){\yTickminus}
+\rput(11.2,150){\yTickminus}
+\rput(11.2,175){\yTickminus}
+\rput(11.2,200){\yTickminus}
+\rput(11.2,225){\yTickminus}
+\rput(11.2,250){\yTickminus}
+
+{ \smaller[\smallersizenumber] % FontSizeTickLabels
+% Draw x-Labels: ----
+\uput{4pt}[-90](0,0){1900}
+\uput{4pt}[-90](1,0){1940}
+\uput{4pt}[-90](2,0){1980}
+\uput{4pt}[-90](3,0){1985}
+\uput{4pt}[-90](4,0){1990}
+\uput{4pt}[-90](5,0){1995}
+\uput{4pt}[-90](6,0){2000}
+\uput{4pt}[-90](7,0){2005}
+\uput{4pt}[-90](8,0){2010}
+\uput{4pt}[-90](9,0){2015}
+\uput{4pt}[-90](10,0){2020}
+\uput{4pt}[-90](11,0){2025}
+% Draw y-Labels: ----
+\uput{4pt}[180](0,0){0}
+\uput{4pt}[180](0,25){10}
+\uput{4pt}[180](0,50){20}
+\uput{4pt}[180](0,75){30}
+\uput{4pt}[180](0,100){40}
+\uput{4pt}[180](0,125){50}
+\uput{4pt}[180](0,150){100}
+\uput{4pt}[180](0,175){150}
+\uput{4pt}[180](0,200){200}
+\uput{4pt}[180](0,225){250}
+\uput{4pt}[180](0,250){300}
+} % End FontSizeTickLabels
+
+
+
+% Draw lines underneath points
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Traditional BCS superconductors (lines)
+\savedata{\mydata}[{{0.498980,19.152036},{1.197279,40.271493}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+\savedata{\mydata}[{{1.591837,50.678733},{3.482993,76.018100}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.959184,82.352941},{6.095238,102.714932}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+
+% U and like that superconductors? (lines)
+\savedata{\mydata}[{{2.168027,2.714932},{2.521769,3.167421}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.134014,2.714932},{4.108844,4.524887}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{4.491769,4.977376},{6.040816,7.692308}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{6.204082,15.837104},{6.448980,37.556561}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+
+% Cuprates (lines)
+\savedata{\mydata}[{{3.367075,99.135747},{3.482993,138.009050}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCUPRATECOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.904762,167.420814},{4.843537,178.733032}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCUPRATECOLORline]{\mydata}
+
+
+% C60 superconductors (lines)
+\savedata{\mydata}[{{4.258500,55.108600},{4.272110,78.0}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCsixtyCOLORline]{\mydata}
+
+\savedata{\mydata}[{{4.517010,96.380100},{4.857140,101.810000}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCsixtyCOLORline]{\mydata}
+
+% also a line between the first organic SC and the C60's
+%\savedata{\mydata}[{{2.12,5},{4.1,46}}]
+%\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCsixtyCOLORline!50!white]{\mydata}
+
+
+% Iron superconductors (lines)
+\savedata{\mydata}[{{7.250000,15.100000},{7.550000,56}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+\savedata{\mydata}[{{7.650000,69},{7.760000,127}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+\savedata{\mydata}[{{8,136},{8.800000,147}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+
+% lines for NdNiO superconductors
+\psline[linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineNdNiOCOLORline](9.9,33)(10.3,71)
+\psline[linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineNdNiOCOLORline](10.45,85)(10.95,140)%    originally just went to (10.85,129)
+
+
+
+% Draw actual points now
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Traditional BCS superconductors (points)
+\newcommand\superconductordot{%
+  \pscircle[linecolor=\SCtimelineBCSCOLOR,fillstyle=solid,fillcolor=\SCtimelineBCSCOLORlight,linewidth=1pt](0,0){3.5pt} 
+}
+
+\let\legenddotBCS\superconductordot
+\def\legenddesBCS{BSC SCs}
+
+
+% Traditional BCS superconductors (points)   greyed out point!
+\newcommand\superconductordotLIGHT{%
+  \pscircle[linecolor=\SCtimelineBCSCOLORlight,fillstyle=solid,fillcolor=\SCtimelineBCSCOLORlight!50!White,linewidth=1pt](0,0){3.5pt} 
+}
+\let\legenddotBCSsuperhydride\superconductordotLIGHT
+\def\legenddesBCSsuperhydride{Superhydride BSC SCs}
+
+\rput(0.299320,10.859729){ \superconductordot \uput{3.5pt}[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{Hg}} }
+\rput(0.353741,18.099548){ \superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{Pb}} }
+\rput(0.829932,23.981900){ \superconductordot \uput[-45](0,0){\smaller[\smallestsizenumber]\contouredlabel{Nb}} }
+\rput(1.034014,41.628959){ \superconductordot \uput[210](0,0){\smaller[\smallestsizenumber]\contouredlabel{NbN}} }
+\rput(1.319728,43.891403){ \superconductordot \uput[-45](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{V_3Si}}} }
+\rput(1.346939,46.606335){ \superconductordot \uput[120](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{Nb_3Sn}}} }
+\rput(1.809524,59.728507){ \superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{Nb_3Ge}}} }
+\rput(3.687075,77.828054){ \superconductordot \uput[-90](0,0){\smaller[\smallestsizenumber]\contouredlabel{BKBO}} }
+\rput(4.870748,59.276018){ \superconductordot \uput[80](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{YbPd_2B_2C}}} }
+\rput(6.217687,103.167421){\superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{MgB_2}}} }
+\rput(6.421769,41.628959){ \superconductordot \uput[190](0,0){\smaller[\smallestsizenumber]\contouredlabel{Li\pressure{33~GPa}}} }
+
+\rput(9,203){\superconductordotLIGHT \uput[200](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{H_3S}\pressure{155~GPa}}} }   %changed from H_2S to H_3S because Kim Lefmann commented that they precised it later, source is in Einaga2016
+
+
+
+
+% Extra dots added in 2020 to update figure for front page of superconductor book
+%\rput(9.8,225){\superconductordot \uput[150](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{LaH_{10}}\pressure{170~GPa}}} }   %Nature, Drozdov 2019
+\rput(9.6,230){\superconductordotLIGHT \uput[185](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{LaH_{10}}\pressure{190~GPa}}} }   %260 K - arXiv, Somayazulu 2019 (note, submitted to PRL in 2018, so marked like that on graph)
+\rput(9.8,221.5){\superconductordotLIGHT \uput[185](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{YH_9}\pressure{201~GPa}}} }       %arXiv, Kong 2019
+\rput(9.8,213.5){\superconductordotLIGHT \uput[185](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{YH_6}\pressure{237~GPa}}} }       %arXiv, Kong 2019
+
+% New record set in October 2020, added for front page figure in a second version sent to them   
+%     LATER RETRACTED! \cite{RoomTempSuperconductorRetractionStory,RoomTempSuperconductorRetraction}
+%\rput(10,244){\superconductordotLIGHT \uput[160](0,0){\color{Gray}\smaller[\smallestsizenumber]\contouredlabel{\ce{C-S-H}\pressure{267~GPa}}} }%                   %Nature, Snider 2020, DOI:10.1038/s41586-020-2801-z
+
+% Further work near RT in March 2021
+\rput(10.2,231){\superconductordotLIGHT \uput[135](0.1,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{Y-Pd-H}\pressure{182~GPa}}} }%    %PRL, Snider 2021, DOI:10.1103/PhysRevLett.126.117003
+
+
+
+% U and like that superconductors? (points)
+\renewcommand\superconductordot{%
+  \rput{0}(0,0){%
+    \PstPolygon[%
+      unit=0.15,%
+      linecolor=\SCtimelineUCOLOR,fillstyle=solid,fillcolor=\SCtimelineUCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=5,PolyIntermediatePoint=0.5%
+    ]
+  }
+  \rput{72}(0,0){% adding a second rotated one at 0+360/5 rotation, to cover up the lines that don't connect on one point of the polygon
+    \PstPolygon[%
+      unit=0.15,%
+      linecolor=\SCtimelineUCOLOR,fillstyle=solid,fillcolor=\SCtimelineUCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=5,PolyIntermediatePoint=0.5%
+    ]
+  }
+}
+
+\let\legenddotU\superconductordot
+\def\legenddesU{Heavy fermion SCs}
+
+\rput(1.931973,2.262443){ \superconductordot \uput[110](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{CeCu_2Si_2}}} }
+\rput(2.707483,2.262443){ \superconductordot \uput[115](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{UBe_{13}}}} }
+\rput(2.911565,2.262443){ \superconductordot \uput[65](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{UPt_3}}} }
+\rput(4.285714,5.429864){ \superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{UPd_2Al_3}}} }
+\rput(6.231293,5.882353){ \superconductordot \uput[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{CeCoIn_5}}} }
+\rput(6.421769,48.416290){\superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{PuCoGa_5}}} }      %https://doi.org/10.1038/nature01212
+\rput(6.612245,22.624434){\superconductordot \uput[180](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{PuRhGa_5}}} }
+
+
+
+% organic superconductors
+\renewcommand\superconductordot{%
+  %\rput{90}(0,0){\pstriangle[linecolor=\SCtimelineOrganicCOLOR,fillstyle=solid,fillcolor=\SCtimelineOrganicCOLORlight,linewidth=1pt,gangle=180](0,3)(0.26,8.5)}
+  %\rput{45}(0,0){\psframe[linecolor=\SCtimelineOrganicCOLOR,fillstyle=solid,fillcolor=\SCtimelineOrganicCOLORlight,linewidth=1pt](-0.08,-3)(0.08,3)}
+  % like the fullerenes:
+  %\pstriangle[linecolor=\SCtimelineCsixtyCOLORlight,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight!50!White,linewidth=1pt,gangle=180](0,3)(0.26,8.5)
+  \pstriangle[linecolor=\SCtimelineCsixtyCOLORlight,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight!50!White,linewidth=1pt,gangle=180](0,3)(0.234,7.65)  %made it a bit smaller
+}
+
+\let\legenddotOrganic\superconductordot
+\def\legenddesOrganic{Organic SCs}
+
+% In 1979 Klaus Bechgaard (HCØ!) synthesized the first organic superconductor (TMTSF)2PF6 (the corresponding material class was named after him later) with a 
+% transition temperature of TC = 0.9 K, at an external pressure of 12 kbar. 
+%   REF: Bechgaard1980
+%   DOI: https://doi.org/10.1051/jphyslet:0198000410409500
+\rput(1.9,0.9){ \superconductordot \uput[157](0.00,-0.4){\smaller[\smallestsizenumber]\contouredlabel{\ce{(TMTSF)_2PF_6}\pressure{1.2~GPa}}} }
+%\rput(1.9,0.9){ \superconductordot \uput[157](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{(TMTSF)_2PF_6}}} }  %had to shorten the name to have room for it at all...
+
+% As of 2007 the highest achieved critical temperature for an organic superconductor at standard pressure is 33 K (−240 °C; −400 °F), observed in the 
+% alkali-doped fullerene RbCs2C60.
+%   REF: 
+%   DOI: 
+%\rput(7.4,78){ \superconductordot \uput[240](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{FORMULA}}} }
+% ... this was really already added as a set of fullerenes on their own, but organic superconductors technically also encompass those
+
+% Another interesting organic superconductor, which is a graphite intercalation compound (synthesis from highly oriented pyrolytic graphite), 
+% at standard pressure, Tc is 11.5 K
+%   REF: Emery2005
+%   DOI: 10.1103/PhysRevLett.95.087003
+\rput(7,28.75){ \superconductordot \uput[120](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{CaC_6}}} }   %height on y axis: 25+(25/10*1.5) = 28.75
+
+% K_x picene:  superconducting transitions at 7 and 18 K in 2010
+% Mitsuhashi et al, Nature 464, 2010, p. 76: Superconductivity in alkali-metal-doped picene
+%   REF: Mitsuhashi2010
+%   DOI: 10.1038/nature08859
+\rput(8,45){ \superconductordot \uput[-10](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{K_{3.3}}picene}} }   %height on y axis: 25+(25/10*8) = 45
+
+% YbC6 with Tc 6.5 K   (should this actually count as an organic superconductor?)
+% Weller, T. E., et al: Superconductivity in the intercalated graphite compounds C$_6$Yb and C$_6$Ca. Nat. Phys. 1, 39 (2005).
+%   REF: Weller2005
+%   DOI: 
+\rput(7,12.5){\superconductordot \uput{6pt}[-90](0,1.6){\smaller[\smallestsizenumber]\contouredlabel{\ce{YbC6}}} }   %y coordinates 0 to 25 is 0 K to 10 K, so 6.5 K is 12.5
+
+
+% C60 (points)
+\renewcommand\superconductordot{%
+  %\pstriangle[linecolor=\SCtimelineCsixtyCOLOR,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight,linewidth=1pt,gangle=180](0,3)(0.26,8.5)
+  \pstriangle[linecolor=\SCtimelineCsixtyCOLOR,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight,linewidth=1pt,gangle=180](0,3)(0.234,7.65)  %made it a bit smaller
+}
+
+\let\legenddotCsixty\superconductordot
+\def\legenddesCsixty{Fullerene SCs}
+
+\rput(4.272109,48.868778){ \superconductordot \uput[-80](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{K_3C_{60}}}} }
+\rput(4.272109,84.615385){ \superconductordot \uput[110](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{RbCs_2C_{60}}}} }
+
+% T.T.M. Palstra et al., Superconductivity at 40K in cesium doped C60, Solid State Communications, 1995, vol. 93, p. 327
+% REF: Palstra1995   
+% DOI: 10.1016/0038-1098(94)00787-X      
+%\rput(5.061224,102.262443){\superconductordot \uput[90](0,0){\smaller[\smallestsizenumber]\begin{tabular}{c}\contouredlabel{\ce{Cs_3C_{60}}}\\[-3pt]\contouredlabel{\pressure{1.4~GPa}}\end{tabular}} }
+\rput(5.061224,102.262443){\superconductordot \uput[90](-0.1,0){\smaller[\smallestsizenumber]\begin{tabular}{c}\contouredlabel{\ce{Cs_3C_{60}}\pressure{1.4~GPa}}\end{tabular}} }              
+
+% Hole-doped carbon-60 crystals instead of electron-doped: 2001, 52 K    (they also talk about the possibility for even higher Tc)         %https://doi.org/10.1038/35046008       ... skip this, RETRACTED!
+
+
+
+
+% Cuprates (points)
+\renewcommand\superconductordot{%
+  \psdiamond[linecolor=\SCtimelineCUPRATECOLOR,fillstyle=solid,fillcolor=\SCtimelineCUPRATECOLORlight,linewidth=1pt,gangle=180](0,0)(0.10,5.8)
+}
+
+\let\legenddotCUPRATE\superconductordot
+\def\legenddesCUPRATE{Cuprate SCs}
+
+\rput(3.306122,77.375566){ \superconductordot \uput[150](0,0){\smaller[\smallestsizenumber]\contouredlabel{LaBaCuO}} }
+\rput(3.496599,154.298643){\superconductordot \uput{7pt}[-90](0,0){\smaller[\smallestsizenumber]\contouredlabel{YBaCuO}} }
+\rput(3.687075,166.515837){\superconductordot \uput{7pt}[190](0,0){\smaller[\smallestsizenumber]\contouredlabel{BiSrCaCuO}} }
+\rput(3.700680,169.230769){\superconductordot \uput[135](0,0){\smaller[\smallestsizenumber]\contouredlabel{TlBaCaCuO}} }
+\rput(4.666667,172.398190){\superconductordot \uput{10pt}[-90](0,0){\smaller[\smallestsizenumber]\contouredlabel{HgBaCaCuO}} }
+\rput(4.870748,185.067873){\superconductordot \uput{12pt}[330](0,0){\smaller[\smallestsizenumber]\contouredlabel{HgTlBaCaCuO}} }
+\rput(5.047619,173.755656){\superconductordot \uput{15pt}[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{HgBaCaCuO\pressure{30~GPa}}} }
+\rput(3.350000,90){        \superconductordot \uput[150](0,0){\smaller[\smallestsizenumber]\contouredlabel{LaSrCuO}} }
+
+
+
+
+% CNT/diamond etc. (points)
+\renewcommand\superconductordot{%
+  %\pstriangle[linecolor=\SCtimelineCNTCOLOR,fillstyle=solid,fillcolor=\SCtimelineCNTCOLORlight,linewidth=1pt](0,-3)(0.26,8.5)
+  \pstriangle[linecolor=\SCtimelineCNTCOLOR,fillstyle=solid,fillcolor=\SCtimelineCNTCOLORlight,linewidth=1pt](0,-3)(0.234,7.65)  %made it a bit smaller
+}
+
+\let\legenddotCNT\superconductordot
+\def\legenddesCNT{Carbon allotrope SCs}
+
+\rput(6.217687,0.904977){ \superconductordot \uput[25](0,-0.8){\smaller[\smallestsizenumber]\contouredlabel{CNT}} }
+\rput(6.816327,11.764706){\superconductordot \uput[55](-0.1,0){\smaller[\smallestsizenumber]\ifthenelse{\equal{\languagesetting}{danish}}{\contouredlabel{diamant}}{\contouredlabel{diamond}}} }
+\rput(7.197279,31.221719){\superconductordot \uput{6pt}[90](0,0){\smaller[\smallestsizenumber]\contouredlabel{CNT}} }
+
+
+
+
+% Iron superconductors (points)
+\renewcommand\superconductordot{%
+  \psframe[linecolor=\SCtimelinePNICTIDECOLOR,fillstyle=solid,fillcolor=\SCtimelinePNICTIDECOLORlight,linewidth=1pt](-0.08,-3)(0.08,3)
+}
+
+\let\legenddotPNICTIDE\superconductordot
+\def\legenddesPNICTIDE{Iron pnictide SCs}
+
+\rput(7.200000,8.750000){  \superconductordot \uput[ 10](0,0){\smaller[\smallestsizenumber]\contouredlabel{LaOFeP}} }        %Kamihara2006 DOI:10.1021/ja063355c
+\rput(7.600000,62.500000){ \superconductordot \uput[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{LaOFFeAs}} }      %Kamihara2008 DOI:10.1021/ja800073m
+\rput(7.800000,132.579186){\superconductordot \uput[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{SrFFeAs}} }       %
+\rput(7.600000,107.500000){\superconductordot \uput[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{SmOFFeAs}} }      %
+\rput(9,150){              \superconductordot \uput[130](0,0){\smaller[\smallestsizenumber]\contouredlabel{FeSe film}} }     %Ge2015 DOI:10.1038/nmat4153
+\rput(7.6,20){             \superconductordot \uput[ 10](0,0){\smaller[\smallestsizenumber]\contouredlabel{$\alpha$-FeSe}} } %Hsu2008 8 K      years=2005-2010 are x=7-8, so year=2008 is x=7.6    T=0-10 are y=0-25, so T=8 has y=20
+
+
+
+
+% Kagome superconductors (points)
+\renewcommand\superconductordot{%
+  \rput{60}(0,0){\psdiamond[linecolor=\SCtimelineKAGOMECOLOR,fillstyle=solid,fillcolor=\SCtimelineKAGOMECOLORlight,linewidth=1pt](0,0)(0.08,5.8)}
+}
+
+\let\legenddotKAGOME\superconductordot
+\def\legenddesKAGOME{Kagome SCs}
+
+\rput(10.6,5.25){\superconductordot \uput[170](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{KV_3Sb_5}}}  }    %y value 2.1 K = 25/10*2.1 = 5.25  %Guguchia2023
+\rput(10.6,8.75){\superconductordot \uput[150](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{RbV_3Sb_5}}} }    %y value 3.5 K = 25/10*3.5 = 8.75  %
+
+
+
+
+% NdNiO2 superconductor from wikipedia addition (points)
+\renewcommand\superconductordot{%
+  \rput{0}(0,0){%
+    \PstPolygon[%
+      unit=0.13,%
+      linecolor=\SCtimelineNdNiOCOLOR,fillstyle=solid,fillcolor=\SCtimelineNdNiOCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=6,PolyIntermediatePoint=0.6%
+    ]
+  }
+  \rput{60}(0,0){% adding a second rotated one at 0+360/6 rotation, to cover up the lines that don't connect on one point of the polygon
+    \PstPolygon[%
+      unit=0.13,%
+      linecolor=\SCtimelineNdNiOCOLOR,fillstyle=solid,fillcolor=\SCtimelineNdNiOCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=6,PolyIntermediatePoint=0.6%
+    ]
+  }
+}
+
+\let\legenddotNdNiO\superconductordot
+\def\legenddesNdNiO{Nickel-based SCs}
+
+%\rput( 9.8, 27  ){\superconductordot \uput[160](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{NdNiO_2}}} }               %Li2019    someone on wikipedia added this, but this is the wrong phase...
+%\rput( 9.8, 27  ){\superconductordot \uput[160](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{Nd_{0.8}Sr_{0.2}NiO2}}} }  %Li2019    ... it's this phase that's superconducting!  Tc of around 9-15 K... and it's really a film, too ...
+\rput( 9.8, 27  ){\superconductordot \uput[160](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{NdSrNiO} film}} }          %Li2019    ... I'll just simplify to film
+\rput(10.4, 77.5){\superconductordot \uput[140](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{PrSrNiO} film\pressure{12~GPa}}} } %Wang2022    2022, 31 K    y value 31 K = 25/10*31 = 77.5
+\rput(10.6,140  ){\superconductordot \uput[-125](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{La3Ni2O7}\pressure{14~GPa}}} }    %Sun2023         2023, 80 K     y value 80 K = 25/10*50 + 25/50*30 = 140
+\rput(11,  112.5){\superconductordot \uput[-155](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{LaPrNiO} film}} }    %Zhou2025         2025, 45 K     y value 45 K = 25/10*45 = 112.5        La2.85Pr0.15Ni2O7
+\rput(11.2,148  ){\superconductordot \uput[135](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{LaSmNiO}\pressure{21.6~GPa}}} }    %Li2026    2026, 96 K      y value 96 K = 25/10*50 + 25/50*(96-50) = 148     La(1.57)Sm(1.43)Ni(2)O(7−δ)
+
+
+
+
+% Sr2RuO2 superconductor from wikipedia addition (points)
+\renewcommand\superconductordot{%
+  \rput{40}(0,0){%
+    \PstPolygon[%
+      unit=0.13,%
+      linecolor=\SCtimelineSrRuOCOLOR,fillstyle=solid,fillcolor=\SCtimelineSrRuOCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=5%
+    ]
+  }
+  \rput{112}(0,0){% adding a second rotated one at 40+360/5 rotation, to cover up the lines that don't connect on one point of the polygon
+    \PstPolygon[%
+      unit=0.13,%
+      linecolor=\SCtimelineSrRuOCOLOR,fillstyle=solid,fillcolor=\SCtimelineSrRuOCOLORlight,linewidth=1pt,%
+      linejoin=1,%
+      PolyNbSides=5%
+    ]
+  }
+}
+
+\let\legenddotSrRuO\superconductordot
+\def\legenddesSrRuO{Strontium ruthenate}
+
+\rput(4.8,3.5){\superconductordot \uput[60](0,0){\smaller[\smallestsizenumber]\contouredlabel{\ce{Sr_2RuO_2}}} }    %Maeno1994 - interesting perovskite structure that is superconducting without doping, and without copper like the cuprates
+
+
+
+
+% If wanted, make a legend
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\ifthenelse{\equal{\showlegendinside}{true}}{%
+  \rput(0.5,235){%
+    % making a background
+    \def\legendBoxWidth{24.5mm}
+    \def\legendBoxHeight{34.2mm}
+    \rput(-2mm,2mm){
+      \pscustom[linestyle=solid,linecolor=Black!30!White,linewidth=\psaxeslinewidth,fillstyle=solid,fillcolor=White,opacity=0.75]{ \psframe[linestyle=none](0mm,0mm)(\legendBoxWidth,-\legendBoxHeight) }
+    }
+    
+    % definining the spacing and sizing
+    \def\SBLIs{3mm} %SpacingBetweenLegendItems
+    \def\dotscaling{0.8}
+    
+    % placing the elements
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotBCS}}             \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesBCS\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotBCSsuperhydride}} \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesBCSsuperhydride\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCUPRATE}}         \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesCUPRATE\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotPNICTIDE}}        \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesPNICTIDE\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotU}}               \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesU\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotOrganic}}         \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesOrganic\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCsixty}}          \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesCsixty\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCNT}}             \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesCNT\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotNdNiO}}           \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesNdNiO\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotKAGOME}}          \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesKAGOME\strut}
+    \rput(0mm,-\SBLIs){
+    \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotSrRuO}}           \uput{2mm}[0](0mm,-0.2mm){\smaller[1]\smaller[\smallestsizenumber]\legenddesSrRuO\strut}
+    }}}}}}}}}}
+    
+    
+  }
+}{}
+
+
+\end{pspicture}%

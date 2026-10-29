@@ -1,0 +1,3285 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Macros
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% ======================================================================================================================================================
+% Typical macros for random spacing and numbering stuff I use a lot...
+
+\newcommand{\ns}{\setlength{\itemsep}{0cm}\setlength{\parskip}{0cm}}   %til at kunne sætte så en liste ikke har de store mellemrum imellem \item's
+\newcommand{\nn}{\nonumber}                                            %til nemt at lave align linier uden numre
+
+% Command to skip a line and start a new paragraph without an indent, following http://www.latex-community.org/forum/viewtopic.php?f=44&t=26580
+%\newcommand*{\skippingparagraph}{\par\vspace{\baselineskip}\noindent}
+%\newcommand*{\skippingparagraph}{\par\medskip\noindent}  %behaves better when, for example, a float appears before the \skippingparagraph (in that case, we don't actually want extra spacing added, just the \noindent)
+\newcommand*{\skippingparagraph}{\par\addvspace{1.5\medskipamount}\noindent}
+
+
+
+% ======================================================================================================================================================
+% Commands for writing chemical compounds and space groups
+
+% Define quick-commands for writing LSCO correctly
+\newcommand{\sLSCO}  {\ce{La$_{2-x}$\-Sr$_{x}$\-Cu\-O$_{4+y}$}}                        %           general co-doped sLSCO with x and y
+\newcommand{\SSsLSCO}{\ce{La_{2--{\slshape x}}Sr_{{\slshape x}}CuO_{4+{\slshape y}}}}  %sans-serif general co-doped sLSCO with x and y
+\newcommand{\LSCO}   {\ce{La$_{2-x}$\-Sr$_{x}$\-Cu\-O$_{4}$}}                          %           general Sr-doped LSCO with x
+\newcommand{\SSLSCO} {\ce{La_{2--{\slshape x}}Sr_{{\slshape x}}CuO_{4}}}               %sans-serif general Sr-doped LSCO with x
+\newcommand{\sLCO}   {\ce{La$_{2}$\-Cu\-O$_{4+y}$}{}}                                  %           general O-doped LSCO with y
+\newcommand{\SSsLCO} {\ce{La_{2}CuO_{4+{\slshape y}}}}                                 %sans-serif general O-doped LSCO with y
+\newcommand{\LCO}    {\ce{La_{2}\-Cu\-O_{4}}}                                          %           general LCO, no doping
+\newcommand{\LBCO}   {\ce{La$_{2-x}$\-Ba$_{x}$\-Cu\-O$_{4}$}}                          %           general Ba-doped LBCO with x
+
+\newcommand{\sLSCOdelta}{\ce{La$_{2-x}$\-Sr$_{x}$\-Cu\-O$_{4+\delta}$}}                %           general co-doped sLSCO with x and delta instead of y
+
+% LSCO writing correctly with automatic calculations
+\newcommand{\sLSCOmanual}[2]{\ce{La_{#1}\-Sr_{#2}\-Cu\-O_{4+$y$}}} %general co-doped sLSCO with x given two numbers and y as letter
+\newcommand{\LSCOmanual}[2]{\ce{La_{#1}\-Sr_{#2}\-Cu\-O_{4}}}      %general doped LSCO with x given two numbers and y as letter           
+\newcommand{\sLSCOn}[1]{%                                          %general co-doped sLSCO with x=#1 (2 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),2)}\result}$\-Sr$_\text{\FPeval\result{round(#1/100,2)}\result}$\-Cu\-O$_{4+y}$}%
+}
+\newcommand{\LSCOn}[1]{%                                           %general doped LSCO with x=#1 (2 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),2)}\result}$\-Sr$_\text{\FPeval\result{round(#1/100,2)}\result}$\-Cu\-O$_{4}$}%
+}
+\newcommand{\sLSCOnn}[1]{%                                         %general co-doped sLSCO with x=#1 and y (3 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),3)}\result}$\-Sr$_\text{\FPeval\result{round(#1/100,3)}\result}$\-Cu\-O$_{4+y}$}%
+}
+\newcommand{\LSCOnn}[1]{%                                          %general doped LSCO with x=#1 (3 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),3)}\result}$\-Sr$_\text{\FPeval\result{round(#1/100,3)}\result}$\-Cu\-O$_{4}$}%
+}
+\newcommand{\SSsLSCOn}[1]{%                                        %general co-doped sLSCO with x=#1 and y (2 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),2)}\result}$Sr$_\text{\FPeval\result{round(#1/100,2)}\result}$CuO$_{\text{4+y}}$}%
+}
+\newcommand{\SSLSCOn}[1]{%                                         %general doped LSCO with x=#1 (2 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),2)}\result}$Sr$_\text{\FPeval\result{round(#1/100,2)}\result}$CuO$_{\text{4}}$}%
+}
+\newcommand{\SSsLSCOnn}[1]{%                                       %general co-doped sLSCO with x=#1 and y (3 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),3)}\result}$Sr$_\text{\FPeval\result{round(#1/100,3)}\result}$CuO$_{\text{4+y}}$}%
+}
+\newcommand{\SSLSCOnn}[1]{%                                        %general doped LSCO with x=#1 (3 decimals)
+  {La$_\text{\FPeval\result{round(2-(#1/100),3)}\result}$Sr$_\text{\FPeval\result{round(#1/100,3)}\result}$CuO$_{\text{4}}$}%
+}
+
+% To write space group symbols nicely
+\newcommand{\SG}[1]{{\itshape{#1}}}   
+\newcommand{\Pone}{\SG{P1}}
+\newcommand{\Bmab}{\SG{Bmab}}
+\newcommand{\Abma}{\SG{Abma}}
+\newcommand{\Fmmm}{\SG{Fmmm}}
+
+
+% ======================================================================================================================================================
+% Abbreviations
+
+\newcommand{\IT}{\emph{International Tables for Crystallography}, \cite{IntTablCrysA2006}}
+
+
+% ======================================================================================================================================================
+% Math macros
+
+% Short-hand writing vectors
+\renewcommand{\vec}{\mathbf}
+\newcommand{\rvec}{{\vec{r}}}                 %lattice point
+\newcommand{\nvec}{{\vec{n}}}                 %lattice point
+\newcommand{\kvec}{{\vec{k}}}                 %lattice point
+\newcommand{\avec}{{\vec{a}}}                 %lattice vector a
+\newcommand{\bvec}{{\vec{b}}}                 %lattice vector b
+\newcommand{\cvec}{{\vec{c}}}                 %lattice vector c
+\newcommand{\qvec}{{\vec{q}}}                 %reciprocal lattice vector q
+\newcommand{\Qvec}{{\vec{Q}}}                 %scattering vector Q
+\newcommand{\tauvec}{{\boldsymbol{\tau}}}     %reciprocal lattice vector tau
+\newcommand{\aastvec}{{\vec{a}}^\ast}         %reciprocal lattice vector a*
+\newcommand{\bastvec}{{\vec{b}}^\ast}         %reciprocal lattice vector b*
+\newcommand{\castvec}{{\vec{c}}^\ast}         %reciprocal lattice vector c*
+\newcommand{\eastvec}{{\vec{e}}^\ast}         %reciprocal lattice vector e*
+\newcommand{\aast}{a^\ast}                    %reciprocal lattice length a*
+\newcommand{\bast}{b^\ast}                    %reciprocal lattice length b*
+\newcommand{\cast}{c^\ast}                    %reciprocal lattice length c*
+\newcommand{\Deltavec}{{\boldsymbol{\Delta}}} %atom position
+\newcommand{\muvec}{{\boldsymbol{\mu}}}       %order parameter
+\newcommand{\Vspace}{\vec{\mathcal{V}}}       %large V used to denote a space
+\newcommand{\Rspace}{\vec{\mathcal{R}}}       %large R used to denote the full 3D space
+\newcommand{\Rspaceast}{{\Rspace}^\ast}       %large R used to denote the full reciprocal 3D space 
+
+% Shortened math commands that I use a lot
+\newcommand{\TC}{T_\text{c}}   \let\Tc\TC     %critical temperature for superconductivity
+\newcommand{\Tstaging}{T_\text{staging}}      %critical temperature for staging
+\newcommand{\THTTLTO}{T_{\text{HTT}\rightarrow\text{LTO}}}%critical temperature for phase transition from HTT to LTO phases
+\newcommand{\TN}{T_\text{N}}      %critical temperature for magnetism (Néel)
+\newcommand{\UB}{{\itshape{UB}}}  %for UB matrix
+%\newcommand{\Hc}{H_\text{c}}      %critical field for superconductivity (conventional)
+\newcommand{\Hc}[1][]{H_{\text{c\ifthenelse{\isempty{#1}}{}{#1}}}}     %critical field for superconductivity (conventional with no option and type-II with option, e.g. \Hc[2])
+\newcommand{\Ic}{I_\text{c}}      %critical current for superconductivity
+\newcommand{\Ei}{E_\text{i}}      %initial energy
+\newcommand{\Ef}{E_\text{f}}      %final energy
+\newcommand{\ki}{k_\text{i}}      %initial k
+\newcommand{\kf}{k_\text{f}}      %final k
+\newcommand{\psii}{\psi_\text{i}} %initial psi
+\newcommand{\psif}{\psi_\text{f}} %final psi
+\newcommand{\kveci}{\kvec_\text{i}}      %initial k vector
+\newcommand{\kvecf}{\kvec_\text{f}}      %final k vector
+\newcommand{\flux}{\Psi}
+
+\newcommand{\p}{\partial}                                                         % Partiel differentiation: Hurtig skrivemåde
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}                             % Partiel differentiation: Normal
+\newcommand{\pdto}[3]{\dfrac{\partial^2 #1}{\partial #2 \, \partial #3}}          % Partiel differentiation: To gange
+\newcommand{\pdn}[3]{\dfrac{\partial^{#1} #2}{\partial {#3}^{#1}}}                % Partiel differentiation: Flere gange
+
+\newcommand{\di}{\mathrm{d}}                                                      % Infinitesimaler d'er
+\newcommand{\dd}[2]{\dfrac{\di #1}{\di #2}}                                       % Normal differentiation: Normal
+\newcommand{\ddto}[3]{\dfrac{\di^2 #1}{\di #2 \, \di #3}}                         % Normal differentiation: To gange
+\newcommand{\ddt}[3]{\dfrac{\di^{#1} #2}{\di #3^{#1}}}                            % Normal differentiation: Flere gange
+
+\newcommand{\avg}[1]{\langle #1 \rangle}                                          % Trekantparenteser som bruges til at vise gennemsnit
+\newcommand{\bra}[1]{\left\langle #1 \right|}                                     % Bra
+\newcommand{\ket}[1]{\left| #1 \right\rangle}                                     % Ket
+\newcommand{\braket}[3]{\left\langle #1 \middle| #2 \middle| #3 \right\rangle}    % En fuld braket
+\newcommand{\smallbraket}[3]{\langle #1 | #2 | #3 \rangle}                        % En braket der tvinges til at være lille
+\newcommand{\twobraket}[2]{\left\langle #1 \middle| #2 \right\rangle}             % En braket uden noget i midten
+\newcommand{\ketbra}[2]{\ket{#1} \bra{#2}}                                        % Omvendt indre produkt (Dirac-notations operator)
+\newcommand{\norm}[1]{\left|\left| #1 \right|\right|}                             % Norm
+
+\newcommand{\bottomstrut}{\rule[-.1\baselineskip]{0pt}{.3\baselineskip}}    %a normal strut, but only expanding the bottom of the line
+\newcommand{\topstrut}{\rule[-.3\baselineskip]{0pt}{1.1\baselineskip}}      %a normal strut with a little extra height, taking care of lines where some have superscripts
+\newcommand{\seenstrut}{\rule[-.3\baselineskip]{.5pt}{\baselineskip}}       %a normal strut, but visible
+
+
+% ======================================================================================================================================================
+% Macro to typeset vectors and matrixes in the same way in equations throughout - simply feed it with whatever, say {x\\y\\z} or {1&2\\3&4\\5&6}
+% Following https://tex.stackexchange.com/questions/2705/typesetting-column-vector
+
+\newcommand{\mymatrix}[1]{%
+  \ensuremath{\begin{pmatrix}#1\end{pmatrix}}%
+}
+
+% Alternative to this
+%\usepackage{nicematrix}
+%\NiceMatrixOptions{cell-space-limits = 1pt}
+%\newcommand{\mymatrix}[1]{%
+%  \ensuremath{\begin{pNiceMatrix}[columns-width=auto]#1\end{pNiceMatrix}}%
+%}
+
+
+% ======================================================================================================================================================
+% Macros used for comments in the text, making the related text in a different color
+
+\newcommand{\NeedFix}{\color{NeedFixColor}}
+\newcommand{\Comment}{\color{CommentColor}}
+
+\newcommand{\MScref}[1]{%
+  \ifthenelse{\boolean{@final} \AND \NOT\boolean{@highlightrefs}}%
+    {#1}%
+    {%
+      {\color{MScrefColor}#1}
+      %\HighlightRef[MScrefColor]{#1}  %doesn't allow for linebreaks, so never mind
+    }%
+  }
+
+\newcommand{\strikethrough}[1]{\sout{#1}}
+
+
+% ======================================================================================================================================================
+% Macros used for colors for very specific things (numbers refer to figurecolor# colors)
+
+% Color of position points for peaks
+\def\BmabpeakpositionCOLOR{2}        %position of Bmab peak
+\def\stagingmidpointpositionCOLOR{1} %position of mid-point between staging peaks
+\def\stagingpositionCOLOR{3}         %position of a staging peak (use values below instead)
+
+% Color used for other information about the peaks
+\def\BmabpeakCOLOR{2}                %central Bmab peak
+     \def\BmabpeakLineCOLOR{figurecolor2light!50!figurecolor2}
+     \def\BmabpeakEdgeCOLOR{figurecolor2dark}
+     \def\BmabpeakFaceCOLOR{figurecolor2light}
+\def\LOWlStagingPeakCOLOR{6}         %low l staging peak (use different symbols for different peaks)
+     \def\LOWlStagingPeakLineCOLOR{figurecolor6light!50!figurecolor6}
+     \def\LOWlStagingPeakEdgeCOLOR{figurecolor6dark}
+     \def\LOWlStagingPeakFaceCOLOR{figurecolor6light}
+\def\HIGHlStagingPeakCOLOR{3}        %high l staging peak (use different symbols for different peaks)
+     \def\HIGHlStagingPeakLineCOLOR{figurecolor3}
+     \def\HIGHlStagingPeakEdgeCOLOR{figurecolor3dark}
+     \def\HIGHlStagingPeakFaceCOLOR{figurecolor3}
+
+%                                           april 2026 versions                first attempt
+\def\faintAnnotatorStrokeOpacity{0.4}   %0.4: lines are nicely transparent,  1.0: lines are fully visible
+\def\filledAnnotatorFillOpacity{0}      %0.0: fill is invisible,             0.2: fill is somewhat visible
+
+% Colors used to mark areas on reciprocal space maps (started out as just being used on DMC maps, it might get more general)
+\def\markercolorStaging{figurecolor4}
+\def\markercolorStagingname{\figurecolorname{4}}
+
+\def\markercolorStagingCollapse{figurecolor6}
+\def\markercolorStagingCollapsename{\figurecolorname{6}}
+
+\def\markercolorChainCollapse{figurecolor5}
+\def\markercolorChainCollapsename{\figurecolorname{5}}
+
+\def\markercolorExtraChaindot{\markercolorChainCollapse}
+\def\markercolorExtraChaindotname{\markercolorChainCollapsename}
+%\newcommand\extraChainreflectiondotOLD[1][1.8mm]{\pscircle[linecolor=\markercolorExtraChaindot,linewidth=1pt](0,0){#1}}
+\NewDocumentCommand\extraChainreflectiondot{ O{1.8mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorExtraChaindot,linewidth=1pt,linestyle=solid,fillstyle=solid,fillcolor=\markercolorExtraChaindot,opacity=\filledAnnotatorFillOpacity}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+        {\psset{linecolor=\markercolorExtraChaindot,linewidth=1pt,linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+        {\psset{linecolor=\markercolorExtraChaindot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{1.8mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+
+\def\markercolorForbiddenReflection{KUcolor!50!Red}
+\def\markercolorForbiddenReflectionname{\figurecolorname{1}}
+%\newcommand\forbiddenreflectiondotOLD[1][1.5mm]{\pscircle[linecolor=\markercolorForbiddenReflection,linewidth=1pt](0,0){#1}}
+\NewDocumentCommand\forbiddenreflectiondot{ O{1.5mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=solid,fillstyle=solid,fillcolor=\markercolorForbiddenReflection,opacity=\filledAnnotatorFillOpacity}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{1.5mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+%\newcommand\maybeforbiddenreflectiondotOLD[1][1.5mm]{\pscircle[linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=dashed,dash=\standardtightdash](0,0){#1}}
+\NewDocumentCommand\maybeforbiddenreflectiondot{ O{1.5mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=dashed,dash=\standardtightdash,fillstyle=solid,fillcolor=\markercolorForbiddenReflection,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=dashed,dash=\standardtightdash,fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=dashed,dash=\standardtightdash,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorForbiddenReflection,linewidth=1pt,linestyle=dashed,dash=\standardtightdash,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{1.5mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+
+
+\def\markercolorExtradot{figurecolor2}
+\def\markercolorExtradotname{\figurecolorname{2}}
+%\newcommand\extrareflectiondotOLD[1][1.5mm]{\pscircle[linecolor=\markercolorExtradot,linewidth=1pt](0,0){#1}}
+\NewDocumentCommand\extrareflectiondot{ O{1.5mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorExtradot,linewidth=1pt,linestyle=solid,fillstyle=solid,fillcolor=\markercolorExtradot,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{linecolor=\markercolorExtradot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorExtradot,linewidth=1pt,linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorExtradot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{1.5mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+
+\def\markercolorOhThreeOhdot{figurecolor2}
+\def\markercolorOhThreeOhdotname{\figurecolorname{2}}
+%\newcommand\OhThreeOhReflectiondotOLD[1][2.1mm]{\pscircle[linecolor=\markercolorOhThreeOhdot,linewidth=1pt](0,0){#1}}
+\NewDocumentCommand\OhThreeOhReflectiondot{ O{2.1mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorOhThreeOhdot,linewidth=1pt,linestyle=solid,fillstyle=solid,fillcolor=\markercolorOhThreeOhdot,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{linecolor=\markercolorOhThreeOhdot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorOhThreeOhdot,linewidth=1pt,linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorOhThreeOhdot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{2.1mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+
+\def\markercolorOneTwoOhdot{KUcolor!50!Red}
+\def\OneTwoOhReflectiondotname{\figurecolorname{1}}
+%\newcommand\OneTwoOhReflectiondotOLD[1][2.1mm]{\pscircle[linecolor=\markercolorOneTwoOhdot,linewidth=1pt](0,0){#1}}
+\NewDocumentCommand\OneTwoOhReflectiondot{ O{2.1mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=solid,fillstyle=solid,fillcolor=\markercolorOneTwoOhdot,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{2.1mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+\NewDocumentCommand\OneTwoOhReflectiondotDOTTED{ O{2.1mm} O{} }{%
+  {%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=dotted,dotsep=1pt,fillstyle=solid,fillcolor=\markercolorOneTwoOhdot,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=solid,fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=dotted,dotsep=1pt,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{linecolor=\markercolorOneTwoOhdot,linewidth=1pt,linestyle=dotted,dotsep=1pt,fillstyle=none}}%
+      }%
+    \def\mydotsize{#1}\ifx\mydotsize\empty\def\mydotsize{2.1mm}\fi%
+    \pscircle(0,0){\mydotsize}%
+  }%
+}
+
+\def\markercolorCrosses{figurecolor3}
+\def\markercolorCrossesname{\figurecolorname{3}}
+\newcommand\crossmarkerOLD[1][solid]{
+  {%
+    % marking the center, as a help to place the element correctly - but only shown in draft versions!
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    % define the sizes to mark with
+    \def\innerdistk{0.45}  \def\innerdistl{0.3}
+    \def\middistk{0.5}    \def\middistl{0.33}
+    \def\outerdistk{0.88} \def\outerdistl{0.54}
+    % decide if this is a full look or not
+    \ifthenelse{\equal{#1}{dashed}}{\psset{linestyle=#1,dash=\standardtightdash}}{\psset{linestyle=solid}}%
+    % make the actual marker area
+    \psccurve[linecolor=\markercolorCrosses,linewidth=1pt,showpoints=false]%
+       (-\innerdistk,0)(-\outerdistk,\middistl)(-\outerdistk,\outerdistl)(-\middistk,\outerdistl)(0,\innerdistl)%
+       (\middistk,\outerdistl)(\outerdistk,\outerdistl)(\outerdistk,\middistl)(\innerdistk,0)%
+       (\outerdistk,-\middistl)(\outerdistk,-\outerdistl)(\middistk,-\outerdistl)(0,-\innerdistl)%
+       (-\middistk,-\outerdistl)(-\outerdistk,-\outerdistl)(-\outerdistk,-\middistl)(-\innerdistk,0)
+  }%
+}
+\newcommand{\crossmarkeralmost}{\crossmarker[dashed]}
+\newcommand\diffusecrossmarker[1][solid]{\crossmarker[#1]}
+\newcommand{\diffusecrossmarkeralmost}{\diffusecrossmarker[dashed]}
+\NewDocumentCommand\crossmarker{ O{solid} O{} }{
+  % USES:
+  % \crossmarker                    % solid outline, no fill
+  % \crossmarker[dashed]            % dashed outline, no fill
+  % \crossmarker[][filled]          % solid outline, filled
+  % \crossmarker[dashed][filled]    % dashed outline, filled
+  {%
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    \def\innerdistk{0.45}  \def\innerdistl{0.3}
+    \def\middistk{0.5}    \def\middistl{0.33}
+    \def\outerdistk{0.88} \def\outerdistl{0.54}
+    \ifthenelse{\equal{#1}{dashed}}{\psset{linestyle=#1,dash=\standardtightdash}}{\psset{linestyle=solid}}%
+    \ifthenelse{\equal{#2}{filled}}%
+      {\psset{fillstyle=solid,fillcolor=\markercolorCrosses,opacity=\filledAnnotatorFillOpacity}}%
+      %{\psset{fillstyle=none}}%
+      {\ifthenelse{\equal{#2}{faint}}%
+          {\psset{fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+          {\psset{fillstyle=none}}%
+      }%
+    \psccurve[linecolor=\markercolorCrosses,linewidth=1pt,showpoints=false]%
+       (-\innerdistk,0)(-\outerdistk,\middistl)(-\outerdistk,\outerdistl)(-\middistk,\outerdistl)(0,\innerdistl)%
+       (\middistk,\outerdistl)(\outerdistk,\outerdistl)(\outerdistk,\middistl)(\innerdistk,0)%
+       (\outerdistk,-\middistl)(\outerdistk,-\outerdistl)(\middistk,-\outerdistl)(0,-\innerdistl)%
+       (-\middistk,-\outerdistl)(-\outerdistk,-\outerdistl)(-\outerdistk,-\middistl)(-\innerdistk,0)
+  }%
+}
+
+\def\markercolorFlowers{figurecolor3}
+\def\markercolorFlowersname{\figurecolorname{3}}
+\newcommand\flowermarkerOLD[1][solid]{
+  {%
+    % marking the center, as a help to place the element correctly - but only shown in draft versions!
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    % decide if this is a full look or not
+    \ifthenelse{\equal{#1}{dashed}}{\psset{linestyle=#1,dash=\standardtightdash}}{\psset{linestyle=solid}}%
+    % define the sizes to mark with
+    \def\innerdisth{0.7}  \def\innerdistk{0.7}
+    \def\middisth{0.6}    \def\middistk{0.6}
+    \def\outerdisth{0.6} \def\outerdistk{0.6}
+    % make the actual marker area
+    %\psccurve[linecolor=\markercolorCrosses,linewidth=1pt,showpoints=false]%
+        %(\outerdisth,0)(\middisth,\innerdistk)(\middisth,\middistk)(\innerdisth,\middistk)(0,\outerdistk)%
+        %(-\innerdisth,\middistk)(-\middisth,\middistk)(-\middisth,\innerdistk)(-\innerdisth,0)%
+        %(-\middisth,-\innerdistk)(-\middisth,-\middistk)(-\innerdisth,-\middistk)(0,-\outerdistk)%
+        %(\innerdistk,-\middistk)(\middisth,-\middistk)(\middisth,-\innerdistk)(\outerdisth,0)
+       %(-\innerdisth,0)(-\outerdisth,\middistk)(-\outerdisth,\outerdistk)(-\middisth,\outerdistk)(0,\innerdistk)%
+       %(\middisth,\outerdistk)(\outerdisth,\outerdistk)(\outerdisth,\middistk)(\innerdisth,0)%
+       %(\outerdisth,-\middistk)(\outerdisth,-\outerdistk)(\middisth,-\outerdistk)(0,-\innerdistk)%
+       %(-\middisth,-\outerdistk)(-\outerdisth,-\outerdistk)(-\outerdisth,-\middistk)(-\innerdisth,0)
+    \psframe[framearc=0.7,linecolor=\markercolorCrosses,linewidth=1pt](-0.6,-0.6)(0.6,0.6)%
+  }%
+}
+\NewDocumentCommand\flowermarker{ O{solid} O{} }{%
+  {%
+    % marking the center, as a help to place the element correctly - but only shown in draft versions!
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    % decide if this is a full look or not
+    \ifthenelse{\equal{#1}{dashed}}%
+    {%
+      \ifthenelse{\equal{#2}{filled}}%
+        {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=solid,fillcolor=\markercolorCrosses,opacity=\filledAnnotatorFillOpacity}}%
+        %{\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none}}%
+        {\ifthenelse{\equal{#2}{faint}}%
+            {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+            {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none}}%
+        }%
+    }{%
+      \ifthenelse{\equal{#2}{filled}}%
+        {\psset{linestyle=solid,fillstyle=solid,fillcolor=\markercolorCrosses,opacity=\filledAnnotatorFillOpacity}}%
+        %{\psset{linestyle=solid,fillstyle=none}}%
+        {\ifthenelse{\equal{#2}{faint}}%
+            {\psset{linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+            {\psset{linestyle=solid,fillstyle=none}}%
+        }%
+    }%
+    % define the sizes to mark with
+    \def\innerdisth{0.7}  \def\innerdistk{0.7}
+    \def\middisth{0.6}    \def\middistk{0.6}
+    \def\outerdisth{0.6} \def\outerdistk{0.6}
+    % make the actual marker area
+    %\psccurve[linecolor=\markercolorCrosses,linewidth=1pt,showpoints=false]%
+        %(\outerdisth,0)(\middisth,\innerdistk)(\middisth,\middistk)(\innerdisth,\middistk)(0,\outerdistk)%
+        %(-\innerdisth,\middistk)(-\middisth,\middistk)(-\middisth,\innerdistk)(-\innerdisth,0)%
+        %(-\middisth,-\innerdistk)(-\middisth,-\middistk)(-\innerdisth,-\middistk)(0,-\outerdistk)%
+        %(\innerdistk,-\middistk)(\middisth,-\middistk)(\middisth,-\innerdistk)(\outerdisth,0)
+       %(-\innerdisth,0)(-\outerdisth,\middistk)(-\outerdisth,\outerdistk)(-\middisth,\outerdistk)(0,\innerdistk)%
+       %(\middisth,\outerdistk)(\outerdisth,\outerdistk)(\outerdisth,\middistk)(\innerdisth,0)%
+       %(\outerdisth,-\middistk)(\outerdisth,-\outerdistk)(\middisth,-\outerdistk)(0,-\innerdistk)%
+       %(-\middisth,-\outerdistk)(-\outerdisth,-\outerdistk)(-\outerdisth,-\middistk)(-\innerdisth,0)
+    \psframe[framearc=0.7,linecolor=\markercolorCrosses,linewidth=1pt](-0.6,-0.6)(0.6,0.6)%
+    
+  }%
+}
+\NewDocumentCommand\flowermarkerlargerforSXD{ O{solid} O{} }{%
+  {%
+    % marking the center, as a help to place the element correctly - but only shown in draft versions!
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    % decide if this is a full look or not
+    \ifthenelse{\equal{#1}{dashed}}%
+    {%
+      \ifthenelse{\equal{#2}{filled}}%
+        {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=solid,fillcolor=\markercolorCrosses,opacity=\filledAnnotatorFillOpacity}}%
+        %{\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none}}%
+        {\ifthenelse{\equal{#2}{faint}}%
+            {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+            {\psset{linestyle=#1,dash=\standardtightdash,fillstyle=none}}%
+        }%
+    }{%
+      \ifthenelse{\equal{#2}{filled}}%
+        {\psset{linestyle=solid,fillstyle=solid,fillcolor=\markercolorCrosses,opacity=\filledAnnotatorFillOpacity}}%
+        %{\psset{linestyle=solid,fillstyle=none}}%
+        {\ifthenelse{\equal{#2}{faint}}%
+            {\psset{linestyle=solid,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity}}%
+            {\psset{linestyle=solid,fillstyle=none}}%
+        }%
+    }%
+    % make the actual marker area
+    \psframe[framearc=0.7,linecolor=\markercolorCrosses,linewidth=1pt](-0.9,-0.9)(0.9,0.9)%
+    
+  }%
+}
+\newcommand{\flowermarkeralmost}{\flowermarker[dashed]}
+
+\def\markercolorDiffuseFlowers{figurecolor3}
+\def\markercolorDiffuseFlowersname{\figurecolorname{3}}
+\newcommand\diffuseflowermarker[1][solid]{
+  {%
+    % marking the center, as a help to place the element correctly - but only shown in draft versions!
+    \showonlyindraft{\psdot[dotsize=1pt,linecolor=Red]}
+    % decide if this is a full look or not
+    \ifthenelse{\equal{#1}{dashed}}{\psset{linestyle=#1,dash=\standardtightdash}}{\psset{linestyle=solid}}%
+    % make the actual marker area
+    \rput{45}(0,0){\pspolygon[linearc=0.3,linecolor=\markercolorCrosses,linewidth=1pt](-0.7,-0.7)(-0.7,0.7)(0.7,0.7)(0.7,-0.7)}%
+  }%
+}
+\newcommand{\diffuseflowermarkeralmost}{\flowermarker[dashed]}
+
+
+% A rounded rectangle that can be used to mark areas
+\newcommand\roundedareamarkOLD[3]{%   \roundedareamark{xwidth}{yheight}{color}
+  \showonlyindraft{\psdot[linecolor=Red,dotsize=1pt](0,0)}
+  \psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=none](-#1,-#2)(#1,#2)%
+}
+\NewDocumentCommand\roundedareamark{ m m m O{} }{%   \roundedareamark{xwidth}{yheight}{color}[filled]
+  % USES:
+  % \roundedareamark{1}{0.5}{blue}           % no fill, as \roundedareamarkOLD
+  % \roundedareamark{1}{0.5}{blue}[filled]   % transparent fill
+  \showonlyindraft{\psdot[linecolor=Red,dotsize=1pt](0,0)}
+  %\ifthenelse{\equal{#4}{filled}}%
+  %  {\def\myfillstyle{fillstyle=solid,fillcolor=#3,opacity=0.2}}%
+  %  {\def\myfillstyle{fillstyle=none}}%
+  %\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,\myfillstyle](-#1,-#2)(#1,#2)%
+  \ifthenelse{\equal{#4}{filled}}%
+    {\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=solid,fillcolor=#3,opacity=\filledAnnotatorFillOpacity](-#1,-#2)(#1,#2)}%
+    %{\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=none](-#1,-#2)(#1,#2)}%
+    {\ifthenelse{\equal{#4}{faint}}%
+        {\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=none,strokeopacity=\faintAnnotatorStrokeOpacity](-#1,-#2)(#1,#2)}%
+        {\ifthenelse{\equal{#4}{dashed}}%
+            {\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=none,linestyle=dashed,dash=\standardtightdash](-#1,-#2)(#1,#2)}%
+            {\psframe[framearc=0.2,linewidth=1pt,linecolor=#3,fillstyle=none](-#1,-#2)(#1,#2)}%
+        }%
+    }%
+}
+
+
+
+% ======================================================================================================================================================
+% Text macros
+
+\def\checkmark{}
+\renewcommand{\checkmark}{\ding{52}}   %checkmark for marking positive (checkmark)
+\newcommand{\crossmark}{\ding{56}}     %checkmark for marking negative (cross) 
+
+\newcommand{\checkmarkCOLOR}{\leavevmode{\color{figurecolor2}\checkmark}}                %checkmark for marking positive (checkmark)
+\newcommand{\checkmarkCOLORgr}{\leavevmode{\color{figurecolor2!50!White}\checkmark}}     %checkmark for marking positive (checkmark)
+\newcommand{\crossmarkCOLOR}{\leavevmode{\color{figurecolor1}\crossmark}}                %checkmark for marking negative (cross) 
+\newcommand{\crossmarkCOLORgr}{\leavevmode{\color{figurecolor1!50!White}\crossmark}}     %checkmark for marking negative (cross) 
+% the \leavevmode is from http://tex.stackexchange.com/questions/119793/using-color-in-a-paragraph-column-inside-a-tabular-environment-results-in-a-lin
+
+\newcommand{\questionmarkCOLOR}{\leavevmode{\color{figurecolor4}{\usym{2753}}}}  %bold question mark for uncertain (symobl from the utfsym package)
+\newcommand{\linemarkCOLOR}{\leavevmode{\color{Black!50!White}{---}}}  %flat line to show no measurement done
+
+
+
+
+
+% Check if this is for the defense, and then set the background color to the defense background color - otherwise just white!
+\RequirePackage{xifthen}
+\ifthenelse{\NOT\isundefined{\compilermode}}%
+  { %if \compilermode is defined
+    \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+    { %if it is set to defensestandalonefigures
+      \colorlet{overlapcolor}{BeamerBackgroundColor}%
+    }%
+    { %if it is set to anything else (fx. report)
+      \colorlet{overlapcolor}{White}%
+    }%
+  }%
+  { %if \compilermode is undefined
+    \colorlet{overlapcolor}{White}%
+  }
+
+
+%\replaceaxesandlabel{width[mm],height[mm]}{graphicscommand}{top left corner}{subfig label}{subfig label anchor description}{xlabel axis anchor}{ylabel axis anchor}{zlabel axis anchor}
+\newcommand{\replaceaxesandlabel}[8]{\replaceaxesandlabelWITHEXTRACODE{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{}}
+\newcommand{\replaceaxesandlabelNoClip}[8]{\replaceaxesandlabelNoClipWITHEXTRACODE{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{}}
+
+%\replaceaxesandlabelWITHEXTRACODE{width[mm],height[mm]}{graphicscommand}{top left corner}{subfig label}{subfig label anchor description}{xlabel axis anchor}{ylabel axis anchor}{zlabel axis anchor}{extra PSTricks commands}
+\newcommand{\replaceaxesandlabelWITHEXTRACODE}[9]{%
+  \psset{unit=1mm}
+  \begin{pspicture*}(0,0)(#1)
+    
+    \ifdef{\xaxisoffset}{ \def\movethexaxis{\xaxisoffset} }{ \def\movethexaxis{0,0} }
+    \ifdef{\yaxisoffset}{ \def\movetheyaxis{\yaxisoffset} }{ \def\movetheyaxis{0,0} }
+    \ifdef{\zaxisoffset}{ \def\movethezaxis{\zaxisoffset} }{ \def\movethezaxis{0,0} }
+    
+    % Insert the image
+    \rput[lb](0,0){#2}
+    
+    % Insert x axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#6}{}}}{ 
+      \uput[-90](#6){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-35em,-2em)(35em,0.8em)
+        \PSTricksFigureFrame{-35em,-2em}{35em,0.8em}
+        \rput(\movethexaxis){\rput(0,0){\small\xaxis}}
+      }}{}
+      
+    % Insert y axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#7}{}}}{ 
+      \uput[180](#7){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-0.8em)(16em,2em)
+        \PSTricksFigureFrame{-16em,-0.8em}{16em,2em}
+        \rput(\movetheyaxis){\rput(0,0){\small\yaxis}}
+      }}}{}
+    
+    % Insert colorbar axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#8}{}}}{ 
+      \uput[0](#8){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-2em)(16em,0.8em)
+        \PSTricksFigureFrame{-16em,-2em}{16em,0.8em}
+        \rput(\movethezaxis){\rput(0,0){\small\zaxis}}
+      }}}{}
+    
+    \ifthenelse{\NOT{\equal{#3}{}}}{ 
+      % Show the image label anchor
+      \showonlyindraft{\psdot[linecolor=figureframecolor!20!White](#3)}
+    
+      % Get the angle that the image label is to use for the anchor
+      \ifthenelse{\equal{#5}{lt}}{
+        \def\angle{-45}
+      }{
+        \ifthenelse{\equal{#5}{rt}}{
+          \def\angle{225}
+        }{
+          \def\angle{-45}
+        }
+      }
+    
+      % Insert the image label
+      \uput{20pt}[\angle](#3)%
+        { 
+          \pscircle[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](0,0){7.5pt} 
+          \PSTricksFigureFrame{-7.5pt,-7.5pt}{7.5pt,7.5pt}
+          %\rput(0,0){\subcaptioninsideNOPARENTHESES{#4}}
+          \rput(0,0){\subcaptioninside{#4}}
+        }
+    }{}
+    
+    % Insert the draft frame
+    \PSTricksFigureFrame{0,0}{#1} 
+    
+    % Insert extra code
+    #9
+    
+  \end{pspicture*}
+}
+
+% This is the same as \replaceaxesandlabelWITHEXTRACODE, except using pspicture instead of pspicture*, and taking a little more care about the overlapping white areas not being too huge...
+%\replaceaxesandlabelWITHEXTRACODENoClip{width[mm],height[mm]}{graphicscommand}{top left corner}{subfig label}{subfig label anchor description}{xlabel axis anchor}{ylabel axis anchor}{zlabel axis anchor}{extra PSTricks commands}
+\newcommand{\replaceaxesandlabelNoClipWITHEXTRACODE}[9]{%
+  \psset{unit=1mm}
+  \begin{pspicture}(0,0)(#1)
+    
+    \ifdef{\xaxisoffset}{ \def\movethexaxis{\xaxisoffset} }{ \def\movethexaxis{0,0} }
+    \ifdef{\yaxisoffset}{ \def\movetheyaxis{\yaxisoffset} }{ \def\movetheyaxis{0,0} }
+    \ifdef{\zaxisoffset}{ \def\movethezaxis{\zaxisoffset} }{ \def\movethezaxis{0,0} }
+    
+    % Insert the image
+    \rput[lb](0,0){#2}
+    
+    % Insert x axis name if the axis anchor is set
+    \begin{psclip}{\psframe[linestyle=none](0,0)(#1)}%
+      \ifthenelse{\NOT{\equal{#6}{}}}{%
+        \uput[-90](#6){%
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-35em,-2em)(35em,0.8em)%
+          \PSTricksFigureFrame{-35em,-2em}{35em,0.8em}%
+          \rput(\movethexaxis){\rput(0,0){\small\xaxis}}%
+        }}{}%
+    \end{psclip}%
+      
+    % Insert y axis name if the axis anchor is set
+    \begin{psclip}{\psframe[linestyle=none](0,0)(#1)}%
+      \ifthenelse{\NOT{\equal{#7}{}}}{%
+        \uput[180](#7){\rput{90}(0,0){%
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-0.8em)(16em,2em)%
+          \PSTricksFigureFrame{-16em,-0.8em}{16em,2em}%
+          \rput(\movetheyaxis){\rput(0,0){\small\yaxis}}%
+        }}}{}%
+    \end{psclip}%
+    
+    % Insert colorbar axis name if the axis anchor is set
+    \begin{psclip}{\psframe[linestyle=none](0,0)(#1)}%
+      \ifthenelse{\NOT{\equal{#8}{}}}{%
+        \uput[0](#8){\rput{90}(0,0){%
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-2em)(16em,0.8em)%
+          \PSTricksFigureFrame{-16em,-2em}{16em,0.8em}%
+          \rput(\movethezaxis){\rput(0,0){\small\zaxis}}%
+        }}}{}%
+    \end{psclip}%
+    
+    \ifthenelse{\NOT{\equal{#3}{}}}{ 
+      % Show the image label anchor
+      \showonlyindraft{\psdot[linecolor=figureframecolor!20!White](#3)}
+    
+      % Get the angle that the image label is to use for the anchor
+      \ifthenelse{\equal{#5}{lt}}{
+        \def\angle{-45}
+      }{
+        \ifthenelse{\equal{#5}{rt}}{
+          \def\angle{225}
+        }{
+          \def\angle{-45}
+        }
+      }
+    
+      % Insert the image label
+      \uput{20pt}[\angle](#3)%
+        { 
+          \pscircle[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](0,0){7.5pt} 
+          \PSTricksFigureFrame{-7.5pt,-7.5pt}{7.5pt,7.5pt}
+          %\rput(0,0){\subcaptioninsideNOPARENTHESES{#4}}
+          \rput(0,0){\subcaptioninside{#4}}
+        }
+    }{}
+    
+    % Insert the draft frame
+    \PSTricksFigureFrame{0,0}{#1} 
+    
+    % Insert extra code
+    #9
+    
+  \end{pspicture}
+}
+
+
+%\replaceaxesandlabelWITHTEXTAFTERLABEL{width[mm],height[mm]}{graphicscommand}{top left corner}{subfig label}{subfig label anchor description}{xlabel axis anchor}{ylabel axis anchor}{zlabel axis anchor}{extra text after figure label}
+\newcommand{\replaceaxesandlabelWITHTEXTAFTERLABEL}[9]{%
+  \psset{unit=1mm}
+  \begin{pspicture*}(0,0)(#1)
+    
+    \ifdef{\xaxisoffset}{ \def\movethexaxis{\xaxisoffset} }{ \def\movethexaxis{0,0} }
+    \ifdef{\yaxisoffset}{ \def\movetheyaxis{\yaxisoffset} }{ \def\movetheyaxis{0,0} }
+    \ifdef{\zaxisoffset}{ \def\movethezaxis{\zaxisoffset} }{ \def\movethezaxis{0,0} }
+    
+    % Insert the photo
+    \rput[lb](0,0){#2}
+    
+    % Insert x axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#6}{}}}{ 
+      \uput[-90](#6){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-25em,-2em)(25em,0.8em)
+        \PSTricksFigureFrame{-25em,-2em}{25em,0.8em}
+        \rput(\movethexaxis){\rput(0,0){\small\xaxis}}
+      }}{}
+      
+    % Insert y axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#7}{}}}{ 
+      \uput[180](#7){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-0.8em)(16em,2em)
+        \PSTricksFigureFrame{-16em,-0.8em}{16em,2em}
+        \rput(\movetheyaxis){\rput(0,0){\small\yaxis}}
+      }}}{}
+    
+    % Insert colorbar axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#8}{}}}{ 
+      \uput[0](#8){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-2em)(16em,0.8em)
+        \PSTricksFigureFrame{-16em,-2em}{16em,0.8em}
+        \rput(\movethezaxis){\rput(0,0){\small\zaxis}}
+      }}}{}
+    
+    \ifthenelse{\NOT{\equal{#3}{}}}{ 
+      % Show the image label anchor
+      \showonlyindraft{\psdot[linecolor=figureframecolor!20!White](#3)}
+    
+      % Get the angle that the image label is to use for the anchor
+      \ifthenelse{\equal{#5}{lt}}{
+        \def\angle{-45}
+      }{
+        \ifthenelse{\equal{#5}{rt}}{
+          \def\angle{225}
+        }{
+          \def\angle{-45}
+        }
+      }
+    
+      % Insert the image label
+      \uput{20pt}[\angle](#3){ 
+        \pscircle[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](0,0){7.5pt} 
+        \PSTricksFigureFrame{-7.5pt,-7.5pt}{7.5pt,7.5pt}
+        \rput(0,0){\subcaptioninside{#4}}
+        %\rput[l](1em,0){\pscharpath[fillstyle=solid,fillcolor=Black,linecolor=White,linewidth=2pt]{\small#9}}
+        \rput[l](1em,0){\small\contouredtext[0.9]{#9}}  
+        }
+    }{}
+    
+    % Extra PSTricks code
+    %#10
+    
+    % Insert the draft frame
+    \PSTricksFigureFrame{0,0}{#1} 
+    
+  \end{pspicture*}
+}
+
+
+%\replaceaxesandlabelSLOPE{width[mm],height[mm]}{graphicscommand}{top left corner}{subfig label}{xlabel axis anchor}{yTOPlabel axis anchor}{yBOTTOMlabel axis anchor}
+\newcommand{\replaceaxesandlabelSLOPE}[8]{%
+  \psset{unit=1mm}
+  \begin{pspicture*}(0,0)(#1)
+    
+    % Insert the photo
+    \rput[lb](0,0){#2}
+    
+    \ifthenelse{\NOT{\equal{#3}{}}}{ 
+      % Show the image label anchor
+      \showonlyindraft{\psdot[linecolor=figureframecolor!20!White](#3)}
+    
+      % Get the angle that the image label is to use for the anchor
+      \ifthenelse{\equal{#5}{lt}}{
+        \def\angle{-45}
+      }{
+        \ifthenelse{\equal{#5}{rt}}{
+          \def\angle{225}
+        }{
+          \def\angle{-45}
+        }
+      }
+    
+      % Insert the image label
+      \uput{20pt}[\angle](#3){ 
+        \pscircle[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](0,0){7.5pt} 
+        \PSTricksFigureFrame{-7.5pt,-7.5pt}{7.5pt,7.5pt}
+        \rput(0,0){\subcaptioninside{#4}}  }
+    }{}
+    
+    % Insert x axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#6}{}}}{ 
+      \uput[-90](#6){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-2em)(16em,0.8em)
+        \PSTricksFigureFrame{-25em,-2em}{25em,0.8em}
+        \rput(0,0){\small\xaxis}
+      }}{}
+      
+    % Insert top y axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#7}{}}}{ 
+      \uput[180](#7){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-16em,-0.8em)(16em,2em)
+        \PSTricksFigureFrame{-16em,-0.8em}{16em,2em}
+        \rput(0,0){\small\yTOPaxis}
+      }}}{}
+      
+    % Insert bottom y axis name if the axis anchor is set
+    \ifthenelse{\NOT{\equal{#8}{}}}{ 
+      \uput[180](#8){\rput{90}(0,0){
+        %\psframe[fillcolor=White,fillstyle=solid,fillstyle=solid,linecolor=White](-16em,-0.8em)(16em,2em)
+        %\PSTricksFigureFrame{-16em,-0.8em}{16em,2em}
+        \rput(0,0){\small\yBOTTOMaxis}
+      }}}{}
+    
+    % Insert the draft frame
+    \PSTricksFigureFrame{0,0}{#1} 
+  \end{pspicture*}
+}
+
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertCRYSALISpictureONLYPICTURE{filename}
+\newcommand\insertCRYSALISpictureONLYPICTURE[1]{
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \ifstrequal{\ShowMINItoo}{true}{%
+    % make room for a mini plot
+    \def\xmax{17.5}
+  }{
+    % don't make room for a mini plot
+    \def\xmax{14.3}
+  }%
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+  
+    % Insert the actual data plot 
+    \ifstrequal{\showSymData}{true}{%
+      % symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1]{\crysalisplots{sym-#1.eps}}}
+    }{%
+      % un-symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1]{\crysalisplots{#1.eps}}}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](13.7,6.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert the mini showing the non-symmetrised data
+    \ifstrequal{\ShowMINItoo}{true}{%
+      % \ShowMINItoo is true: plot the mini
+      \rput(-0.1,-0.25){
+        \rput(\minioffset){\rput[bl](13.9,7.95){\includegraphics[scale=1]{\crysalisplots{#1_mini.eps}}}}
+        \rput[r]{90}(16.8,7.5){\small Non-symmetrised data}
+        \rput(16.8,7.5){
+          \psline[linecolor=figurecolor2]{->}(0em,0.5em)(0em,2.5em)
+        }
+      }
+    }{%
+      % \ShowMINItoo is false: don't plot the mini
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[-45](1.4,11.3){\subcaptioninside{\figurelabel}}  %label on top of graph
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  \end{pspicture}%
+}
+
+
+\newsavebox\VGRboxtwo
+\newcommand\insertCRYSALISpictureONLYPICTURElikesymwithminibutjustnosym[1]{\insertCRYSALISpictureONLYPICTURElikesymwithminibutjustnosymWithextracode{#1}{}}
+\newcommand\insertCRYSALISpictureONLYPICTURElikesymwithminibutjustnosymWithextracode[2]{
+  \psset{unit=0.8cm}%
+
+  % move things a bit, to make room for the mini
+  \def\xmax{14.3}%
+
+  % Pre-build plot boxes BEFORE pspicture (Pattern B)
+  \sbox\VGRboxtwo{\includegraphics[scale=1]{\crysalisplots{#1.eps}}}%
+
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+
+    % Insert the actual data plot via pre-built box
+    \rput[bl](0,0){\usebox\VGRboxtwo}
+
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+
+    % Insert z axis label
+    \rput(\zaxisoffset){
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { \def\offsetzaxis{-0.05} }%
+        { \def\offsetzaxis{0} }%
+      }%
+      { \def\offsetzaxis{0} }%
+      \rput(\offsetzaxis,0){
+        \uput[0](13.7,6.4){\rput{90}(0,0){
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+          \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+          \rput(0,0){\small\zaxis}
+        }}}
+    }
+
+    % Insert a figure label if wanted
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.4,11.3){\subcaptioninside{\figurelabel}}   % this is inside of the axis
+        \uput[180](0.95,11.4){\subcaptioninside{\figurelabel}}   % this is outside the axis
+      }
+    }{}
+    
+    % Extra code
+    #2
+
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  \end{pspicture}%
+}
+
+
+
+\newsavebox\VGRminibox
+\newsavebox\VGRboxthree
+\newcommand\insertCRYSALISpictureONLYPICTUREsymwithmini[1]{\insertCRYSALISpictureONLYPICTUREsymwithminiWithextracode{#1}{}}
+\newcommand\insertCRYSALISpictureONLYPICTUREsymwithminiWithextracode[2]{
+  \psset{unit=0.8cm}%
+
+  % move things a bit, to make room for the mini
+  \def\xmax{17.5}%
+
+  % Pre-build plot boxes BEFORE pspicture (Pattern B)
+  \sbox\VGRboxthree{\includegraphics[scale=1]{\crysalisplots{sym-#1.eps}}}%
+  %\sbox\VGRboxthree{\includegraphics[scale=1]{\crysalisplots{#1.eps}}}%
+  \sbox\VGRminibox{\includegraphics[height=2.8cm]{\crysalisplots{#1_mini.eps}}}%
+
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+
+    % Insert the actual data plot via pre-built box
+    \rput[bl](0,0){\usebox\VGRboxthree}
+
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+
+    % Insert z axis label
+    \rput(\zaxisoffset){
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { \def\offsetzaxis{-0.05} }%
+        { \def\offsetzaxis{0} }%
+      }%
+      { \def\offsetzaxis{0} }%
+      \rput(\offsetzaxis,0){
+        \uput[0](13.7,6.4){\rput{90}(0,0){
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+          \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+          \rput(0,0){\small\zaxis}
+        }}}
+    }
+
+    % Insert the mini via pre-built box
+    \rput(-0.1,-0.25){
+      \rput(\minioffset){\rput[bl](14,8.5){\usebox\VGRminibox}}
+      \rput[r]{90}(16.8,7.3){\small Non-symmetrised data}
+      \rput(16.8,7.3){
+        \psline[linecolor=figurecolor2]{->}(0em,0.5em)(0em,2.5em)
+      }
+    }
+
+    % Insert a figure label if wanted
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.4,11.3){\subcaptioninside{\figurelabel}}   % this is inside of the axis
+        \uput[180](0.95,11.4){\subcaptioninside{\figurelabel}}   % this is outside the axis
+      }
+    }{}
+    
+    % Extra code
+    #2
+
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  \end{pspicture}%
+}
+
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertCrysAlisFRAMEpictureONLYPICTURE{filename}
+\newcommand\insertCrysAlisFRAMEpictureONLYPICTURE[1]{
+  \psset{unit=0.8cm}%
+  %
+  % Set the maximum x-value of the figure
+  \ifdef{\ONLYdataNOmini}{
+    %if \ONLYdataNOmini is defined, don't make room for a mini plot
+    \def\xmax{8.4}
+  }{
+    %if \ONLYdataNOmini is NOT defined, make room for a mini plot
+    \def\xmax{17.5}
+  }%
+  %
+  \begin{pspicture}(0.1,0.1)(\xmax,6)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \ifdef{\ONLYshowUNSYMdata}{
+      %if \ONLYshowUNSYMdata is defined, plot un-symmetrised data
+      \rput[bl](0.25,0.2){\includegraphics[scale=1]{\crysalisplots{#1.eps}}}
+    }{
+      %if \ONLYshowUNSYMdata is NOT defined, plot symmetrised data
+      \rput[bl](0.25,0.2){\includegraphics[scale=1]{\crysalisplots{sym-#1.eps}}}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](3.9,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+      \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,3.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-0.8em)(6em,1em)
+      \PSTricksFigureFrame{-6em,-0.8em}{6em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](7.7,3.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+        \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert the mini showing the non-symmetrised data
+    \ifdef{\ONLYdataNOmini}{
+      %if \ONLYdataNOmini is defined, don't plot the mini
+    }{
+      %if \ONLYdataNOmini is NOT defined, plot the mini of the un-symmetrised data
+      \rput(-0.1,-0.25){
+        \rput(\minioffset){\rput[bl](13.9,7.95){\includegraphics[scale=1]{\crysalisplots{#1_mini.eps}}}}
+        \rput[r]{90}(16.8,7.5){\small Non-symmetrised data}
+        \rput(16.8,7.5){
+          \psline[linecolor=figurecolor2]{->}(0em,0.5em)(0em,2.5em)
+        }
+      }
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}}  %original location
+        \rput(-1.65,0.20){ \uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}} }   %moved outside plot, on the left a bit
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,6}
+  \end{pspicture}%
+}
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertCrysAlisSMALLPLANEpictureONLYPICTURE[optional title header]{filename}
+\newcommand\insertCrysAlisSMALLPLANEpictureONLYPICTUREplaceholder{
+  % when I don't have a figure to include, but still want the same spacing, this is a placeholder
+  \psset{unit=0.8cm}%
+  \def\xmax{8.4}%
+  \def\ymax{6.7}%
+  \begin{pspicture}(0.3,0.3)(\xmax,\ymax)
+    \rput(4.2,3.9){
+      \def\crosssize{1cm}
+      \psline[linewidth=\standardLWsmall,linecolor=lightgray](-\crosssize,-\crosssize)(\crosssize,\crosssize)
+      \psline[linewidth=\standardLWsmall,linecolor=lightgray](-\crosssize,\crosssize)(\crosssize,-\crosssize)
+    }
+    \PSTricksFigureFrame{0.3,0.3}{\xmax,\ymax}
+  \end{pspicture}%
+}
+% note that if you want to use the optional argument inside a \VectorGraphicsOrRasterized call, you need to use the box method, for example: 
+%    \VectorGraphicsOrRasterized%
+%      [\sbox\VGRbox{\insertCrysAlisSMALLPLANEpictureONLYPICTURE[LSCO\_06\_long]{LSCO_06_long_datasetComparisons2026_hk3_res1p2_bg_smaller}}]%             original figure
+%      {\sbox\VGRbox{\insertCrysAlisSMALLPLANEpictureONLYPICTURE[LSCO\_06\_long]{LSCO_06_long_datasetComparisons2026_hk3_res1p2_bg_smaller_smallEPS}}}%    small rasterized version
+%      {\sbox\VGRbox{\insertCrysAlisSMALLPLANEpictureONLYPICTURE[LSCO\_06\_long]{LSCO_06_long_datasetComparisons2026_hk3_res1p2_bg_smaller_smallerEPS}}}%  smaller rasterized version for drafts
+%      \usebox\VGRbox
+\NewDocumentCommand{\insertCrysAlisSMALLPLANEpictureONLYPICTURE}{ O{} m }{\insertCrysAlisSMALLPLANEpictureONLYPICTUREwithextracode[#1]{#2}{}}%
+\NewDocumentCommand{\insertCrysAlisSMALLPLANEpictureONLYPICTUREwithextracode}{ O{} m m }{%
+  \psset{unit=0.8cm}%
+  \def\xmax{8.4}%
+  \def\ymax{6.7}%
+  %
+  \begin{pspicture}(0.3,0.3)(\xmax,\ymax)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \rput[bl](0.15,0.2){\includegraphics[scale=1]{\crysalisplots{#2.eps}}}
+    
+    % Insert the optional header line
+    \rput(\xaxisoffset){
+      \uput{0mm}[90](4.2,\ymax){\tiny #1\strut}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](4.2,0.8){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+      \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.8,3.9){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-0.8em)(6em,1em)
+      \PSTricksFigureFrame{-6em,-0.8em}{6em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](8.05,3.9){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+        \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}}  %original location
+        \rput(-1.45,0.0){ \uput[-45](1.6,\ymax){\subcaptioninside{\figurelabel}} }   %moved outside plot, on the left a bit
+      }
+    }{}
+  
+    % Any extra code
+    #3
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.3,0.3}{\xmax,\ymax}
+  \end{pspicture}%
+}
+
+
+\NewDocumentCommand{\insertCrysAlisSMALLPLANEtrimmedpictureONLYPICTUREwithextracode}{ O{} m m m m }{%
+  \psset{unit=0.8cm}%
+  \def\xmax{8.4}%
+  \def\ymax{6.7}%
+  %
+  \begin{pspicture}(0.3,0.3)(\xmax,\ymax)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \rput(#5,0){\rput[bl](0.15,0.2){\includegraphics[scale=1,#4]{\crysalisplots{#2.eps}}}}
+    
+    % Insert the optional header line
+    \rput(\xaxisoffset){
+      \uput{0mm}[90](4.2,\ymax){\tiny #1\strut}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](4.2,0.8){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+      \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.8,3.9){\rput{90}(0,0){
+      \ifthenelse{\equal{\yaxis}{}}{}{
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-0.8em)(6em,1em)
+        \PSTricksFigureFrame{-6em,-0.8em}{6em,1em}
+      }
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](8.05,3.9){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+        \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}}  %original location
+        \rput(2mm,-3mm){ \uput[-45](1.6,\ymax){
+          \pscircle[fillstyle=solid,fillcolor=overlapcolor,linestyle=none,opacity=0.8](0,0){0.85em}
+          %\rput(0,0){\subcaptioninsideNOPARENTHESES{\figurelabel}}
+          \rput(0,0){\subcaptioninside{\figurelabel}}
+        } }   %moved outside plot, on the left a bit
+      }
+    }{}
+  
+    % Any extra code
+    #3
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.3,0.3}{\xmax,\ymax}
+  \end{pspicture}%
+}
+
+
+
+\NewDocumentCommand{\insertCrysAlisTINYPLANEpictureONLYPICTURE}{ O{} m }{
+  \psset{unit=0.8cm}%
+  \def\xmax{7}%
+  \def\ymax{4.8}%
+  %
+  \begin{pspicture}(0.3,0.3)(\xmax,\ymax)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \rput[bl](0.5,0.5){\includegraphics[scale=1,trim=0mm 0mm 0.5mm 0mm,clip]{\crysalisplots{#2.eps}}}
+    
+    % Insert the optional header line
+    \rput(\xaxisoffset){
+      \uput{0mm}[90](3.2,\ymax){\tiny #1\strut}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](3.3,0.8){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+      \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.8,3.1){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-0.8em)(5em,1em)
+      \PSTricksFigureFrame{-6em,-0.8em}{5em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](6.05,3.1){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(5em,0.8em)
+        \PSTricksFigureFrame{-6em,-1em}{5em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}}  %original location
+        \rput(-1.3,0.1){ \uput[-45](1.6,\ymax){\subcaptioninside{\figurelabel}} }   %moved outside plot, on the left a bit
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.3,0.3}{\xmax,\ymax}
+  \end{pspicture}%
+}
+
+\NewDocumentCommand{\insertCrysAlisTINYERPLANEpictureONLYPICTURE}{ O{} m O{} }{
+  \psset{unit=0.8cm}%
+  \def\xmax{7}%
+  \def\ymax{4.8}%
+  \begin{pspicture}(0.3,0.3)(\xmax,\ymax)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \IfStrEqCase{#3}{%
+      {first}{\def\mytrim{0mm 0mm 8mm 0mm}  \def\movesidetoside{0mm}}%
+      {last} {\def\mytrim{7mm 0mm 0.5mm 0mm}\def\movesidetoside{7mm}}%
+    }[        \def\mytrim{7mm 0mm 8mm 0mm}  \def\movesidetoside{7mm}]%
+    \edef\myargs{scale=1,trim=\mytrim,clip}%
+    \rput(\movesidetoside,0){\rput[bl](0.5,0.5){\expandafter\includegraphics\expandafter[\myargs]{\crysalisplots{#2.eps}}}}
+    
+    % Insert the optional header line
+    \rput(\xaxisoffset){
+      \uput{0mm}[90](3.2,\ymax){\tiny #1\strut}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](3.3,0.8){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(6em,0.8em)
+      \PSTricksFigureFrame{-6em,-1em}{6em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label, but only if [first]
+    \IfStrEq{#3}{first}{
+      \rput(\yaxisoffset){
+      \uput[180](0.8,3.1){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-0.8em)(5em,1em)
+        \PSTricksFigureFrame{-6em,-0.8em}{5em,1em}
+        \rput(0,-1mm){\small\yaxis}
+      }}}
+    }{}
+    
+    % Insert z axis label, but only if [last]
+    \IfStrEq{#3}{last}{
+      \rput(\zaxisoffset){
+      %
+        \ifthenelse{\NOT\isundefined{\compilermode}}%
+        { %if \compilermode is defined
+          \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+          { %if it is set to defensestandalonefigures
+            \def\offsetzaxis{-0.05}%
+          }%
+          { %if it is set to anything else (fx. report)
+            \def\offsetzaxis{0}%
+          }%
+        }%
+        { %if \compilermode is undefined
+          \def\offsetzaxis{0}%
+        }
+      %
+      \rput(\offsetzaxis,0){
+        \uput[0](6.05,3.1){\rput{90}(0,0){
+          \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-6em,-1em)(5em,0.8em)
+          \PSTricksFigureFrame{-6em,-1em}{5em,0.8em}
+          \rput(0,1mm){\small\zaxis}
+        }}}
+      }
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        %\uput[-45](1.6,5.8){\subcaptioninside{\figurelabel}}  %original location
+        \rput(-1.2,0.1){ \uput[-45](1.45,\ymax){\subcaptioninside{\figurelabel}} }   %moved outside plot, on the left a bit
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.3,0.3}{\xmax,\ymax}
+  \end{pspicture}%
+}
+
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\insertSXDpictureONLYPICTURE{filename}
+\newcommand\insertSXDpictureONLYPICTURE[1]{\insertSXDpictureONLYPICTUREwithmorecode{#1}{}}
+\newcommand\insertSXDpictureONLYPICTUREwithmorecode[2]{%
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \def\xmax{14.3}
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+  
+    % Insert the actual data plot 
+    \rput[bl](0,0){\includegraphics[scale=1]{\sxdplots{#1.eps}}}
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](13.7,6.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[180](0.6,11.4){
+          %\rput(0,0){ \pscircle[linecolor=overlapcolor,fillstyle=solid,fillcolor=overlapcolor](0,0){0.8em} }
+          \rput(0,0){ \subcaptioninside{\figurelabel} } 
+        }
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  
+    % Any extra code
+    #2
+  \end{pspicture}%
+}
+
+\newcommand\insertSXDpictureONLYPICTUREWide[1]{\insertSXDpictureONLYPICTUREWidewithmorecode{#1}{}}
+\newcommand\insertSXDpictureONLYPICTUREWidewithmorecode[2]{%
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \def\xmax{17.5}
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+  
+    % Insert the actual data plot 
+    \rput[bl](0,0){\includegraphics[scale=1]{\sxdplots{#1.eps}}}
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](7.9,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](16.8,6.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[180](0.6,11.4){
+          %\rput(0,0){ \pscircle[linecolor=overlapcolor,fillstyle=solid,fillcolor=overlapcolor](0,0){0.8em} }
+          \rput(0,0){ \subcaptioninside{\figurelabel} } 
+        }
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  
+    % Any extra code
+    #2
+  \end{pspicture}%
+}
+
+
+\newcommand\insertSXDpictureONLYPICTURESmall[1]{\insertSXDpictureONLYPICTURESmallwithmorecode{#1}{}}
+\newcommand\insertSXDpictureONLYPICTURESmallwithmorecode[2]{%
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \def\xmax{9.3}
+  \def\ymax{7.7}
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,\ymax)
+  
+    % Insert the actual data plot 
+    \rput[bl](-0.1,0){\includegraphics[scale=1]{\sxdplots{#1.eps}}}
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](4.3,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,4.3){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8.7em,-0.8em)(8.7em,2.8em)
+      \PSTricksFigureFrame{-8em,-0.8em}{8em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](8.7,4.3){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-9em,-1em)(9em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[180](0.6,7.3){
+          %\rput(0,0){ \pscircle[linecolor=overlapcolor,fillstyle=solid,fillcolor=overlapcolor](0,0){0.8em} }
+          \rput(0,0){ \subcaptioninside{\figurelabel} } 
+        }
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,\ymax}
+  
+    % Any extra code
+    #2
+  \end{pspicture}%
+}
+
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\insertCrysAlispictureONLYPICTURE{filename}
+\newcommand\insertCrysAlispictureONLYPICTURE[1]{\insertCrysAlispictureONLYPICTUREwithmorecode{#1}{}}
+\newcommand\insertCrysAlispictureONLYPICTUREwithmorecode[2]{%
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \def\xmax{14.3}
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+  
+    % Insert the actual data plot 
+    \rput[bl](0,0){\includegraphics[scale=1]{\CrysAlisplots{#1.eps}}}
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](13.7,6.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[180](0.95,11.4){\subcaptioninside{\figurelabel}}
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+  
+    % Any extra code
+    #2
+  \end{pspicture}%
+}
+
+
+
+%\insertDMCpictureONLYPICTURE{filename}
+\newcommand{\insertDMCpictureONLYPICTURE}[1]{\insertDMCpictureONLYPICTUREWITHEXTRACODE{#1}{}}
+
+
+% Define command to insert the plots in the same way for each dataset (only the picture in this one)
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertDMCpictureONLYPICTUREWITHEXTRACODE[trim numbers]{filename}{extra PSTricks code}
+\newcommand\insertDMCpictureONLYPICTUREWITHEXTRACODE[3][0mm 0mm 0mm 0mm]{
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \ifdef{\ONLYdataNOmini}{
+    %if \ONLYdataNOmini is defined, don't make room for a mini plot
+    \def\xmax{14.3}
+  }{
+    %if \ONLYdataNOmini is NOT defined, make room for a mini plot
+    \def\xmax{17.5}
+  }%
+  
+  \begin{pspicture}(0.1,0.1)(\xmax,11.8)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \ifdef{\ONLYshowUNSYMdata}{
+      %if \ONLYshowUNSYMdata is defined, plot un-symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{#2.eps}}}
+    }{
+      %if \ONLYshowUNSYMdata is NOT defined, plot symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{sym-#2.eps}}}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,6.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{10em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](13.7,6.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert the mini showing the non-symmetrised data
+    \ifdef{\ONLYdataNOmini}{
+      %if \ONLYdataNOmini is defined, don't plot the mini
+    }{
+      %if \ONLYdataNOmini is NOT defined, plot the mini of the un-symmetrised data
+      \rput(-0.1,-0.25){
+        \rput(\minioffset){\rput[bl](13.9,7.95){\includegraphics[height=3.24cm]{\dmcplots{#2_mini.eps}}}}   %scale=1
+        \rput[r]{90}(16.8,7.5){\small Non-symmetrised data}
+        \rput(16.8,7.5){
+          \psline[linecolor=figurecolor2]{->}(0em,0.5em)(0em,2.5em)
+        }
+      }
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[-45](1.4,11.3){\subcaptioninside{\figurelabel}}
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,11.8}
+    
+    % Insert extra code
+    #3
+  \end{pspicture}%
+}
+
+
+% A smaller one only used for plots that are cut off at the top, but otherwise act the same
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertCUTDMCpictureONLYPICTUREWITHEXTRACODE[trim numbers]{filename}{height}{extra PSTricks code}
+\newcommand\insertCUTDMCpictureONLYPICTUREWITHEXTRACODE[4][0mm 0mm 0mm 0mm]{
+  \psset{unit=0.8cm}%
+  
+  % Set the maximum x-value of the figure
+  \ifdef{\ONLYdataNOmini}{
+    %if \ONLYdataNOmini is defined, don't make room for a mini plot
+    \def\xmax{14.3}
+  }{
+    %if \ONLYdataNOmini is NOT defined, make room for a mini plot
+    \def\xmax{17.5}
+  }%
+  
+  \def\yaxismax{#3}
+  \begin{pspicture}(0.1,0.1)(\xmax,\yaxismax)
+  
+    % Insert the actual data plot (if \ONLYshowUNSYMdata is defined, only show the unsymmetrised data)
+    \ifdef{\ONLYshowUNSYMdata}{
+      %if \ONLYshowUNSYMdata is defined, plot un-symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{#2.eps}}}
+    }{
+      %if \ONLYshowUNSYMdata is NOT defined, plot symmetrised data
+      \rput[bl](0,0){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{sym-#2.eps}}}
+    }
+    
+    % Insert x axis label
+    \rput(\xaxisoffset){
+    \uput[-90](6.6,0.6){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+      \PSTricksFigureFrame{-10em,-1em}{10em,0.8em}
+      \rput(0,0){\small\xaxis}
+    }}
+    
+    % Insert y axis label
+    \rput(\yaxisoffset){
+    \uput[180](0.6,4.4){\rput{90}(0,0){
+      \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-0.8em)(8em,1em)
+      \PSTricksFigureFrame{-10em,-0.8em}{8em,1em}
+      \rput(0,0){\small\yaxis}
+    }}}
+    
+    % Insert z axis label
+    \rput(\zaxisoffset){
+    %
+      \ifthenelse{\NOT\isundefined{\compilermode}}%
+      { %if \compilermode is defined
+        \ifthenelse{\equal{\compilermode}{defensestandalonefigures}}%
+        { %if it is set to defensestandalonefigures
+          \def\offsetzaxis{-0.05}%
+        }%
+        { %if it is set to anything else (fx. report)
+          \def\offsetzaxis{0}%
+        }%
+      }%
+      { %if \compilermode is undefined
+        \def\offsetzaxis{0}%
+      }
+    %
+    \rput(\offsetzaxis,0){
+      \uput[0](13.7,4.4){\rput{90}(0,0){
+        \psframe[fillcolor=overlapcolor,fillstyle=solid,fillstyle=solid,linecolor=overlapcolor](-8em,-1em)(8em,0.8em)
+        \PSTricksFigureFrame{-8em,-1em}{8em,0.8em}
+        \rput(0,0){\small\zaxis}
+      }}}
+    }
+    
+    % Insert the mini showing the non-symmetrised data
+    \ifdef{\ONLYdataNOmini}{
+      %if \ONLYdataNOmini is defined, don't plot the mini
+    }{
+      %if \ONLYdataNOmini is NOT defined, plot the mini of the un-symmetrised data
+      \rput(-0.1,-0.25){
+        \rput(\minioffset){\rput[bl](13.9,7.95){\includegraphics[height=3.24cm]{\dmcplots{#2_mini.eps}}}}   %scale=1
+        \rput[r]{90}(16.8,7.5){\small Non-symmetrised data}
+        \rput(16.8,7.5){
+          \psline[linecolor=figurecolor2]{->}(0em,0.5em)(0em,2.5em)
+        }
+      }
+    }
+    
+    % Insert a figure label if wanted (if \figurelabel is defined)
+    \ifdef{\figurelabel}{
+      \ifthenelse{\equal{\figurelabel}{}}{}{
+        \uput[-45](1.4,11.3){\subcaptioninside{\figurelabel}}
+      }
+    }{}
+    
+    % Set the figure frame for draft purposes
+    \PSTricksFigureFrame{0.1,0.1}{\xmax,\yaxismax}
+    
+    % Insert extra code
+    #4
+  \end{pspicture}%
+}
+
+% Define command to insert the plots in the same way for each dataset
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertDMCpicture{filename}{figurecaption for LoF}{actual figurecaption}{labelname}
+\newcommand{\insertDMCpicture}[4]{
+  %\clearpage
+  \begin{figure}[tbp]
+    \centering
+      %\typeouttolog{before -insertDMCpictureONLYPICTURE}
+      \insertDMCpictureONLYPICTURE{#1}%
+      %\typeouttolog{after -insertDMCpictureONLYPICTURE}
+    \caption[#2]{#3}
+    \label{fig:dmcplot:#4}
+  \end{figure}
+}
+\newcommand{\insertDMCpictureSTANDALONE}[4]{
+  % just the figure, ignore all the other inputs
+  %\clearpage
+  %\begin{figure}[tbp]
+    %\centering
+      %\typeouttolog{before -insertDMCpictureONLYPICTURE}
+      \insertDMCpictureONLYPICTURE{#1}%
+      %\typeouttolog{after -insertDMCpictureONLYPICTURE}
+    %\caption[#2]{#3}
+    %\label{fig:dmcplot:#4}
+  %\end{figure}
+}
+
+% Define command to insert the plots in the same way for each dataset
+%\def\xaxis{$k$ [r.l.u.]}          \def\xaxisoffset{0,0}
+%\def\yaxis{$l$ [r.l.u.]}          \def\yaxisoffset{0,0}
+%\def\zaxis{Intensity $I$ [a.u.]}  \def\zaxisoffset{0,0}
+%\def\minioffset{0,0}
+%\insertDMCpicture{filename}{figurecaption for LoF}{actual figurecaption}{labelname}
+\newcommand{\insertDMCpictureBigRotated}[4]{
+  %\clearpage
+  \begin{figure}[tbp]
+    \centering
+      \begin{turn}{90}
+        \psscalebox{1.3}{
+          \insertDMCpictureONLYPICTURE{#1}%
+        }
+      \end{turn}
+    \caption[#2]{#3}
+    \label{fig:dmcplot:#4}
+  \end{figure}
+}
+
+% Function to take in a dmc figure name, and plot only the marker area defined, optionally rotated
+% \cutoutDMCarea{figurename}{markerwidth}{xcenter}{ymin}{ymax}{rotation}{extracode}
+\newcommand\cutoutDMCareaOLD[7]{
+  %  #1:  figurename, to be used with \dmcplots{#1.eps}
+  %  #2:  markerwidth
+  %  #3:  xcenter
+  %  #4:  ymin
+  %  #5:  ymax
+  %  #6:  rotation of everything
+  %  #7:  extra pstricks code to put in at the end
+  \def\xmin{-#2}   \def\xmax{#2}       \def\xcenter{#3}     \def\ymin{#4}    \def\ymax{#5}
+  \psset{unit=0.8cm}%
+  \begin{pspicture}(0mm,0mm)(0.1mm,0.1mm)  %defining the hitbox of the actual final figure
+    \rput{#6}(0,0){  %rotation of the stuff on the inside
+      \begin{pspicture*}(\xmin,\ymin)(\xmax,\ymax)%(0.1,0.1)(14.3,11.8)   %original full size DMC plot
+%          \rput(-\xcenter,0){\rput[bl](0,0){\includegraphics[scale=1]{\dmcplots{#1.eps}}}}
+%          
+%          % Set the figure frame for draft purposes
+%          %\PSTricksFigureFrame{0.1,0.1}{14.3,11.8} %original full size DMC plot
+%          \PSTricksFigureFrame{\xmin,\ymin}{\xmax,\ymax}
+%          
+%          % Insert extra code
+%          #7
+      \end{pspicture*}%
+hej
+    }
+  \end{pspicture}%
+}
+% \cutoutDMCarea{figurename}{xmin}{xmax}{xcenter}{ymin}{ymax}{rotation}{extracode}
+\newcommand\cutoutDMCarea[8]{
+  %  #1:  figurename, to be used with \dmcplots{#1.eps}
+  %  #2:  xmin
+  %  #3:  xmax
+  %  #4:  xcenter
+  %  #5:  ymin
+  %  #6:  ymax
+  %  #7:  rotation of everything
+  %  #8:  extra pstricks code to put in at the end
+  %\def\xmin{#2}   \def\xmax{#3}       \def\xcenter{#4}     \def\ymin{#5}    \def\ymax{#6}
+  \psset{unit=0.8cm}%
+  \begin{pspicture}(0mm,0mm)(0.1mm,0.1mm)  %defining the hitbox of the actual final figure
+    \rput{#7}(0,0){  %rotation of the stuff on the inside
+      \begin{pspicture*}(#2,#5)(#3,#6)%(\xmin,\ymin)(\xmax,\ymax)%(0.1,0.1)(14.3,11.8)   %original full size DMC plot
+          \rput(-#4,0){\rput[bl](0,0){\includegraphics[scale=1]{\dmcplots{#1.eps}}}}
+          
+          % Set the figure frame for draft purposes
+          %\PSTricksFigureFrame{0.1,0.1}{14.3,11.8} %original full size DMC plot
+          %\PSTricksFigureFrame{#2,#5}{#3,#6}%{\xmin,\ymin}{\xmax,\ymax}
+          
+          % Insert extra code
+          #8
+      \end{pspicture*}%
+    }
+  \end{pspicture}%
+}
+
+% \cutoutDMCarea{figurename}{xmin}{xmax}{ycenter}{ymin}{ymax}{rotation}{extracode}
+\newcommand\cutoutDMCareaHorizontal[8]{
+  %  #1:  figurename, to be used with \dmcplots{#1.eps}
+  %  #2:  xmin
+  %  #3:  xmax
+  %  #4:  ycenter
+  %  #5:  ymin
+  %  #6:  ymax
+  %  #7:  rotation of everything
+  %  #8:  extra pstricks code to put in at the end
+  %\def\xmin{#2}   \def\xmax{#3}       \def\ycenter{#4}     \def\ymin{#5}    \def\ymax{#6}
+  \psset{unit=0.8cm}%
+  \begin{pspicture}(0mm,0mm)(0.1mm,0.1mm)  %defining the hitbox of the actual final figure
+    \rput{#7}(0,0){  %rotation of the stuff on the inside
+      \begin{pspicture*}(#2,#5)(#3,#6)%(\xmin,\ymin)(\xmax,\ymax)%(0.1,0.1)(14.3,11.8)   %original full size DMC plot
+          \rput(0,-#4){\rput[bl](0,0){\includegraphics[scale=1]{\dmcplots{#1.eps}}}}
+          
+          % Set the figure frame for draft purposes
+          %\PSTricksFigureFrame{0.1,0.1}{14.3,11.8} %original full size DMC plot
+          %\PSTricksFigureFrame{#2,#5}{#3,#6}%{\xmin,\ymin}{\xmax,\ymax}
+          
+          % Insert extra code
+          #8
+      \end{pspicture*}%
+    }
+  \end{pspicture}%
+}
+
+
+
+
+% Dots for the different types of peaks
+\newcommand\Bmabdot{%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscircle[linecolor=\BmabpeakEdgeCOLOR,fillstyle=solid,fillcolor=\BmabpeakFaceCOLOR,linewidth=0.5pt](0,0){2pt}%
+  \end{pspicture}%
+}
+
+\def\dotTYPEcircle{\pscircle(0,0){2pt}}%
+\def\dotTYPEsquare{{\psframe(-2pt,-2pt)(2pt,2pt)}}%
+\def\dotTYPEdiamond{\rput{45}(0,0){\psline(0pt,-2.5pt)(2pt,0pt)(0pt,2.5pt)(-2pt,0pt)(0pt,-2.5pt)}}%
+
+\newcommand\highLstdot[1]{%
+  \ifthenelse{\equal{#1}{circle}}{\def\dottype{\pscircle(0,0){2pt}}}{%
+    \ifthenelse{\equal{#1}{square}}{\def\dottype{\dotTYPEsquare}}{%
+      \ifthenelse{\equal{#1}{diamond}}{\def\dottype{\dotTYPEdiamond}}{%
+      }%
+    }%
+  }%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscustom[linecolor=\HIGHlStagingPeakEdgeCOLOR,fillstyle=solid,fillcolor=\HIGHlStagingPeakFaceCOLOR,linewidth=0.5pt]{\dottype}%
+  \end{pspicture}%
+}
+
+\newcommand\lowLstdot[1]{%
+  \ifthenelse{\equal{#1}{circle}}{\def\dottype{\pscircle(0,0){2pt}}}{%
+    \ifthenelse{\equal{#1}{square}}{\def\dottype{\dotTYPEsquare}}{%
+      \ifthenelse{\equal{#1}{diamond}}{\def\dottype{\dotTYPEdiamond}}{%
+      }%
+    }%
+  }%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscustom[linecolor=\LOWlStagingPeakEdgeCOLOR,fillstyle=solid,fillcolor=\LOWlStagingPeakFaceCOLOR,linewidth=0.5pt]{\dottype}%
+  \end{pspicture}%
+}
+
+\newcommand\BmabdotRITA{%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscircle[linecolor=Black,fillstyle=solid,fillcolor=Black,linewidth=0.5pt](0,0){2pt}%
+  \end{pspicture}%
+}
+
+\newcommand\highLstdotRITA{%
+  \def\dottype{\pscircle(0,0){2pt}}%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscustom[linecolor=Black,fillstyle=solid,fillcolor=figurecolor6,linewidth=0.5pt]{\dottype}%
+  \end{pspicture}%
+}
+
+\newcommand\lowLstdotRITA{%
+  \def\dottype{\psline(-2pt,-1.5pt)(2pt,-1.5pt)(0pt,2pt)(-2pt,-1.5pt)}%
+  \psset{unit=1mm}%
+  \begin{pspicture}(-0.25em,-0.75ex)(0.05em,0.05ex)%
+    \pscustom[linecolor=Black,fillstyle=solid,fillcolor=figurecolor4,linewidth=0.5pt]{\dottype}%
+  \end{pspicture}%
+}
+
+
+
+
+
+
+% ======================================================================================================================================================
+% A box to contain comments in the top of a new chapter, made so it will not show in the final version of the document, and so it won't move around on
+% any items on the real page (it is simply placed in the background of the page).
+%
+% Example of typical use:
+%
+%   \scientificquestions{%
+%     \begin{itemize}
+%       \item blah blah
+%     \end{itemize}
+%   }{chap:chapterlabel_to_refer_to}
+%
+%
+% Following https://tex.stackexchange.com/questions/24663/how-to-place-a-floating-text-box-at-a-specified-location-in-page-coordinates
+\newcommand{\scientificquestions}[2]{% 
+  \ifthenelse{\boolean{@final}}%
+  {%
+    \typeout{A list of scientific questions was skipped in the final document version on this location!!!}%
+  }%
+  {%
+    \ifthenelse{\boolean{@draft}}%
+      {\def\scientificquestionsboxframecolor{KUcolor!50!White}
+       \def\scientificquestionsboxinnercolor{White!90!Black}
+       \def\scientificquestionstextcolor{Black}
+       \def\scientificquestionsheadercolor{Black}}%
+      {\def\scientificquestionsboxframecolor{KUcolor!50!Black}
+       \def\scientificquestionsboxinnercolor{KUcolor!20!White}
+       \def\scientificquestionstextcolor{KUcolor!30!Black}
+       \def\scientificquestionsheadercolor{KUcolor!50!Black}}
+    \AddToShipoutPictureBG*{% Add contents to current page background
+      \put(\LenToUnit{0.52\paperwidth},\LenToUnit{0.93\paperheight}){\vtop{{\null}\makebox[0pt][c]{% Make sure location is right on the page
+        \fcolorbox{\scientificquestionsboxframecolor}{\scientificquestionsboxinnercolor}{% Wrap everything in a colored framed box
+          \begin{minipage}[t]{0.98\textwidth}% Set the size of the outer box
+            \bigskip{}% Do a little spacing
+              \begin{center}% Make sure that the inner box is centered
+                \begin{minipage}[t]{0.97\textwidth}% Make the inner box to actually hold the contents
+                  {\small \color{\scientificquestionsheadercolor} 
+                          \bfseries Scientific questions for this chapter/experiment  %
+                          \ifthenelse{\isempty{#2}}{}{\hfill \Cref{#2}: \nameref{#2}}  %
+                          }% Header
+                  {\small \color{\scientificquestionstextcolor} #1 }% Actual input content, typically an itemize environment with a list of items
+                \end{minipage}
+              \end{center}
+            \medskip{}% Final little spacing after the text, to make the color box look better
+          \end{minipage}
+        }%
+      }}}%
+    }%
+  }%
+}
+
+
+
+
+
+
+
+
+
+
+
+% ======================================================================================================================================================
+% Used to show a citation in the outer margin, with more information than in the line itself. Typically used the first time a reference is cited. 
+% A small arrow will appear by the line in the text where the macro is run, with a line pointing to the citation text in the margin. 
+% 
+% You can add in optional settings as well:
+%   Input 1 [default value 0mm]:  Moves the citation up or down on the page 
+%   Input 2 [default value 0]:    Moves the vertical part of the pointer line left/right on the page, to make room for other lines
+%
+% Example of typical use:
+%   
+%   \firstcite[ <up/down value with unit> ][ <-2/-1/0/1/2> ]{ <reflabel> }
+%
+%   \firstcite{Lefmann2013}             % citation will appear right by the line it was put
+%   \firstcite[5mm]{Lefmann2013}        % citation will be moved 5 mm down the page
+%   \firstcite[-2mm][1]{Lefmann2013}    % citation will be moved 2 mm up the page, and one step to the right to make room for other citation lines
+%
+% Note that, for now, the macro is "dumb", and does not float the citations in the margin: If you have a citation close to the end of a page, you will
+% want to move it up a bit with the first optional input. If you have several citations close to each other, they will overlap if you don't move them
+% apart with the first optional input. Their lines going from the citation line to the margin citation might also overlap, if you don't use the 
+% second optional input to nudge them apart.
+
+\usepackage{fontawesome5}  % for special icons
+\usepackage{scrextend}     % to use the KOMA class \Ifthispageodd without actually using the KOMA class
+%\usepackage{xparse}       % to use NewDocumentCommand and IfNoValueTF (already called in PJRthesis.cls)
+\usepackage{ragged2e}      % to use \RaggedRight that allows a few more linebreakings than standard \raggedright
+
+% First changing the biblatex \fullcite macro to not include EVERYTHING ...   
+% following https://tex.stackexchange.com/questions/414716/options-for-styling-fullcite
+\DeclareCiteCommand{\fullcite}
+  {\usebibmacro{prenote}}
+  {\clearfield{url}%      All of these, and whether they are fields, lists, or names, can be found in
+   \clearfield{doi}%      https://mirrors.dotsrc.org/ctan/macros/latex/contrib/biblatex/doc/biblatex.pdf
+   \clearfield{pages}%    under section 2.2.2 Data Fields
+   \clearfield{issue}%
+   \clearfield{number}%
+   \clearfield{pagetotal}%
+   \clearfield{edition}%
+   \clearfield{isbn}%
+   \clearlist{isbn}%
+   \clearlist{editor}%
+   \clearname{editor}%
+   \clearlist{editora}%
+   \clearlist{editorb}%
+   \clearlist{editorc}%
+   \clearfield{editortype}%
+   \clearfield{editoratype}%
+   \clearfield{editorbtype}%
+   \clearfield{editorctype}%
+   \clearfield{urldate}%
+   \clearfield{city}%
+   \clearlist{location}%
+   \clearfield{address}%
+   \ifkeyword{master_thesis}{}{\clearlist{institution}}%  only remove institution if it's not a thesis ...
+   \ifkeyword{master_report}{}{\clearlist{institution}}%  ... or report .... hmm this doesn't work, looks like it just clears it no matter what at the moment 
+   \clearfield{labelyear}%
+   \clearfield{urldate}%
+   \clearfield{urlyear}%
+   \clearfield{urlmonth}%
+   \usedriver
+     {\DeclareNameAlias{sortname}{default}}
+     {\thefield{entrytype}}
+   % Detect if the entry type is a website, and if so, write that the URL is available in the bibliography, but still do the \clearfield{url} 
+   \ifkeyword{master_website}{(URL in Bibliography)}{}
+  }
+  {\multicitedelim}
+  {\usebibmacro{postnote}}
+
+% ... and also define a \citenum command for biblatex, like how natbib has
+\DeclareCiteCommand{\citenum}
+  {}
+  {\printfield{labelnumber}}
+  {}
+  {}
+
+% ... and also define a \citenum command for biblatex, like how natbib has
+\DeclareCiteCommand{\citenumWithIcon}%
+  {}%
+  {% 
+    \ifkeyword{master_report}%
+      {%THIS IS A REPORT
+        \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORreport}}}%  
+      }{%
+        \ifkeyword{master_thesis}%
+        {%THIS IS ALSO A REPORT
+          \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORthesis}}}%  
+        }{%
+          \ifkeyword{master_book}%
+          {%THIS IS A BOOK
+            \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORbook}}}%
+          }{%
+            \ifkeyword{master_lookuptables}%
+            {%THIS IS A LOOKUP TABLE
+              \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORlookuptable}}}%   or list-alt or table
+            }{%
+              \ifkeyword{master_website}%
+              {%THIS IS A WEBSITE
+                \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORwebsite}}}%   or link or laptop
+              }{%
+                \ifkeyword{master_software}%
+                {%THIS IS SOFTWARE
+                  \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORsoftware}}}%  or bars
+                }{%
+                  \ifkeyword{master_manual}%
+                  {%THIS IS A MANUAL
+                    \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORmanual}}}%  
+                  }{%
+                    \ifkeyword{master_personalcomm}%
+                    {%THIS IS OTHER
+                      \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORperscomm}}}%   or male
+                    }{%
+                      \ifkeyword{master_other}%
+                      {%THIS IS ALSO OTHER
+                        \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORother}}}%
+                      }{
+                        %THIS IS AN ARTICLE, BECAUSE IT'S NOTHING ELSE ON THE LIST
+                        \raisebox{0.18ex}{\scalebox{0.75}{\faIcon{\faIconFORarticle}}}%   or newspaper-o
+                      }%
+                    }%
+                  }%
+                }%
+              }%
+            }%
+          }%
+        }%
+      }%
+    \printfield{labelnumber}%
+  }%
+  {}%
+  {}
+
+% ... then definining the macro, smart enough to handle several references, and also with fancy icons
+\ExplSyntaxOn
+
+% Define a function to process each item separately
+\cs_new:Nn \writeout_citation_for_margin:n {
+  {\color{figurecolor1}\citenumWithIcon{#1}:{~}\nolinebreak} 
+  %then the full text of the reference
+  \fullcite{#1}.
+  %and a bit of spacing between items, if there are more than one
+  {\hspace{1em}}  
+  %lalala this is item number something: #1 \par
+}
+
+% Define a function that splits the input and processes each item
+\cs_new:Nn \split_CSV_list_and_writout:n {
+  % Split the input by commas
+  \seq_set_split:Nnn \l_tmpa_seq { , } { #1 }
+  % Iterate over each item in the sequence
+  \seq_map_inline:Nn \l_tmpa_seq { \writeout_citation_for_margin:n { ##1 } }
+}
+
+\ifthenelse{\boolean{@usePapersaveLayout}}{%
+  % If using papersave layout, simply skip this whole thing
+  \NewDocumentCommand{\firstcite}{ O{0mm} O{0} m }{}
+}{%
+  \NewDocumentCommand{\firstcite}{ O{0mm} O{0} m }{%
+    % First, a marginnote that shows the position of both the citation in-line and the text in the margin
+    \marginnote{%
+      \psset{unit=1mm}%
+      \def\updown{#1}%
+      % Check if we're on even or odd pages, and define settings for the correct version
+      \Ifthispageodd{%
+        % If we're on an odd page, everything should be in the margin on the right
+        \def\arrowiconname{caret-right}
+        \def\arrowlocation{-1mm}
+        \def\movelinein{0}
+        \def\linestartx{-0.5}
+        \IfNoValueTF{#2}{% If the second optional option is set, the middle line location should be moved accordingly...
+          \def\linemiddlex{0.2}
+        }{%
+          \IfStrEqCase{#2}{%
+              {-2}{\def\linemiddlex{-0.6}}
+              {-1}{\def\linemiddlex{-0.2}}
+              {0}{\def\linemiddlex{0.2}}
+              {1}{\def\linemiddlex{0.6}}
+              {2}{\def\linemiddlex{1.0}}
+          }[\def\linemiddlex{0.2}]%
+        }%
+        \def\lineendx{0.85}
+        \def\parboxalignment{tl}
+      }{%
+        % If we're on an even page, everything should be in the margin on the left
+        \def\arrowiconname{caret-left}
+        \def\arrowlocation{3.35mm}
+        \def\movelinein{-2mm}
+        \def\linestartx{0.5}
+        \IfNoValueTF{#2}{% If the second optional option is set, the middle line location should be moved accordingly...
+          \def\linemiddlex{-0.2}
+        }{%
+          \IfStrEqCase{#2}{%
+              {2}{\def\linemiddlex{0.6}}
+              {1}{\def\linemiddlex{0.2}}
+              {0}{\def\linemiddlex{-0.2}}
+              {-1}{\def\linemiddlex{-0.6}}
+              {-2}{\def\linemiddlex{-1.0}}
+          }[\def\linemiddlex{-0.2}]%
+        }%
+        \def\lineendx{-0.85}
+        \def\parboxalignment{tr}
+      }
+      \begin{pspicture}(0,0)(0.01,0.01)
+        \rput(\arrowlocation,0.51ex){
+          % A little arrow that marks what line the original citation is on, pointing from the line itself to the line that goes to the beginning of the parbox
+          \rput(-1mm,-0.06ex){{\color{figurecolor1}\scalebox{0.75}{\faIcon{\arrowiconname}}}}
+          % A line that goes from there, and up/down to the parbox with the reference text
+          \rput(\movelinein,0mm){
+            \psline[linecolor=figurecolor1,linewidth=0.1pt](\linestartx,0mm)(\linemiddlex,0mm)(\linemiddlex,-\updown)(\lineendx,-\updown)
+          }
+        }
+        \rput(0,0.875ex){
+          \rput[\parboxalignment](0,-\updown){
+            \parbox[c]{1.9cm}{%
+              \RaggedRight%\raggedright%  \RaggedRight from the ragged2e package allows for much more violent line breaking than standard!
+              \fontsize{4}{5}\selectfont%
+              \split_CSV_list_and_writout:n { #3 }
+            }
+          }
+        }
+      \end{pspicture}
+    }%
+  }
+}
+
+\ExplSyntaxOff
+
+
+
+
+
+% ======================================================================================================================================================
+% Create macros that deal with chapter header images in a smarter way
+% 
+
+% Define a counter to keep track of the chapter image number
+\newcounter{chapterimage}
+\setcounter{chapterimage}{1} %start at 1
+
+% Define the base path for the figures
+%\def\basechapterheaderfigure{C:/Dropbox/thesis-phd/report/fig/chapterheaders/chapter_headers_}
+\def\basechapterheaderfigure{C:/Dropbox/thesis-phd/report/fig/chapterheaders/chapter_headers_light_}
+
+% Macro to update \usechapterheaderfigure based on counter value
+\newcommand{\updatechapterimage}{%
+  \edef\usechapterheaderfigure{%
+    \basechapterheaderfigure%
+    \ifnum\value{chapterimage}<10 0\fi% Add leading zero for numbers < 10
+    \arabic{chapterimage}.eps%
+  }%
+}
+
+% Macro to set the first chapter image
+\newcommand{\usefirstchapterimage}{%
+  \setcounter{chapterimage}{1}%
+  \typeouttolog{chapterimage number has been reset to 1}
+  \updatechapterimage
+}
+
+% Macro to increase the chapter image number, up to 24 (that's how many figures I've made)
+\newcommand{\increasechapterimage}{%
+  \ifnum\value{chapterimage}>23
+    \typeouttolog{chapterimage number is \arabic{chapterimage}, and cannot increase}%
+    \PackageWarning{chapterimage}{Chapter image number is already at maximum (24) and cannot be increased}%
+  \else
+    \stepcounter{chapterimage}%
+    \typeouttolog{chapterimage number has been increased by 1, to \arabic{chapterimage}}%
+  \fi
+  \updatechapterimage
+}
+
+
+
+
+
+% macro to add an extra line to some of the captions for the figures, so each figure is put at the same height as the next pages - in particular used a lot in the DMC chapter
+\def\extralinehere{\\{\color{White}.}}
+
+
+
+
+
+
+\newcommand{\gridlinecolor}{Black}   %Black!50!White
+
+\newcommand{\YouTubeIcon}{\raisebox{-0.05ex}{{\color{figurecolor1}\faIcon{youtube}}}}
+
+
+
+
+
+% little macros used in figures like fig:DMC:alltempcollapsedstaging, where superstructures have been collapsed, and there is an overview of the collapsed data
+\newcommand\littlesquare[2]{%
+  \psframe[linestyle=none,fillstyle=solid,fillcolor=#1]%
+    (-1.5mm,-1.5mm)(1.5mm,1.5mm)%
+  % only do the label if #2 is not empty
+  \if\relax\detokenize{#2}\relax
+    % do nothing
+  \else
+    \rput(0,0.3mm){%
+      \scalebox{0.55}{%0.55
+        \subcaptioninside{#2}%
+      }%
+      \strut
+    }%
+  \fi
+}
+
+% placing the little squares nicely, with markings
+\newcommand\littlesquareswithmarkings[2]{%
+  % #1 = 1, 2, or 3
+  % #2 = label (a, b, c, ...)
+  %
+  % square 1
+  \rput(24mm,-6.5mm){%
+    \ifnum#1=1
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 2
+  \rput(27mm,-6.5mm){%
+    \ifnum#1=2
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 3
+  \rput(24mm,-9.5mm){%
+    \ifnum#1=3
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+}
+
+% placing the little squares nicely, with markings
+\newcommand\littlesquareswithmarkingsTWO[2]{%
+  % #1 = 1 or 2
+  % #2 = label (a, b, c, ...)
+  %
+  % square 1
+  \rput(24mm,-6.5mm){%
+    \ifnum#1=1
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 2
+  \rput(27mm,-6.5mm){%
+    \ifnum#1=2
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }
+}
+
+% placing the little squares nicely, with markings
+\newcommand\littlesquareswithmarkingsFOUR[2]{%
+  % #1 = 1, 2, 3, or 4
+  % #2 = label (a, b, c, ...)
+  %
+  % square 1
+  \rput(24mm,-6.5mm){%
+    \ifnum#1=1
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 2
+  \rput(27mm,-6.5mm){%
+    \ifnum#1=2
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 3
+  \rput(24mm,-9.5mm){%
+    \ifnum#1=3
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+  %
+  % square 4
+  \rput(27mm,-9.5mm){%
+    \ifnum#1=4
+      \littlesquare{figurecolor2light}{#2}%
+    \else
+      \littlesquare{Gray!50!White}{}%
+    \fi
+  }%
+}
+
+
+% --------------------------------------------------------------------------------------------
+% Functions to simply make dots of different shapes, mainly to be used for legends in figures
+
+%use like this:  \squaredot[<linewidth>]{size}{linecolor}{fillcolor}
+\newcommand\squaredot[4][1pt]{%
+  \rput{0}(0,0){%
+    \psframe[linecolor=#3,fillstyle=solid,fillcolor=#4,linewidth=#1](-#2mm,-#2mm)(#2mm,#2mm)
+  }
+}
+
+%use like this:  \diamonddot[<linewidth>]{size1}{size2}{linecolor}{fillcolor}
+\newcommand\diamonddot[5][1pt]{%
+  \psdiamond[linecolor=#4,fillstyle=solid,fillcolor=#5,linewidth=#1,linejoin=0](0,0)(#2mm,#3mm)
+}
+
+%use like this:  \emptydiamonddot[<linewidth>]{size1}{size2}{linecolor}
+\newcommand\emptydiamonddot[4][1pt]{%
+  \psdiamond[linecolor=#4,fillstyle=none,linewidth=#1,linejoin=0](0,0)(#2mm,#3mm)
+}
+
+% ... I really should be using something like
+%  \def\neutronDOTtriangle{\psdot[dotstyle=triangle*,dotsize=5.5pt,linecolor=figurecolor2,fillcolor=figurecolor2](0,0)%
+%                          \psdot[dotstyle=triangle*,dotsize=2.5pt,linecolor=figurecolor2light,fillcolor=figurecolor2light](0,0)} 
+% for the triangles below, since psdot will center things more correctly. 
+% However, I have not implemented that for now - I will do so if I need a new figure done with this... 
+
+%use like this:  \triangledot[<linewidth>]{size1}{size2}{linecolor}{fillcolor}{angle}
+\newcommand\triangledot[6][1pt]{%
+  \pstriangle[linecolor=#4,fillstyle=solid,fillcolor=#5,linewidth=#1,gangle=#6,linejoin=0](0,0)(#2,#3)
+}
+
+% triangle pointing to the right
+%use like this:  \triangleRIGHTdot[<linewidth>]{size1}{size2}{linecolor}{fillcolor}
+\newcommand\triangleRIGHTdot[5][1pt]{%
+  \rput(\fpeval{-#2/3},0){\triangledot[#1]{#2}{#3}{#4}{#5}{-90}}
+}
+
+% triangle pointing to the left
+%use like this:  \triangleLEFTdot[<linewidth>]{size1}{size2}{linecolor}{fillcolor}
+\newcommand\triangleLEFTdot[5][1pt]{%
+  \rput(\fpeval{#2/3},0){\triangledot[#1]{#2}{#3}{#4}{#5}{90}}
+}
+
+%use like this:  \circledot[<linewidth>]{size}{linecolor}{fillcolor}
+\newcommand\circledot[4][1pt]{%
+  \rput{0}(0,0){%
+    \pscircle[linecolor=#3,fillstyle=solid,fillcolor=#4,linewidth=#1](0,0){#2}
+  }
+}
+
+% there's also triangles like this:
+%  \pstriangle[linecolor=\SCtimelineCsixtyCOLORlight,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight!50!White,linewidth=1pt,gangle=180](0,3)(0.234,7.65)
+% and stars like this:
+%  \PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=1pt,PolyNbSides=4,PolyIntermediatePoint=0.0]
+% and 
+%  \psframe[linecolor=\SCtimelinePNICTIDECOLOR,fillstyle=solid,fillcolor=\SCtimelinePNICTIDECOLORlight,linewidth=1pt](-0.08,-3)(0.08,3)
+% 
+
+
+
+
+
+
+% A macro to place more PSTricks code, without taking up any space - but simply to overlap with something that was there before
+% --------------------------------------------------------------------------------------------
+% NOTE: THIS MACRO BREAKS A LOT OF THINGS IF YOU CALL IT WITH EMPTY LINES IN IT, IT'S A LIMITATION OF SMASH
+\newcommand{\morePSTricksCodeNoSpacing}[1]{%
+  \hspace{-0.01mm}\smash{% vertically taking no space
+    \psset{unit=1cm}%
+    \begin{pspicture}(0.01mm,0.01mm)%
+      #1%
+    \end{pspicture}%
+  }%
+}
+
+
+
+% To replace the above with something better: Figure resolution mode selector
+% --------------------------------------------------------------------------------------------
+% Controls which version of figures is used throughout the document. Call ONE of the following three commands (or none, to get the default):
+%   \figuremode{full}  -- Original full-resolution vector EPS. Slowest to compile and render in PDF readers. Use for final archival output only if your figures are not too large.
+%   \figuremode{mixed} -- [DEFAULT] Rasterized EPS at decent resolution (e.g. 400-600 DPI). Looks good, compiles faster. Recommended for submission and most final outputs.         
+%   \figuremode{draft} -- Small rasterized EPS, fastest to compile. Use while writing and doing layout work.
+%
+% Usage in figures:
+%
+%   Two-argument form (when the full-vector version is large but manageable):
+%     \VectorGraphicsOrRasterized{full-or-mixed EPS}{small draft EPS}
+%       mode=full  -> uses #1
+%       mode=mixed -> uses #1
+%       mode=draft -> uses #2
+%
+%   Three-argument form (when the full-vector version is HUGE):
+%     \VectorGraphicsOrRasterized[huge full vector EPS]{mixed EPS}{small draft EPS}
+%       mode=full  -> uses [#1]
+%       mode=mixed -> uses #2
+%       mode=draft -> uses #3
+
+
+% How to generate rasterized versions from your original EPS/PDF (ImageMagick in Bash terminal):
+%   
+%   BASEFILENAME="filename_and_path"
+%   SUFFIX="_smallEPS"
+%   DENSITY="600"
+%   convert -verbose -density "$DENSITY" -units PixelsPerInch -trim "${BASEFILENAME}.pdf" -quality 100 -flatten -sharpen 0x1.0 -units PixelsPerInch -density "$DENSITY" "eps2:${BASEFILENAME}_${SUFFIX}.eps"
+% 
+% Use density to 600 for _smallEPS and 300 for _smallerEPS suffixes, to keep standardization.
+
+% Internal booleans (do not set these directly -- use \figuremode{} below)
+\newif\iffigmodefull    %true only in "full" mode
+\newif\iffigmodedraft   %true only in "draft" mode
+% Default mode: mixed (both booleans false)
+\figmodefullfalse
+\figmodedraftfalse
+
+\newcommand{\figuremode}[1]{%
+  \figmodefullfalse%   reset both first
+  \figmodedraftfalse%
+  \def\figsmode{#1}%
+  \def\figsmodefull{full}%
+  \def\figsmodedraft{draft}%
+  \ifx\figsmode\figsmodefull
+    \figmodefulltrue%
+    \PackageWarningNoLine{PJRfigs}{Figure mode: FULL VECTOR. Expect slow compiles}%
+  \else\ifx\figsmode\figsmodedraft
+    \figmodedrafttrue%
+    \PackageWarningNoLine{PJRfigs}{Figure mode: DRAFT (small rasterized). Comment out \protect\figuremode{draft} for final output}%
+  \else
+    \PackageWarningNoLine{PJRfigs}{Figure mode: RASTERIZED EPS (default). Good for most final outputs}%
+  \fi\fi
+}
+
+% \VectorGraphicsOrRasterized[#1]{#2}{#3}
+%   [#1] optional: full-resolution vector EPS (only needed if it is HUGE)
+%    #2  mandatory: rasterized EPS at decent resolution  (or full vector, if not huge)
+%    #3  mandatory: small rasterized EPS for fast draft compiles
+
+% HOW TO USE -- two patterns depending on context:
+%
+% PATTERN A: \VectorGraphicsOrRasterized outside any PSTricks environment
+%   Safe to use directly, because LaTeX evaluates the conditional cleanly and
+%   only the chosen branch is ever executed. The pspicture environments live
+%   inside the arguments, so PSTricks starts fresh in whichever branch wins.
+%   Example:
+%
+%     \begin{figure}
+%       \VectorGraphicsOrRasterized%
+%         [\insertSXDpicture{filename_HUGE}]%        full vector (optional, only if HUGE)
+%         {\insertSXDpicture{filename_smallEPS}}%    rasterized, decent resolution
+%         {\insertSXDpicture{filename_smallerEPS}}%  rasterized, small/fast
+%     \end{figure}
+%
+% PATTERN B: \VectorGraphicsOrRasterized needed inside a PSTricks environment
+%   PSTricks pre-scans ALL tokens inside \rput, \uput, pspicture, etc., before
+%   executing them. This causes BOTH branches of the conditional to be read,
+%   loading both graphics files and potentially causing errors. To avoid this,
+%   build the chosen graphic into \VGRbox BEFORE entering the pspicture, then
+%   place only \usebox\VGRbox inside \rput. The conditional fires safely outside
+%   PSTricks, and PSTricks only ever sees the single pre-built box.
+%   Example:
+%
+%     % Outside and before \begin{pspicture}:
+%     \VectorGraphicsOrRasterized%
+%       [\sbox\VGRbox{\includegraphics[scale=1,trim=...]{\sxdplots{filename_HUGE.eps}}}]%
+%       {\sbox\VGRbox{\includegraphics[scale=1,trim=...]{\sxdplots{filename_smallEPS.eps}}}}%
+%       {\sbox\VGRbox{\includegraphics[scale=1,trim=...]{\sxdplots{filename_smallerEPS.eps}}}}%
+%     % Then inside \begin{pspicture}:
+%     \rput[bl](0,0){\usebox\VGRbox}
+
+\newcommand{\VectorGraphicsOrRasterized}[3][]{%
+  \iffigmodefull
+    \ifx&#1&%
+      #2%
+    \else
+      #1%
+    \fi
+  \else\iffigmodedraft
+    #3%
+  \else
+    #2%
+  \fi\fi
+}
+
+% Scratch box used by Pattern B above -- declared once here, reused at each call site
+\newsavebox\VGRbox
+
+% Warn at end of document if a non-default mode is still active
+\AtEndDocument{%
+  \iffigmodefull
+    \PackageWarning{PJRfigs}{Figure mode is FULL VECTOR -- is this intentional for final output?}%
+  \else\iffigmodedraft
+    \PackageWarning{PJRfigs}{Figure mode is DRAFT -- replace \protect\figuremode{draft} before final output!}%
+  \fi\fi
+}
+
+
+
+
+
+% Macros to help organizing some of the CrysAlis figures
+% --------------------------------------------------------------------------------------------
+% Since I placed some of the figures in a temporary location, not on the external drive. This 
+% will make the path setting switch.
+
+% First, a new boolean that can be changed and checked
+\newif\ifUseTempCrysalisPlot
+\UseTempCrysalisPlotfalse  % initialize to false
+
+% Then, a macro to set it to true instead of the default false value
+\newcommand{\useTempCrysalisPlots}{%
+  \UseTempCrysalisPlottrue%
+  \PackageWarningNoLine{PJRfigs}{Temporary CrysAlis figures are active! Comment out \protect\useTempCrysalisPlots{} for output using the data directories instead}%
+}
+
+
+
+
+
+% Macros to automatically place axis numbers
+% --------------------------------------------------------------------------------------------
+% \autoaxisnumbers[sketch/no]{x/y/z}{coor1}{coor2}{label1}{label2}{numlabels}{move}{coveruplength}
+% Use: \autoaxisnumbers[ 1: < set to 'sketch' for helper items > ]
+%                      { 2: axis direction: x|y|z }
+%                      { 3: axis label first coordinate }
+%                      { 4: axis label last coordinate }
+%                      { 5: first axis label }
+%                      { 6: last axis label }
+%                      { 7: number of labels }
+%                      { 8: move label to the right (most relevant for colorbar labels) }
+%                      { 9: length of coverup area (for x, how far to the right from 0?, for y/z, how far up from zero?) }
+\def\decimalnumbers{1}  %default value for number of decimal numbers to round to
+\def\labelscaling{1}  %default value for scale of the numbers in the labels
+\newcommand{\autoaxisnumbers}[9][finalversion]{%
+  
+  % Get the input out as easy-to-use variables
+  \def\axiscoordOne{#3}
+  \def\axiscoordTwo{#4}
+  \def\axislabelOne{#5}
+  \def\axislabelTwo{#6}
+  \def\labelnumber{#7}
+  \def\divider{\fpeval{\labelnumber-1}}
+  \def\movelabels{#8}
+  \def\numberAdder{\fpeval{(\axislabelTwo-\axislabelOne)/\divider}}
+  \def\lengthofcoverup{#9}
+  
+  % First, cover up the axis label numbers
+  \IfStrEq{#1}{sketch}{  \def\areacolor{Red}\def\areaopacity{0.5}  }{  \def\areacolor{White}  \def\areaopacity{1}  }
+  \rput(\movelabels,0){%
+    \IfStrEq{#2}{x}{\psframe[linestyle=none,fillstyle=solid,fillcolor=\areacolor,opacity=\areaopacity](-1mm,-0.01mm)(\lengthofcoverup,-2.5mm)}{}%
+    \IfStrEq{#2}{y}{\psframe[linestyle=none,fillstyle=solid,fillcolor=\areacolor,opacity=\areaopacity](-5mm,-0.5mm)(-0.01mm,\lengthofcoverup)}{}%
+    \IfStrEq{#2}{z}{\psframe[linestyle=none,fillstyle=solid,fillcolor=\areacolor,opacity=\areaopacity](0.01mm,-1mm)(5mm,\lengthofcoverup)}{}%
+  }%
+    
+  % Plot a grid on top to help with placement, if doing sketch
+  \IfStrEq{#1}{sketch}{\psgrid[gridwidth=0.3pt,subgridwidth=0.1pt,gridcolor=SpringGreen,gridlabelcolor=SpringGreen,labelsep=2pt](0,0)(6,4)}{}
+  
+  % Calculate and place the axis labels
+  \rput(\movelabels,0){%
+    \IfStrEq{#2}{x}{% if #2 is set to x:
+      % if #1 is set to sketch, plot the points
+      \IfStrEq{#1}{sketch}{%
+        \rput(\axiscoordOne,0){\psdot[linewidth=0.2pt,linecolor=Red]}
+        \rput(\axiscoordTwo,0){\psdot[linewidth=0.2pt,linecolor=Red]}
+      }{}%
+      \multido{\n=0+1}{\labelnumber}{%
+        \FPeval{\rxpos}{\axiscoordOne + \n*(\axiscoordTwo-\axiscoordOne)/\divider}%
+        \FPeval{\xlabelRounded}{round(\axislabelOne + \n*\numberAdder,\decimalnumbers)}%
+        \uput{0.5mm}[-90](\rxpos,0){\scalebox{\labelscaling}{\smaller[3]$\xlabelRounded$}}%
+      }%
+    }{}%
+    
+    \IfStrEq{#2}{y}{% if #2 is set to y:
+      \IfStrEq{#1}{sketch}{%
+        \rput(0,\axiscoordOne){\psdot[linewidth=0.2pt,linecolor=Red]}
+        \rput(0,\axiscoordTwo){\psdot[linewidth=0.2pt,linecolor=Red]}
+      }{}%
+      \multido{\n=0+1}{\labelnumber}{%
+        \FPeval{\rypos}{\axiscoordOne + \n*(\axiscoordTwo-\axiscoordOne)/\divider}%
+        \FPeval{\ylabelRounded}{round(\axislabelOne + \n*\numberAdder,\decimalnumbers)}%
+        \uput{0.5mm}[180](0,\rypos){\scalebox{\labelscaling}{\smaller[3]$\ylabelRounded$}}%
+      }%
+    }{}%
+    
+    \IfStrEq{#2}{z}{% if #2 is set to z:
+      \IfStrEq{#1}{sketch}{%
+        \rput(0,\axiscoordOne){\psdot[linewidth=0.2pt,linecolor=Red]}
+        \rput(0,\axiscoordTwo){\psdot[linewidth=0.2pt,linecolor=Blue]}
+      }{}%
+      \multido{\n=0+1}{\labelnumber}{%
+        \FPeval{\rzpos}{\axiscoordOne + \n*(\axiscoordTwo-\axiscoordOne)/\divider}%
+        \FPeval{\zlabelRounded}{round(\axislabelOne + \n*\numberAdder,\decimalnumbers)}%
+        \uput{0.5mm}[0](0,\rzpos){\scalebox{\labelscaling}{\smaller[3]$\zlabelRounded$}}%
+      }%
+    }{}%
+  }%
+}
+
+
+
+
+
+% Redefining \overline and \= to throw an error, making a new \negi{} to use instead, for consistency in both math and text mode!
+% ----------------------------------------------------------------------------------------------------------------------------------
+
+% First, save the original \= command
+\let\oldbaraccent\=
+
+% Redefine \negi to use the original \= without triggering the error
+\newcommand{\negi}[1]{%
+  \ifmmode
+    \bar{#1}%
+  \else
+    \oldbaraccent{#1}%  % Use the saved original
+  \fi
+}
+
+% Redefine \overline and \= to throw errors and then use \negi{} instead - note that these throw errors on a second-run through, if \negi{} is used in a shortcaption, and hence is used in the list of figures/tables... so comment these out at the end, to get rid of those last errors
+%\renewcommand{\overline}[1]{\PackageError{PJRthesis}{Found \protect\overline! Replace with \protect\negi{} for crystallography}{You used \protect\overline which you should replace with \protect\negi.}\negi{#1}}
+%\renewcommand{\=}[1]{\PackageError{PJRthesis}{Found \protect\=! Replace with \protect\negi{} for crystallography}{You used \protect\= which you should replace with \protect\negi.}\negi{#1}}
+
+
+
+
+% Commands to write superstructure propagation vectors in a nice looking way
+% ----------------------------------------------------------------------------------------------------------------------------------
+\newcommand{\qCastroOne}[1][]{\qvec_{1#1}^\text{\smaller[4]\color{figurecolor1}Castro}}  %optional argument to add on to the subscript
+\newcommand{\qCastroTwo}[1][]{\qvec_{2#1}^\text{\smaller[4]\color{figurecolor1}Castro}}  %optional argument to add on to the subscript
+\newcommand{\qCastroTwoOxy}[1][]{\qvec_{2\text{oxy}#1}^\text{\smaller[4]\color{figurecolor1}Castro}}  %optional argument to add on to the subscript
+\newcommand{\qPocciaTwo}{\qvec_2^\text{\smaller[4]\color{figurecolor1}Poccia}}
+\newcommand{\qPocciaThree}{\qvec_3^\text{\smaller[4]\color{figurecolor1}Poccia}}
+\newcommand{\qCampiOne}{\qvec_1^\text{\smaller[4]\color{figurecolor1}Campi}}
+\newcommand{\qCampiTwo}{\qvec_2^\text{\smaller[4]\color{figurecolor1}Campi}}
+\newcommand{\qCampiThree}{\qvec_3^\text{\smaller[4]\color{figurecolor1}Campi}}
+\newcommand{\qCampiFour}{\qvec_4^\text{\smaller[4]\color{figurecolor1}Campi}}
+\newcommand{\qLagueyteOne}{\qvec_1^\text{\smaller[4]\color{figurecolor1}Lagueyte}}
+\newcommand{\qLagueyteTwo}{\qvec_2^\text{\smaller[4]\color{figurecolor1}Lagueyte}}
+\newcommand{\qGaoZero}{\qvec_0^\text{\smaller[4]\color{figurecolor1}Gao}}
+\newcommand{\qGaoOne}{\qvec_1^\text{\smaller[4]\color{figurecolor1}Gao}}
+\newcommand{\qGaoTwo}{\qvec_2^\text{\smaller[4]\color{figurecolor1}Gao}}
+
+
+% Macros to plot cut-out pieces of DMC data in a nice way, overlapping a full plot and placing labels, too, 
+% and then to plot collapsed line plots for all of them
+% ====================================================================================================================
+
+% Macro to put a clip from a DMC plane on top of a full plane, with a helpful clip/test functionality
+% How to use:    1             2         3         4         5      6       7             8                              9
+%\placeDMCclip[trim numbers]{filename}{x center}{y center}{width}{height}{figure label}{distance of label from center}{angle position of label}
+\def\clipframecolor{figurecolor4}  %the default value, can be changed before the macro call!
+\def\clipversion{clip}  %start the setting
+\newcommand{\placeDMCclip}[9][0mm 0mm 0mm 0mm]{%
+  %\rput(-0.3mm,0.5mm){%  not sure why the included element is moved a bit, but this makes up for it!
+  \ifthenelse{\equal{\clipversion}{test}}{%
+    % if running with \clipversion set to the 'test' option, simply plot the whole map, to help decide on the clipping values
+    \rput[bl](0,0){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{#2.eps}}}%
+    % place the frame on top, to show where it is for now
+    \rput(#3,#4){\psframe[linecolor=Red,linewidth=0.5pt](-#5,-#6)(#5,#6)}%
+  }{%
+    % otherwise, clip the piece of the map that is wanted
+    \rput(#3,#4){\begin{psclip}{\psframe[linestyle=none](-#5,-#6)(#5,#6)}%
+      \rput[bl](-#3,-#4){\includegraphics[scale=1,trim=#1,clip]{\dmcplots{#2.eps}}}%
+    \end{psclip}}%
+    \rput(#3,#4){\psframe[linecolor=\clipframecolor,linewidth=\standardLW](-#5,-#6)(#5,#6)}%
+    %\showonlyindraft{\rput(#3,#4){\psframe[linecolor=Red,linewidth=0.5pt](-#5,-#6)(#5,#6)}}
+  }
+  % place a label if it is wanted
+  \uput{#8}[#9](#3,#4){\footnotesize\contouredtext{\subcaptioninside{#7}}}%
+  %}
+}
+
+% helper function to be able to squish a plot in a certain way in \twolineplotstogether
+\newcommand{\squeezebox}[2]{%
+  \begingroup
+  \setbox0=\hbox{#2}%
+  \dimen0=\ht0
+  \advance\dimen0 by \dp0
+  \raisebox{-#1}[\dimen0][0pt]{\box0}%
+  \endgroup
+}
+
+% Macro to plot the lineplots (to easily be able to change things later
+% How to use:               1        2        3      4             5             6
+%   \twolineplotstogether{figure1}{figure2}{label}{axis 1 label}{axis 2 label}{nothing/remove/noremove}
+\newcommand{\twolineplotstogether}[6]{%
+  % is the subfigurelabel (#3) set? if so, define the coordinate and the content to pass on
+  \if\relax\detokenize{#3}\relax
+    % #3 is empty
+    \def\subfiglabel{}%
+    \def\subfigcoordstall{}
+    \def\subfigcoordsshort{}
+  \else
+    % #3 is non-empty
+    \def\subfiglabel{#3}%
+    \def\subfigcoordstall{-5.7,33.6}
+    \def\subfigcoordsshort{-5.7,28.8}
+  \fi
+  % now place things, with spacing depending on input #6
+  \ifthenelse{\equal{#6}{noremove}}{%
+    % show the x axis labels, but make the figure the same size as if they were removed, sticking down underneath the bounding box
+    \leavevmode\squeezebox{5mm}{% 31.5-26.5=5
+      \def\xaxis{$#4$ [r.l.u.]}  \replaceaxesandlabelNoClip{37,31.5}{\includegraphics[scale=1,trim= 6mm -5mm 0mm 2.8mm,clip]{\dmcplots{#1.eps}}}{\subfigcoordstall}{\subfiglabel}{}{23,5}{5.6,20}{}  \hspace{-4mm}%
+      \def\xaxis{$#5$ [r.l.u.]}  \replaceaxesandlabelNoClip{31,31.5}{\includegraphics[scale=1,trim=12mm -5mm 0mm 2.8mm,clip]{\dmcplots{#2.eps}}}{}{}{}{17,5}{}{}%
+    }
+  }{%
+    \ifthenelse{\equal{#6}{remove}}{%
+      % remove the x axis labels and make the figure correspondingly smaller
+      \def\xaxis{}  \replaceaxesandlabelNoClip{37,26.5}{\includegraphics[scale=1,trim= 6mm 0.5mm 0mm 2.8mm,clip]{\dmcplots{#1.eps}}}{\subfigcoordsshort}{\subfiglabel}{}{}{5.6,15}{}  \hspace{-4mm}%
+      \def\xaxis{}  \replaceaxesandlabelNoClip{31,26.5}{\includegraphics[scale=1,trim=12mm 0.5mm 0mm 2.8mm,clip]{\dmcplots{#2.eps}}}{}{}{}{}{}{}%
+    }{%
+      % show the x axes
+      \def\xaxis{$#4$ [r.l.u.]}  \replaceaxesandlabelNoClip{37,31.5}{\includegraphics[scale=1,trim= 6mm -5mm 0mm 2.8mm,clip]{\dmcplots{#1.eps}}}{\subfigcoordstall}{\subfiglabel}{}{23,5}{5.6,20}{}  \hspace{-4mm}%
+      \def\xaxis{$#5$ [r.l.u.]}  \replaceaxesandlabelNoClip{31,31.5}{\includegraphics[scale=1,trim=12mm -5mm 0mm 2.8mm,clip]{\dmcplots{#2.eps}}}{}{}{}{17,5}{}{}%
+    }%
+  }%
+}
+
+% Macro to place an empty area the same size as \twolineplotstogether
+\newcommand{\twolineplotstogetherPlaceholder}[1][]{%
+  \ifthenelse{\equal{#1}{remove}\OR\equal{#1}{noremove}}{%
+    %\rule{68.6mm}{26.5mm}%  width is 37+31-4=64, height is 26.5
+    \rule{68.6mm}{0pt}\rule{0pt}{26.5mm}
+  }{%
+    %\rule{68.6mm}{31.5mm}%  width is 37+31-4=64, height is 31.5
+    \rule{68.6mm}{0pt}\rule{0pt}{31.5mm}
+  }%
+}
+
+% Macro to place lots of figures next to each other, never allowing a linebreak between them
+\newcommand{\noLB}[1]{%
+  \makebox[\textwidth][c]{#1}
+}
+
+
+
+
+% change the rightleftharpoons to also make leftrightarrows, for example used sometimes interchangeably to say h and k switch places
+\let\rightleftharpoons\leftrightarrows
+
+
+
+% Macro to remove spacing of a period, for example to put before a footnote, so the footnote symbol goes right to the text instead of having a hanging space
+\newlength{\myperiodlen}%
+\settowidth{\myperiodlen}{.}%
+\newcommand\minusperiod{%
+  \hspace*{-\myperiodlen}%
+}
+
+
+
+% Marker to show an Al powder line is here - to put on top of plots here and there
+\newcommand{\AlPowderMarker}{\scalebox{0.7}{\leavevmode{\color{Black!80!White}\crossmark}}}
+\newcommand{\AlPowderMarkerFullsize}{\scalebox{1}{\leavevmode{\color{Black!80!White}\crossmark}}}
+
+
+
+
+% temporarily highlight all tables, so I can go through and make sure they all have the caption ABOVE instead of BELOW them, following the KU Style Guide:
+%\AtBeginEnvironment{table}{\textcolor{red}{\Large\textbf{!!! TABLE HERE !!!}}}
+
+
+
+
+
+
+% Macro to do rotated headers before each set of a given number of rows
+\newcommand\multirowsidewaysheader[2]{%
+  \multirow{#1}{0pt}{% spans #1 rows, with 0pt ensuring no horizontal space is reserved
+    \hfuzz=\maxdimen% suppresses overfull hbox warnings outside the parbox
+    \raisebox{0pt}[\height][0pt]{% strips the depth of the rotated box to zero
+      \rotatebox[origin=c]{90}{% rotates the content 90 degrees to be sideways, centered on the cell
+        \parbox[c]{#1\normalbaselineskip}{% fixed-width box sized to the row span height, enabling \\ line breaks; vertically centered
+          \hfuzz=\maxdimen% suppresses overfull hbox warnings inside the parbox
+          \centering #2% centers the content horizontally within the parbox
+        }%
+      }%
+    }%
+  }%
+}
+
+
+
+
+
+%<COLORDEFS>
+  %\def\DMCcircleforSXDdataLINECOLOR{figurecolor3}
+  %\def\DMCcircleforSXDdataLINECOLORname{\figurecolorname{3}}
+  \def\DMCcircleforSXDdataLINECOLOR{figurecolor0}
+  \def\DMCcircleforSXDdataLINECOLORname{black}
+%</COLORDEFS>
+\newcommand{\DMCcircleforSXDdata}{%
+  % A grid, to help with marking locations (comment this out when done)
+  %\psgrid[gridwidth=0.1pt,subgridwidth=0.1pt](1,1)(12,12)
+  \rput(6.61,6.385){% origo is in this location, so centering everything around that
+    %\psdot
+    %\psline[linewidth=0.6pt,linecolor=Red](-10cm,0)(10cm,0)
+    %\psline[linewidth=0.6pt,linecolor=Red](0,-10cm)(0,10cm)
+    \def\xaxisradius{5.34} %along k: the axis stops exactly at x=12.0, so from origo, that is 12-6.605=5.395
+    \def\yaxisradius{5.19} %along l: the axis stops exactly at y=11.6, so from origo, that is 11.6-6.385=5.215
+    % place the ellipsis
+    %\psellipse[linewidth=\standardLWsmall,linecolor=\DMCcircleforSXDdataLINECOLOR,fillstyle=none,dimen=outer,strokeopacity=0.75](0,0)(\xaxisradius,\yaxisradius)
+    \psellipse[linewidth=0.5pt,linecolor=\DMCcircleforSXDdataLINECOLOR,fillstyle=none,dimen=outer,strokeopacity=0.5](0,0)(\xaxisradius,\yaxisradius)
+  }%
+}
+\newcommand{\DMCcircleforLabXraydata}{%
+  % A grid, to help with marking locations (comment this out when done)
+  %\psgrid[gridwidth=0.1pt,subgridwidth=0.1pt](1,1)(12,12)
+  \rput(6.61,6.385){% origo is in this location, so centering everything around that
+    %\psdot
+    %\psline[linewidth=0.6pt,linecolor=Red](-10cm,0)(10cm,0)
+    %\psline[linewidth=0.6pt,linecolor=Red](0,-10cm)(0,10cm)
+    \def\xaxisradius{5.34} %along k: the axis stops exactly at x=12.0, so from origo, that is 12-6.605=5.395
+    \def\yaxisradius{5.19} %along l: the axis stops exactly at y=11.6, so from origo, that is 11.6-6.385=5.215
+    % place the ellipsis
+    %\psellipse[linewidth=\standardLW,linecolor=\DMCcircleforSXDdataLINECOLOR,fillstyle=none,dimen=outer,strokeopacity=0.75](0,0)(\xaxisradius,\yaxisradius)
+    \psellipse[linewidth=0.5pt,linecolor=\DMCcircleforSXDdataLINECOLOR,fillstyle=none,dimen=outer,strokeopacity=0.5](0,0)(\xaxisradius,\yaxisradius)
+  }%
+}
+
+
+
+
+
+% to use in places where an \_ might cause errors, but I still need an underscore
+\newcommand{\us}{\textunderscore}
+
+
+
+
+
+% ======================================================================================================================================================
+% Make it so footnotes have the symbol placed out in the margin as well, so it's easier to find the line that a footnote belongs to! 
+% This uses part of the same placements as \firstcite did, with arrow locations so the margin placement matches, but moved around to make some room
+
+\let\origfootnote\footnote
+\newcounter{savedfncounter}%
+\renewcommand{\footnote}[1]{%
+  %\origfootnote{#1}%  
+  % Get the counter of the footnote, plus one, so I can place the marginnote BEFORE the actual footnote is called (and advances the counter with one as the first step)
+  % Doing it in this order saves the marginnote from sometimes jumping to the next line, if the footnote happens to be the last thing on a line
+  \stepcounter{footnote}%
+  \setcounter{savedfncounter}{\value{footnote}}%
+  \addtocounter{footnote}{-1}%
+  % Place the margin note with the symbol in it, formatted correctly, depending on the footnote number (the first symbol needs a bit of TLC), 
+  \marginnote{%
+    \psset{unit=1mm}%
+    \Ifthispageodd{%
+      \def\arrowiconname{caret-right}%
+      \def\arrowlocation{-1mm}%
+      \def\circalignment{l}%
+      \def\circdist{-0.5mm}%  \def\circdist{-0.1mm}%
+    }{%
+      \def\arrowiconname{caret-left}%
+      \def\arrowlocation{3.35mm}%
+      \def\circalignment{r}%
+      \def\circdist{-1.5mm}%  \def\circdist{-1.8mm}%
+    }%
+    \ifnumequal{\value{savedfncounter}}{1}{\def\symbolnudge{-0.15mm}\def\symbolscale{1.2}}{\def\symbolnudge{0mm}\def\symbolscale{1}}%  the asterisk is a bit off-center inside the circle, so move JUST THAT ONE a bit
+    \begin{pspicture}(0,0)(0.01,0.01)
+      \rput(\arrowlocation,0.51ex){%
+        % The little directional arrow at the text line
+        %\rput(-1mm,-0.06ex){{\color{KUcolor}\scalebox{0.75}{\faIcon{\arrowiconname}}}}%   don't actually place the arrow, this is just kept here so I can double check that alignment matched \firstcite placements
+        % The footnote symbol in a grey circle
+        \rput[\circalignment](\circdist,0.2mm){%
+          %\pscircle[fillstyle=none,linecolor=lightgray,linewidth=0.5pt]{1.2mm}%
+          %\rput(0,\symbolnudge){\scriptsize{\textcolor{KUcolor}{\thefootnote}}}%
+          \scalebox{0.8}{%
+            %\pscircle[fillstyle=solid,fillcolor=KUcolor!50!White,linestyle=solid,linewidth=0.5pt,linecolor=KUcolor!50!White]{1.2mm}%
+            %\rput(0,\symbolnudge){\scriptsize{\textcolor{White}{\thefootnote}}}%
+            \pscircle[fillstyle=solid,fillcolor=White,linestyle=solid,linewidth=0.1pt,linecolor=KUcolor]{1.2mm}%
+            \rput(0,\symbolnudge){\scalebox{\symbolscale}{\scriptsize{\textcolor{KUcolor}{\fnsymbol{savedfncounter}}}}}%
+          }%
+        }%
+      }%
+    \end{pspicture}%
+  }%
+  % Finally, place the actual footnote like usual
+  \origfootnote{#1}%
+}
+
+
+
+
+% ======================================================================================================================================================
+% macros to place a youtube playlist QR code in the margin, used both inside the chapters and in the appendixes with the lists of direct video links
+
+% define the playlist URLs
+\def\YouTubePlaylistAnimationsALL{https://youtube.com/playlist?list=PLwo_DLzdhiH2P0VazSDhvKn86tsGwbFIb&si=_y2P-MSAIsynP6pm}
+\def\YouTubePlaylistAnimationsSXD{https://youtube.com/playlist?list=PLwo_DLzdhiH1WysaEXVM9yzICReVWccsJ&si=DWlVIXGBy09Q4AtI}
+\def\YouTubePlaylistAnimationsXray{https://youtube.com/playlist?list=PLwo_DLzdhiH0yGLr0L11iQa0Fojcbw9qO&si=R0WcDmIVQgT83XrW}
+%\def\printYouTubePlaylistAnimationsALL{\url{https://youtube.com/playlist?list=PLwo_DLzdhiH2P0VazSDhvKn86tsGwbFIb&si=_y2P-MSAIsynP6pm}}  %these don't work, they don't allow linebreaks... adding in the \url command directly in the two appendix sections instead...
+%\def\printYouTubePlaylistAnimationsSXD{\url{https://youtube.com/playlist?list=PLwo_DLzdhiH1WysaEXVM9yzICReVWccsJ&si=DWlVIXGBy09Q4AtI}}
+%\def\printYouTubePlaylistAnimationsXray{\url{https://youtube.com/playlist?list=PLwo_DLzdhiH0yGLr0L11iQa0Fojcbw9qO&si=R0WcDmIVQgT83XrW}}
+
+% a macro to place a QR code and description in the margin, to the given playlist URL
+\newcommand{\marginQRcodeAnimationsWithLink}[1]{%
+  \marginnote{%
+    \scalebox{0.8}{\parbox{4\baselineskip}{%
+      {\color{figurecolor1}\qrcode[height=4\baselineskip]{#1}}\\[1mm]%
+      \parbox{4\baselineskip}{%
+        \centering\tiny\normalfont\scshape%
+        %Link to YouTube playlist with all the videos%
+        Link to full YouTube playlist%
+      }%
+    }}%
+  }[2mm]%
+}
+
+% these two are used in those two chapters, for now just linking to the same playlist with all of them - maybe one day I'll split them up into two playlists?
+\newcommand{\marginQRcodeAnimationsALL}{\marginQRcodeAnimationsWithLink{\YouTubePlaylistAnimationsALL}}   %all the videos for both chapters together
+\newcommand{\marginQRcodeAnimationsSXD}{\marginQRcodeAnimationsWithLink{\YouTubePlaylistAnimationsSXD}}   %only SXD chapter videos
+\newcommand{\marginQRcodeAnimationsXray}{\marginQRcodeAnimationsWithLink{\YouTubePlaylistAnimationsXray}} %only X-ray chapter videos
+
+
+

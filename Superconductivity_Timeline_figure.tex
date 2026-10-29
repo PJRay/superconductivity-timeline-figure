@@ -1,0 +1,139 @@
+%%   ========================================================================================================================
+%%   
+%%   SUPERCONDUCTIVITY TIMELINE FIGURE
+%%     THE MASTER DOCUMENT
+%%   
+%%   ========================================================================================================================
+%%   
+%%   This document creates a PDF document with the superconductivity timeline. I first started maintaining this master 
+%%   document for Peter B. Littlewood for the front page of vol. 1 of his handbook of superconductivity (using the  version 
+%%   named SCtimeline_2024version2). Now I update it once in a while for an up-to-date version, latest is for Wikimedia 
+%%   Commons done in June 2026, after my PhD hand-in, using the version called SCtimeline_2026version3.
+%%   
+%%   Next major update was SCtimeline_2026version3, where I'm working on background coloring or some other solution to the 
+%%   cuts in the axes being hard to see.
+%%   
+%%   The full timeline of edits is contained inside the SCtimeline_2026versionX files
+%%   
+%%   ------------------------------------------------------------------------------------------------------------------------
+%%   
+%%   COMPILE THIS DOCUMENT WITH LaTeX => PS => PDF
+%%
+%%   Crop the PDF later in the process, following the guide in the file 'how to crop and convert PDF with figure.txt'
+%%   
+%%   ------------------------------------------------------------------------------------------------------------------------
+%%
+%%   Required additional files, most of these are just old remnants of my PhD thesis class file, and only parts of them are 
+%%   actually used:
+%%     - PJRthesis.cls, which has dependencies
+%%       - PJRfncychap.sty
+%%       - PJRbst.bst
+%%     - macros.tex
+%%     - The actual timeline content, SCtimeline_2026versionX.tex, with X being
+%%       the version number
+%%   
+%%   ========================================================================================================================
+%
+% Old way of compiling (required XeLaTeX => PDF) with a nice font for wikipedia
+%\documentclass{standalone}%
+%\usepackage[dvipsnames]{xcolor}%
+%\usepackage{mathspec} %loads fontspec as well \usepackage{fontspec}   THIS REQUIRES XeLaTeX!!
+%  \setmainfont{DejaVu Serif}   %Garamond looks nice, but not supported on Wikipedia in SVG rendering - DejaVu Serif is their default fallback (serif) font, so that should make a consistent result! 
+%  \setmainfont[BoldItalicFont={Fira Sans Italic},%
+%               ItalicFont={Fira Sans Light Italic},%
+%               BoldFont={Fira Sans}]{Fira Sans Light}
+%  \setmathrm{Fira Sans Light}
+%  \setmathfont(Digits,Latin){Fira Sans Light}
+%\usepackage{DejaVuSerif}
+%\usepackage{mathptmx}  %times new roman, doesn't quite look right
+%\usepackage[T1]{fontenc}
+%\relscale{0.4}
+%\input{settings_and_definitions_from_main_report.tex}%
+%
+% New way, more matching the thesis look, also used for the updated Wikipedia figure
+%\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,Science]{PJRthesis}  %primary color is the green science color
+% Fix that color 6 and 8 are for some reason the same in the green science look... oh well
+%\colorlet{figurecolor6}{BrickRed}
+%\colorlet{figurecolor6dark}{figurecolor6!40!Black!50!figurecolor6}
+%\colorlet{figurecolor6light}{figurecolor6!40!White}
+%\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,UCPH]{PJRthesis}  %primary color is the red KU color
+\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,OldScience]{PJRthesis}  %primary color is the green KU Science color
+
+% Include any macros that I defined separately 
+\input{macros.tex}%
+
+% Clear the header completely
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+% Change the margins to not complain about too large lines
+\newgeometry{left=1cm,right=1cm}
+
+% Turn off ligatures, so the SVG conversion doesn't have problems
+%\usepackage{microtype}  %package already loaded by PJRthesis.cls
+  \DisableLigatures{encoding = *, family = * }
+
+\begin{document}%
+  \begin{center}%
+    %<COLORDEFS>
+      \def\SCtimelineBCSCOLOR{figurecolor1}
+      \def\SCtimelineBCSCOLORlight{figurecolor1light}
+      \def\SCtimelineBCSCOLORline{figurecolor1}
+      \def\SCtimelineBCSCOLORnr{1}
+      \def\SCtimelineBCSsuperhydrideCOLOR{figurecolor1light}
+      \def\SCtimelineBCSsuperhydrideCOLORlight{figurecolor1light!50!White}
+      \def\SCtimelineBCSsuperhydrideCOLORnr{1}
+      \def\SCtimelineCUPRATECOLOR{figurecolor2}
+      \def\SCtimelineCUPRATECOLORlight{figurecolor2light}
+      \def\SCtimelineCUPRATECOLORline{figurecolor2}
+      \def\SCtimelineCUPRATECOLORnr{2}
+      \def\SCtimelinePNICTIDECOLOR{figurecolor3}
+      \def\SCtimelinePNICTIDECOLORlight{figurecolor3light}
+      \def\SCtimelinePNICTIDECOLORline{figurecolor3}
+      \def\SCtimelinePNICTIDECOLORnr{3}
+      \def\SCtimelineUCOLOR{figurecolor4}
+      \def\SCtimelineUCOLORlight{figurecolor4light}
+      \def\SCtimelineUCOLORline{figurecolor4}
+      \def\SCtimelineUCOLORnr{4}
+      \def\SCtimelineCsixtyCOLOR{figurecolor5}
+      \def\SCtimelineCsixtyCOLORlight{figurecolor5light}
+      \def\SCtimelineCsixtyCOLORline{figurecolor5}
+      \def\SCtimelineCsixtyCOLORnr{5}
+      \def\SCtimelineCNTCOLOR{figurecolor6}
+      \def\SCtimelineCNTCOLORlight{figurecolor6light}
+      \def\SCtimelineCNTCOLORnr{6}
+      \def\SCtimelineKAGOMECOLOR{figurecolor7}
+      \def\SCtimelineKAGOMECOLORlight{figurecolor7light}
+      \def\SCtimelineKAGOMECOLORnr{7}
+      \def\SCtimelineNdNiOCOLOR{figurecolor8}
+      \def\SCtimelineNdNiOCOLORlight{figurecolor8light}
+      \def\SCtimelineNdNiOCOLORline{figurecolor8}
+      \def\SCtimelineNdNiOCOLORnr{8}
+      \def\SCtimelineSrRuOCOLOR{figurecolor9}
+      \def\SCtimelineSrRuOCOLORlight{figurecolor9light}
+      \def\SCtimelineSrRuOCOLORnr{9}
+      \def\SCtimelineStandardGridColor{Black!30!White}  %when this is defined, using that color for both the gridline dots and dashes
+    %</COLORDEFS>
+    %
+    %<OTHERDEFS>
+      \def\inclusiontype{standalone} %if standalone, the bounding box will actually encompass everything - otherwise it'll be smaller to visually center the figure on a page
+      \def\languagesetting{english}
+      \def\smallersizenumber{2}
+      \def\smallestsizenumber{3}
+      \def\showlegendsetting{yes} %if "yes", a legend will be included
+      \def\shownoteboxsetting{yes} %if "yes", a note box will be included
+      \def\showscalemarkerssetting{yes} %if "yes", little arrows with labels will indicate the unit changes of the axes
+      \def\ShowPressureValues{true}  %if not set, or set to true, show the full pressure values - otherwise just indicate with *
+      \def\FillBackground{false} %if "true", the full background of the axes will be filled with white
+      \def\FillBackgroundGreys{true} %if "true", the different cut areas will be additionally filled with transparent grey areas
+    %</OTHERDEFS>
+    %
+    %\input{../report/fig/SCtimeline_2024version2.tex}%
+    %\input{SCtimeline_2024version2.tex}%
+    %\input{SCtimeline_2026version3.tex}%
+    %\input{SCtimeline_2026version4.tex}%
+    %\input{SCtimeline_2026version5.tex}%
+    \input{SCtimeline_2026version6.tex}%
+  \end{center}%
+\end{document}%
+%

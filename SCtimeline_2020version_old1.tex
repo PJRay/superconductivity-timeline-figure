@@ -1,0 +1,320 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
+%    
+%    This figure was created in September 2020, for my PhD thesis, after I had
+%    already made a new version for the H/B handbook for Peter B. Littlewood.
+%    
+%    I changed the file such that the y-axis went all the way up to room
+%    temperature, after a suggestion from Kim Lefmann, as well as changing the 
+%    H2S to H3S, also after suggestion from Kim.
+%    
+%    This file is old now, and there is a new updated version because Peter ended 
+%    up sending me an e-mail on October 17, after a new discovery had been made 
+%    with a higher Tc for H3S, DOI: 10.1038/s41586-020-2801-z
+%    
+%    The file that comes after this one, and is used instead, is simply called
+%    SCtimeline_2020version.tex
+%   
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+
+\providelength{\plotwidth}           \setlength{\plotwidth}{11cm} % width of the axes only
+\providelength{\MarkerSize}          \setlength{\MarkerSize}{4pt}
+
+\psset{xunit=0.111111\plotwidth,yunit=0.002941\plotwidth}
+\begin{pspicture}(0,-29.030769)(10,250)
+
+\PSTricksFigureFrame{0,-29.030769}{10,250}
+
+%\psgrid[linecolor=Red](-0.5,-29.030769)(12.3,255)
+%\psframe[linecolor=Red,linewidth=2mm](-1.1,-29.030769)(11.5,258)
+
+% Draw gridlines
+{\psset{linewidth=\standardLWsmall,linestyle=dotted,linecolor=Black!50!White,dotsep=\standardgriddot}
+  \psline(1,0)(1,250)
+  \psline(2,0)(2,250)
+  \psline(3,0)(3,250)
+  \psline(4,0)(4,250)
+  \psline(5,0)(5,250)
+  \psline(6,0)(6,250)
+  \psline(7,0)(7,250)
+  \psline(8,0)(8,250)
+  \psline(9,0)(9,250)
+  \psline(10,0)(10,250)
+  \psline(0,25)(10,25)
+  \psline(0,50)(10,50)
+  \psline(0,75)(10,75)
+  \psline(0,100)(10,100)
+  \psline(0,125)(10,125)
+  \psline(0,150)(10,150)
+  \psline(0,175)(10,175)
+  \psline(0,200)(10,200)
+  \psline(0,225)(10,225)
+}
+
+% Draw Ticks: ----
+% x-Ticks:
+\rput(1,0){\xTick}
+%\rput(2,0){\xTick}
+\rput(3,0){\xTick}
+\rput(4,0){\xTick}
+\rput(5,0){\xTick}
+\rput(6,0){\xTick}
+\rput(7,0){\xTick}
+\rput(8,0){\xTick}
+\rput(9,0){\xTick}
+%\rput(10,0){\xTick}
+% x-Ticks:
+\rput(1,250){\xTickminus}
+%\rput(2,250){\xTickminus}
+\rput(3,250){\xTickminus}
+\rput(4,250){\xTickminus}
+\rput(5,250){\xTickminus}
+\rput(6,250){\xTickminus}
+\rput(7,250){\xTickminus}
+\rput(8,250){\xTickminus}
+\rput(9,250){\xTickminus}
+%\rput(10,250){\xTickminus}
+% y-Ticks:
+\rput(0,25){\yTick}
+\rput(0,50){\yTick}
+\rput(0,75){\yTick}
+\rput(0,100){\yTick}
+%\rput(0,125){\yTick}
+\rput(0,150){\yTick}
+\rput(0,175){\yTick}
+\rput(0,200){\yTick}
+\rput(0,225){\yTick}
+% y-Ticks:
+\rput(10,25){\yTickminus}
+\rput(10,50){\yTickminus}
+\rput(10,75){\yTickminus}
+\rput(10,100){\yTickminus}
+%\rput(10,125){\yTickminus}
+\rput(10,150){\yTickminus}
+\rput(10,175){\yTickminus}
+\rput(10,200){\yTickminus}
+\rput(10,225){\yTickminus}
+
+{ \smaller[2] % FontSizeTickLabels
+% Draw x-Labels: ----
+\uput{4pt}[-90](0,0){1900}
+\uput{4pt}[-90](1,0){1940}
+\uput{4pt}[-90](2,0){1980}
+\uput{4pt}[-90](3,0){1985}
+\uput{4pt}[-90](4,0){1990}
+\uput{4pt}[-90](5,0){1995}
+\uput{4pt}[-90](6,0){2000}
+\uput{4pt}[-90](7,0){2005}
+\uput{4pt}[-90](8,0){2010}
+\uput{4pt}[-90](9,0){2015}
+\uput{4pt}[-90](10,0){2020}
+% Draw y-Labels: ----
+\uput{4pt}[180](0,0){0}
+\uput{4pt}[180](0,25){10}
+\uput{4pt}[180](0,50){20}
+\uput{4pt}[180](0,75){30}
+\uput{4pt}[180](0,100){40}
+\uput{4pt}[180](0,125){50}
+\uput{4pt}[180](0,150){100}
+\uput{4pt}[180](0,175){150}
+\uput{4pt}[180](0,200){200}
+\uput{4pt}[180](0,225){250}
+\uput{4pt}[180](0,250){300}
+} % End FontSizeTickLabels
+
+% Draw Axes: ----
+\pspolygon[linewidth=\psaxeslinewidth](0,0)(10,0)(10,250)(0,250)(0,0)
+
+{ \small % FontSizeXYlabel
+  \uput{17pt}[-90](5.000000,0){Year} % x-Label
+  \uput{25pt}[180](0,117.5){\rput{90}(0,0){Critical temperature $\TC$ [K]}}  % y-Label
+}
+
+
+% Mark liquid gasses temperatures, etc.
+\rput(0.9,0){
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,10)(9.5,10)
+  \uput{3pt}[0](9.5,10){\smaller[2]liq. He}
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,50)(9.5,50)
+  \uput{3pt}[0](9.5,50){\smaller[2]liq. H$_2$}
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,138.25)(9.5,138.25)
+  \uput{3pt}[0](9.5,138.25){\smaller[2]liq. N$_2$}
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,165)(9.5,165)
+  \uput{3pt}[0](9.5,165){\smaller[2]liq. CF$_4$}
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,194.65)(9.5,194.65)
+  \uput{3pt}[0](9.5,194.65){\smaller[2]solid CO$_2$}
+  \psline[linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength]{<-}(9.15,250)(9.5,250)
+  \uput{3pt}[0](9.5,250){\smaller[2]RT}
+}
+
+% Insert little symbols to show where the axes change
+\newcommand\cutlines{%
+  \rput{25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,1.5pt)(3.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,-1.5pt)(2.5pt,-1.5pt)
+  }
+}
+\newcommand\cutlinesx{%
+  \rput{-25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,1.5pt)(2.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,-1.5pt)(3.5pt,-1.5pt)
+  }
+}
+
+\rput{90}(2,0){\cutlinesx}%\small$\approx$}
+\rput{90}(2,250){\cutlinesx}%\small$\approx$}
+\rput(0,125){\cutlines}%\small$\approx$}
+\rput(10,125){\cutlines}%\small$\approx$}
+
+
+
+% Traditional BCS superconductors (lines)
+\savedata{\mydata}[{{0.448980,18.552036},{1.197279,40.271493}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+\savedata{\mydata}[{{1.591837,50.678733},{3.482993,76.018100}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.959184,82.352941},{6.095238,102.714932}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineBCSCOLORline]{\mydata}
+
+% U and like that superconductors? (lines)
+\savedata{\mydata}[{{2.068027,2.714932},{2.421769,3.167421}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.034014,2.714932},{4.108844,4.524887}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{4.421769,4.977376},{6.040816,7.692308}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+\savedata{\mydata}[{{6.204082,15.837104},{6.448980,37.556561}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineUCOLORline]{\mydata}
+
+% Cuprates (lines)
+\savedata{\mydata}[{{3.367075,99.135747},{3.482993,138.009050}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCUPRATECOLORline]{\mydata}
+
+\savedata{\mydata}[{{3.904762,167.420814},{4.843537,178.733032}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCUPRATECOLORline]{\mydata}
+
+% C60 superconductors (lines)
+\savedata{\mydata}[{{4.258500,55.108600},{4.272110,78.0}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCsixtyCOLORline]{\mydata}
+
+\savedata{\mydata}[{{4.517010,96.380100},{4.857140,101.810000}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelineCsixtyCOLORline]{\mydata}
+
+% Iron superconductors (lines)
+\savedata{\mydata}[{{7.250000,15.100000},{7.550000,56}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+\savedata{\mydata}[{{7.650000,69},{7.760000,127}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+\savedata{\mydata}[{{8,136},{8.800000,147}}]
+\dataplot[plotstyle=line,linestyle=solid,linewidth=\standardLW,linecolor=\SCtimelinePNICTIDECOLORline]{\mydata}
+
+
+% Traditional BCS superconductors (points)
+\newcommand\superconductordot{%
+  \pscircle[linecolor=\SCtimelineBCSCOLOR,fillstyle=solid,fillcolor=\SCtimelineBCSCOLORlight,linewidth=1pt](0,0){3.5pt} 
+}
+
+\rput(0.299320,10.859729){ \superconductordot \uput[-45](0,0){\smaller[2]Hg} }%','VerticalAlignment','Top'
+\rput(0.353741,18.099548){ \superconductordot \uput[90](0,0){\smaller[2]Pb} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(0.829932,23.981900){ \superconductordot \uput[-45](0,0){\smaller[2]Nb} }%','VerticalAlignment','Top'
+\rput(1.034014,41.628959){ \superconductordot \uput[210](0,0){\smaller[2]NbN} }%','VerticalAlignment','Top','HorizontalAlignment','Right'
+\rput(1.319728,43.891403){ \superconductordot \uput[-45](0,0){\smaller[2]\ce{V_3Si}} }%','VerticalAlignment','Top'
+\rput(1.346939,46.606335){ \superconductordot \uput[120](0,0){\smaller[2]\ce{Nb_3Sn}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(1.809524,59.728507){ \superconductordot \uput[90](0,0){\smaller[2]\ce{Nb_3Ge}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(3.687075,77.828054){ \superconductordot \uput[-90](0,0){\smaller[2]BKBO} }%','VerticalAlignment','Top','HorizontalAlignment','Center'
+\rput(4.870748,59.276018){ \superconductordot \uput[80](0,0){\smaller[2]\ce{YbPd_2B_2C}} }%','VerticalAlignment','Top','HorizontalAlignment','Center'
+\rput(6.217687,103.167421){\superconductordot \uput[90](0,0){\smaller[2]\ce{MgB_2}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(6.421769,41.628959){ \superconductordot \uput[190](0,0){\smaller[2]Li @ 33$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'
+
+\rput(9,203){              \superconductordot \uput[225](0,0){\smaller[2]\ce{H_3S} @ 155$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'   %changed from H_2S to H_3S because Kim Lefmann commented that they precised it later, source is in Einaga2016
+
+
+% Extra dots added in 2020 to update figure for front page of superconductor book
+%\rput(9.8,225){\superconductordot \uput[150](0,0){\smaller[2]\ce{LaH_{10}} @ 170$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'   %Nature, Drozdov 2019
+\rput(9.6,240){\superconductordot \uput[210](0,0){\smaller[2]\ce{LaH_{10}} @ 190$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'   %arXiv, Somayazulu 2019 (note, submitted to PRL in 2018, so marked like that on graph)
+\rput(9.8,221.5){\superconductordot \uput[180](0,0){\smaller[2]\ce{YH_9} @ 243$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'       %arXiv, Kong 2019
+\rput(9.8,212.5){\superconductordot \uput[180](0,0){\smaller[2]\ce{YH_6} @ 237$\,$GPa} }%','VerticalAlignment','Top','HorizontalAlignment','Right'       %arXiv, Kong 2019
+
+
+
+% U and like that superconductors? (points)
+\renewcommand\superconductordot{%
+  \rput(0,0){%
+    \PstPolygon[%
+      unit=0.15,%
+      linecolor=\SCtimelineUCOLOR,fillstyle=solid,fillcolor=\SCtimelineUCOLORlight,linewidth=1pt,%
+      PolyNbSides=5,PolyIntermediatePoint=0.5%
+    ]
+  }
+}
+
+\rput(1.931973,2.262443){ \superconductordot \uput[135](0,0){\smaller[2]\ce{CeCu_2Si_2}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(2.707483,2.262443){ \superconductordot \uput[115](0,0){\smaller[2]\ce{UBe_{13}}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(2.911565,2.262443){ \superconductordot \uput[65](0,0){\smaller[2]\ce{UPt_3}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(4.285714,5.429864){ \superconductordot \uput[90](0,0){\smaller[2]\ce{UPd_2Al_3}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(6.231293,5.882353){ \superconductordot \uput[130](0,0){\smaller[2]\ce{CeCoIn_5}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(6.421769,48.416290){\superconductordot \uput[90](0,0){\smaller[2]\ce{PuCoGa_5}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(6.612245,22.624434){\superconductordot \uput[90](0,0){\smaller[2]\ce{PuRhGa_5}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+
+
+% C60 (points)
+\renewcommand\superconductordot{%
+  \pstriangle[linecolor=\SCtimelineCsixtyCOLOR,fillstyle=solid,fillcolor=\SCtimelineCsixtyCOLORlight,linewidth=1pt,gangle=180](0,3)(0.26,8.5)
+}
+
+\rput(4.272109,48.868778){ \superconductordot \uput[240](0,0){\smaller[2]\ce{K_3C_{60}}} }%','VerticalAlignment','Top','HorizontalAlignment','Center'
+\rput(4.272109,84.615385){ \superconductordot \uput[110](0,0){\smaller[2]\ce{RbCsC_{60}}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+%\rput(5.061224,102.262443){\superconductordot \uput[90](0,0){\smaller[2]\begin{tabular}{c}\ce{Cs_3C_{60}}\\[-3pt]@ 1.4$\,$GPa\end{tabular}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(5.061224,102.262443){\superconductordot \uput[90](-0.1,0){\smaller[2]\begin{tabular}{c}\ce{Cs_3C_{60}} @ 1.4$\,$GPa\end{tabular}} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+
+
+% Cuprates (points)
+\renewcommand\superconductordot{%
+  \psdiamond[linecolor=\SCtimelineCUPRATECOLOR,fillstyle=solid,fillcolor=\SCtimelineCUPRATECOLORlight,linewidth=1pt,gangle=180](0,0)(0.10,5.8)
+}
+
+\rput(3.306122,77.375566){ \superconductordot \uput[150](0,0){\smaller[2]LaBaCuO} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(3.496599,154.298643){\superconductordot \uput{7pt}[-90](0,0){\smaller[2]YBaCuO} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(3.687075,166.515837){\superconductordot \uput{7pt}[190](0,0){\smaller[2]BiSrCaCuO} }%','VerticalAlignment','Top','HorizontalAlignment','Center'
+\rput(3.700680,169.230769){\superconductordot \uput[135](0,0){\smaller[2]TlBaCaCuO} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(4.666667,172.398190){\superconductordot \uput{10pt}[-90](0,0){\smaller[2]HgBaCaCuO} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(4.870748,185.067873){\superconductordot \uput{12pt}[330](0,0){\smaller[2]HgTlBaCaCuO} }%','VerticalAlignment','Top','HorizontalAlignment','Center'
+\rput(5.047619,173.755656){\superconductordot \uput{15pt}[90](0,0){\smaller[2]HgBaCaCuO @ 30$\,$GPa} }%','VerticalAlignment','Bottom','HorizontalAlignment','Center'
+\rput(3.350000,90){        \superconductordot \uput[150](0,0){\smaller[2]LaSrCuO} }%','VerticalAlignment','Middle','HorizontalAlignment','Left'
+
+
+% CNT/diamond etc. (points)
+\renewcommand\superconductordot{%
+  \pstriangle[linecolor=\SCtimelineCNTCOLOR,fillstyle=solid,fillcolor=\SCtimelineCNTCOLORlight,linewidth=1pt](0,-3)(0.26,8.5)
+}
+
+\rput(6.217687,0.904977){ \superconductordot \uput[25](0,0){\smaller[2]CNT} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'
+\rput(6.816327,11.764706){\superconductordot \uput[55](0,0){\smaller[2]diamond} }%','VerticalAlignment','Top','HorizontalAlignment','Left'
+\rput(7.197279,31.221719){\superconductordot \uput{6pt}[100](0,0){\smaller[2]CNT} }%','VerticalAlignment','Bottom','HorizontalAlignment','Left'
+
+
+% Iron superconductors (points)
+\renewcommand\superconductordot{%
+  \psframe[linecolor=\SCtimelinePNICTIDECOLOR,fillstyle=solid,fillcolor=\SCtimelinePNICTIDECOLORlight,linewidth=1pt](-0.08,-3)(0.08,3)
+}
+
+\rput(7.200000,8.750000){  \superconductordot \uput[10](0,0){\smaller[2]LaOFeP} }%','VerticalAlignment','Bottom','HorizontalAlignment','Left'       %Kamihara2006 DOI:10.1021/ja063355c
+\rput(7.600000,62.500000){ \superconductordot \uput[135](0,0){\smaller[2]LaOFFeAs} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'   %Kamihara2008 DOI:10.1021/ja800073m
+\rput(7.800000,132.579186){\superconductordot \uput[135](0,0){\smaller[2]SrFFeAs} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'    %
+\rput(7.600000,107.500000){\superconductordot \uput[225](0,0){\smaller[2]SmOFFeAs} }%','VerticalAlignment','Top','HorizontalAlignment','Right'      %
+\rput(9,150){              \superconductordot \uput[135](0,0){\smaller[2]FeSe film} }%','VerticalAlignment','Bottom','HorizontalAlignment','Right'  %Ge2015 DOI:10.1038/nmat4153
+
+
+
+
+
+\end{pspicture}%

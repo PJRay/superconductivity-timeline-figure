@@ -1,0 +1,64 @@
+
+# ============================================================
+# LaTeX compilation output
+# ============================================================
+
+*.aux
+*.log
+*.bbl
+*.blg
+*.dvi
+*.nlo
+*.out
+*.out.ps
+*.run.xml
+*.synctex
+*.synctex.gz
+*-blx.bib
+
+# Other common LaTeX-generated files
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.nav
+*.snm
+*.toc
+*.vrb
+*.bcf
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.loa
+*.thm
+*.xdv
+
+# ============================================================
+# Generated output for this particular figure
+# ============================================================
+
+/Superconductivity_Timeline_figure.pdf
+/Superconductivity_Timeline_figure.ps
+
+# ============================================================
+# Archived files
+# ============================================================
+
+/archived files/
+
+# ============================================================
+# Operating system and editor files
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+

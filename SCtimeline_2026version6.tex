@@ -1,0 +1,1555 @@
+% Superconductor Timeline Figure (PSTricks)
+% =======================================================================================================================================================
+% Version:       2026 version 6
+% Last update:   October 29, 2026
+% Author:        Pia Jensen Ray
+%
+% DESCRIPTION
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% This file generates a fully self-contained PSTricks figure showing the historical development of superconducting materials, plotting critical 
+% temperature Tc [K] versus discovery/publication year.
+%
+% The figure includes:
+%   - Multiple superconductor families (BCS, cuprates, pnictides, etc.)
+%   - Custom markers and colors per material class
+%   - Optional pressure annotations
+%   - Nonlinear axes with visual "cut" indicators
+%   - Optional internal legend
+%   - Language-dependent labels (English / Danish)
+%
+% This is not a static figure: it is a configurable plotting system designed for reuse in papers, slides, and my PhD thesis.
+%
+% HOW TO USE
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% This file is intended to be included via:
+%     \input{fig/SCtimeline_2026version6.tex}
+% Before inclusion, define configuration macros (see below).
+%
+% USER CONFIGURATION OPTIONS
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% \inclusiontype       "standalone" or "in_thesis"       Controls bounding box and margins
+% \languagesetting     "english" (default) or "danish"   Switches all axis labels and annotations
+% \showlegendsetting   "yes" or "no"                     Enables/disables legend inside the plot
+% \shownoteboxsetting  "yes" or "no"                     Enables/disables note box inside the plot
+% \showscalemarkerssetting  "yes" or "no"                Enables/disables the little arrows with labels that show the change in axis units
+% \ShowPressureValues  "true" (default) or "false"       true → show explicit pressure values (e.g. @155 GPa); false → replace with "*" marker only
+% \smallersizenumber   integer (default = 1)             Controls size reduction for tick labels
+% \smallestsizenumber  integer (default = 2)             Controls size reduction for point labels
+% \FillBackground      "true" (default) or "false"       true → xxx; false → xxx
+% \FillBackgroundGreys "true" or "false" (default)       true → xxx; false → xxx
+%
+% REQUIRED EXTERNAL DEFINITIONS
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% The following must be defined BEFORE inclusion:
+%   - Color scheme:  \SCtimelineBCSCOLOR, \SCtimelineCUPRATECOLOR, ... (see example block in main document)
+%   - PSTricks-related macros:  \standardLW, \standardLWsmall, \standardLWbig, \psaxeslinewidth, \psarrowinset, \psarrowsize, ...
+%   - Optional:  \SCtimelineStandardGridColor (overrides default grid color if defined)
+%
+% AXIS CONVENTION
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% The axes use piecewise linear (non-uniform) scaling. No data is omitted; instead, the scale (slope) changes at specific points  (marked with "cut" 
+% markers) to accommodate a wide range of values.
+%
+% x axis  (two zones, break at 1980): Year
+%   year ≤ 1980 →  x = (year − 1900) / 40      [1 unit = 40 years]
+%   year > 1980 →  x = 2 + (year − 1980) / 5   [1 unit = 5 years]
+%
+% y axis  (two zones, break at 50 K): Critical temperature Tc [K]
+%   Tc ≤ 50 K →  y = Tc × 2.5                  [1 unit = 4 K]
+%   Tc > 50 K →  y = 125 + (Tc − 50) × 0.5     [1 unit = 2 K]
+% 
+% Note that the macros \SCx (and optionally \SCyearmonth), \SCy, and \SCrput defined further down help you not have to manually think about these cuts - 
+% instead they do all the calculations for you, so you can instead input year (and optionally month) and temperature directly.
+%
+% STRUCTURE OF THIS FILE
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+%   1. Global settings and helper macros
+%   2. Language-dependent text definitions
+%   3. Grid and axes construction
+%   4. Reference temperature markers (He, N2, room T, etc.)
+%   5. Lines connecting material families
+%   6. Point definitions (grouped by material class)
+%   7. Optional legend and note boxes
+%
+% DESIGN NOTES
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% - Labels use a white contour to improve readability on colored markers
+% - Marker shapes encode material classes (circle, diamond, square, etc.)
+% - Grid is manually constructed to ensure consistent dot spacing
+% - Figure is optimized for print (thesis) and standalone export
+%
+% CHANGELOG
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% Notes:
+%   - The figure evolved from a static MSc figure into a configurable PSTricks-based plotting system
+%   - Retracted or controversial results (e.g. C-S-H room-temperature claim) are intentionally excluded or marked accordingly
+%   - The figure is continuously updated as new superconducting materials are reported in the literature
+%  
+% 2015 (MSc thesis version: the original implementation):
+%   - First complete version of the superconductivity timeline figure
+%   - Linear PSTricks implementation with:
+%       * Basic grid and axis system
+%       * Manual placement of all labels and annotations
+%   - Included major superconductor classes known at the time:
+%       * BCS, cuprates, heavy fermions, iron-based SCs, fullerenes
+%   - Pressure values written explicitly in labels (no abstraction)
+%   - No configurability (single layout, English-only)
+%   - Axis range limited to ~200 K
+%
+% 2020 versions:
+%   - Transition toward more modular PSTricks structure
+%   - Initial refinements of layout and spacing
+%   - Early experiments with improving axis readability
+%
+% 2021 version:
+%   - Introduced current axis concept:
+%       * Nonlinear axes with visual "cut" indicators
+%       * Extended temperature range beyond 200 K
+%   - Standardized gridline system and tick placement
+%   - Established core geometry still used in later versions
+%
+% 2024 versions (major feature expansion):
+%   - Expanded material coverage:
+%       * Added Kagome superconductors
+%       * Broader inclusion of organic superconductors
+%   - Introduced language switching (English / Danish)
+%   - Improved pressure annotation handling
+%   - General restructuring toward a reusable figure system
+%
+% 2025 v1:
+%   - Migration and cleanup for PhD thesis usage
+%   - Improved consistency in layout and labeling
+%
+% 2025 v2:
+%   - Added Zhou2025 results (nickelate developments)
+%   - Minor axis and alignment refinements
+%
+% 2025 v3:
+%   - Introduced configurable pressure display:
+%       * Full values vs "*" indicator
+%   - Improved annotation abstraction (\pressure macro)
+%   - Added historical entries (e.g. Weller2005, Hsu2008)
+%
+% 2026 v1:
+%   - Introduced contoured labels (white outline) for improved readability
+%   - Significant visual polish in dense regions
+%   - Expanded nickelate family representation
+%   - Updated hydride entries and annotations
+%   - Improved legend layout and consistency
+%
+% 2026 v2 (version used in the handed in PhD thesis):
+%   - Added extra rotated versions on top to each of the data points defined with \PstPolygon, to close the shapes
+%   - Added Li2026 nickelate result
+%   - Added structured documentation header (usage, options, dependencies)
+%
+% 2026 v3:
+%   - Added white background to the axis box
+%
+% 2026 v4:
+%   - Made the cuts in the axes have less prominent white areas (only overlapping the axis line now)
+%   - Playing around with different transparent grey backgrounds to clearer distinguish the different cut rectangular areas
+%
+% 2026 v5:
+%   - Moved around the labels for diamond and YbC6, since those two points were confusingly close - moving a few others around there too, plus the bottom-most iron line as well - making a bit more room for things
+%   - Significant corrections were suggested by user EdwardT95 on Wikimedia commons (though I missed them at first):
+%     * Retracted result still plotted: removed the Snider PRL 2021 Y-Pd-H point
+%     * Legend error: "BSC SCs" and "Superhydride BSC SCs" fixed to BCS (Bardeen-Cooper-Schrieffer) 
+%     * The 1994 YbPd_2B_2C (DOI:10.1038/367146a0) was changed to \ce{YPd_2B_2C} because the SC phase was identified as that by Sun et al. (DOI:10.1016/0921-4534(94)90862-1)
+%     * The 1994 Sr_2RuO_2 (DOI:10.1038/372532a0) was fixed to have O_4 instead
+%
+% 2026 v6 (current):
+%   - Added macros to use natural year (plus optional month) and T values instead of having to manually calculate coordinates in the shifting system
+%     * \SCx{<decimal year>}             → x coordinate
+%     * \SCy{<Tc in K>}                  → y coordinate
+%     * \SCyearmonth{<year>}{<month>}    → x coordinate with decimal month precision
+%     * \SCrput{<decimal year>}{<Tc>}{}  → replacement for \rput(x,y){}
+%   - Added a macro \CtoK to calculate celcius values into kelvin when needed
+%   - Double checked all publications and corrected year/month and critical temperatures where needed, thanks a ton to EdwardT95 on MediaWiki Commons for source cataloguing!
+%   - Changed a lot of the guide-to-the-eye lines to match the now slightly moved around data points
+%   - Moved the room temperature arrow up to 25°C instead of the 15°C it was on previously, that seems more to the concensus
+%   - Fixed the CF4 temperature marker to correct value (another EdwardT95 find, thank you!)
+%   - Moved data point look definitions to the top instead of at each category
+%     * In addition, also made them all plot-unit-independent sizes, so changes in the plot units don't change the shape of the points
+%     * Also added in consistent ways to indicate values that have reproducibility concerns and values that are measurements under pressure 
+%   - Cut off the plot at 300 K, instead of the slightly above 300 K it was before 
+%     * At the same time made the figure a BIT taller, to have a bit more room to play with for labels that are very close
+%     * Also defined and used \xmax, \xmaxHALF, \ymax, and \ymaxHALF to place axis ends and labels with better consistency in a more future proof way
+%     * Also fixed the horizontal grid line marking the unit cut to have slightly better spacing of the grid dashes
+%   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion
+%   - 
+%   
+%   
+% THINGS THAT SHOULD STILL BE FIXED
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% - Danish translations of the legend and note box have not been done yet - PJR will do if it becomes relevant again in the future
+% - Edward added a few more points, double check with his figure!!
+%     
+% - Edward also wrote (shortened to only show things that haven't already been fixed):
+%   Made a remake: [https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg]. 
+%   The labels are real SVG text rather than paths, so typos can be fixed by editing the file.
+%   The file page holds the full data table (value, criterion, reference and DOI for each point), the input CSV and both plotting scripts, so anyone can regenerate or extend it. 
+
+
+
+% Initial settings and macros
+% =======================================================================================================================================================
+
+% Size settings
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+% Initialize sizes of the plot
+\providelength{\plotwidth}           \setlength{\plotwidth}{11cm} % width of the axes only
+\providelength{\MarkerSize}          \setlength{\MarkerSize}{4pt}
+%\psset{xunit=0.1111\plotwidth,yunit=0.002941\plotwidth}
+\psset{xunit=0.1111\plotwidth,yunit=0.0032\plotwidth}
+
+\def\xmax{11.4}% corresponds to 2027
+\def\ymax{250}% 250 is 300 K, previously I had it all the way up at 255
+\def\xmaxHALF{5.6}
+\def\ymaxHALF{125}
+
+% Set the figure box size depending on whether to use it in the thesis or as a standalone figure
+\ifthenelse{\equal{\inclusiontype}{standalone}}{%
+  \ifthenelse{\equal{\languagesetting}{danish}}{%
+    % Version to use for standalone figure with Danish labels
+    \begin{pspicture}(-0.9,-29.03)(12.95,260)
+    \PSTricksFigureFrame{-0.9,-29.03}{12.95,260}
+  }{%
+    % Version to use for standalone figure with English labels
+    \begin{pspicture}(-0.9,-29.03)(12.6,260)
+    \PSTricksFigureFrame{-0.9,-29.03}{12.6,260}
+  }
+}{%
+  % Version to use for inclusion in thesis
+  \begin{pspicture}(0.6,-29.030769)(10.45,258)
+  \PSTricksFigureFrame{0.6,-29.030769}{10.45,258}
+}
+
+% Set the font scaling for tickmarks, temperature labels, and point labels, either to \smaller[2] if not set, or \smaller[\smallersizenumber]
+\ifthenelse{\equal{\smallersizenumber}{}}{\def\smallersizenumber{1}}{}
+\ifthenelse{\equal{\smallestsizenumber}{}}{\def\smallestsizenumber{2}}{}
+
+
+% Inset box settings
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+% If the macro \showlegendinside has been defined, also include a legend inside of the plot
+\ifdefined\showlegendsetting
+  \ifthenelse{\equal{\showlegendsetting}{yes}}{\def\showlegendinside{true}}{\def\showlegendinside{false}}
+\else
+  \def\showlegendinside{false}
+\fi
+
+% If the macro \shownotebox has been defined, also include a note box inside of the plot
+\ifdefined\shownoteboxsetting
+  \ifthenelse{\equal{\shownoteboxsetting}{yes}}{\def\shownotebox{true}}{\def\shownotebox{false}}
+\else
+  \def\shownotebox{false}
+\fi
+
+% If the macro \showscalemarker has been defined, also include a legend inside of the plot
+\ifdefined\showscalemarkerssetting
+  \ifthenelse{\equal{\showscalemarkerssetting}{yes}}{\def\showscalemarkers{true}}{\def\showscalemarkers{false}}
+\else
+  \def\showscalemarkers{false}
+\fi
+
+
+
+
+% Language strings
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% Default is using English, and there are plenty of strings that have not been translated to Danish as of yet (legend box and note box are examples of 
+% this). If Danish is to be used in the future, this needs an update. For now, I'm leaving it as is.
+
+% Set the figure texts to the language that's wanted 
+\ifthenelse{\equal{\languagesetting}{danish}}{%
+  % Everything in Danish
+  \def\roomtemptext{stuetemperatur}
+  \def\solidtext{solidt}
+  \def\fluidtext{flydende}
+  \def\yeartext{År}% used to be just 'År'
+  \def\criticaltemptext{Kritisk temperatur {\slshape T}\textsubscript{c} [K]}
+}{%
+  % Standard labels, if nothing else is picked
+  \def\roomtemptext{room {\slshape T}}
+  \def\solidtext{solid}
+  \def\fluidtext{liq.}
+  \def\yeartext{Year of report (peer-reviewed publication)}% used to be just 'Year'
+  \def\criticaltemptext{Critical temperature {\slshape T}\textsubscript{c} [K]}
+}
+
+
+% Color settings
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+% If the special \SCtimelineStandardGridColor has been defined, use that as the grid line color instead of the standard \gridlinecolor
+\ifdefined\SCtimelineStandardGridColor
+  \let\gridlinecolorSC\SCtimelineStandardGridColor
+  \let\gridlinecolorSCDashes\SCtimelineStandardGridColor
+\else
+  \let\gridlinecolorSC\gridlinecolor
+  \def\gridlinecolorSCDashes{Black!30!White}
+\fi
+
+% Settings for whether to fill the box with white and/or grey transparent areas 
+\providecommand\FillBackground{true}  %define default if not already defined
+\providecommand\FillBackgroundGreys{false}  %define default if not already defined
+
+
+% Human-readable coordinate conversion macros
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% The plot has two axis breaks, giving a piecewise-linear mapping from physical (year,Tc) to PSTricks (x,y) plot-unit coordinates.
+%
+% Usage:
+%   \SCrput{<decimal-year>}{<Tc in K>}{<content>}
+%   \SCrput{\SCyearmonth{1987}{3}}{93}{<content>}   % March 1987, 93 K
+
+% Convert a decimal year to the plotted x coordinate.
+\newcommand{\SCx}[1]{%
+  \fpeval{(#1) <= 1980 ? ((#1) - 1900)/40 : 2 + ((#1) - 1980)/5}%
+}
+
+% Convert Tc (kelvin) to the plotted y coordinate.
+\newcommand{\SCy}[1]{%
+  \fpeval{(#1) <= 50 ? (#1)*2.5 : 125 + ((#1) - 50)*0.5}%
+}
+
+% Convert integer year + month (1--12) to a decimal year at mid-month.
+\newcommand{\SCyearmonth}[2]{%
+  \fpeval{(#1) + ((#2) - 0.5)/12}%
+}
+
+% Place a marker at physical year and Tc coordinates, with optional arguments for angle, distance, and label
+%
+% Examples:
+%   \SCrput{1911}{4.2}{\superconductordot}
+%   \SCrput{1911}{4.2}{\superconductordot}[130][3.5pt]{Hg}
+
+\makeatletter
+
+  \newcommand{\SCrput}[3]{%
+    \@ifnextchar[{\SCrput@label{#1}{#2}{#3}}%
+                 {\SCrput@plain{#1}{#2}{#3}}%
+  }
+
+  \newcommand{\SCrput@plain}[3]{%
+    \begingroup
+      \edef\SCxvalue{\SCx{#1}}%
+      \edef\SCyvalue{\SCy{#2}}%
+      \rput(\SCxvalue,\SCyvalue){#3}%
+    \endgroup
+  }
+
+  \def\SCrput@label#1#2#3[#4][#5]#6{%
+    \begingroup
+      \edef\SCxvalue{\SCx{#1}}%
+      \edef\SCyvalue{\SCy{#2}}%
+      \rput(\SCxvalue,\SCyvalue){%
+        #3%
+        \uput{#5}[#4](0,0){#6}%
+      }%
+    \endgroup
+  }
+
+\makeatother
+
+
+% Macro to change a Celcius value to a Kelvin value
+\newcommand{\CtoK}[1]{\fpeval{#1 + 273.15}}
+
+
+% Formatting of text labels
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+% Macro to easily add white contours around black letters, making labels inside the figure easier to read
+\newcommand\contouredlabel[1]{%
+  % Note that this is the same function as the \contouredtext{} defined in my standard macros, but this one makes a smaller outline size!
+  \begingroup
+    \setbox0=\hbox{#1}% measure natural size and baseline
+    \leavevmode
+    % Overlay the contour, but don't contribute size (rlap)
+    \rlap{\pscharpath[fillstyle=solid,fillcolor=Black,linecolor=White,linewidth=1.0pt,strokeopacity=0.5]{\copy0}}%
+    % Now output the real text box so the "hitbox" is correct
+    \box0
+  \endgroup
+}
+
+% Set the standard look of text labels
+\newcommand\textlabel[1]{\smaller[\smallestsizenumber]\contouredlabel{#1}}
+\newcommand\textlabelINQUESTION[1]{\smaller[\smallestsizenumber]\contouredlabel{{\color{Black!50!White}#1}}}  %for points that are in question
+
+% Macro to use for the pressure add-on info on point names
+\providecommand\ShowPressureValues{true}                     %define default if not already defined
+\ifthenelse{\equal{\ShowPressureValues}{true}}{%             %conditional on whether the option is set
+  %\newcommand\pressure[1]{\smaller[4]\color{black}~@#1}  
+  %\newcommand\pressure[1]{\smaller[3]\color{white!30!black}~[#1]}  
+  %\newcommand\pressure[1]{\textsuperscript{\color{white!30!black}[#1]}}
+  %\newcommand\pressure[1]{\scalebox{0.6}{\color{black}~@#1}}  
+  %\newcommand\pressure[1]{\raisebox{0.5ex}{\scalebox{0.6}{\color{black}~@#1}}}
+  \newcommand\pressure[1]{\raisebox{0.5ex}{\scalebox{0.6}{\color{black}@#1}}}%
+}{%
+  %overwrite the pressure with just an indicator that it's there
+  \newcommand\pressure[1]{\raisebox{0.0ex}{*}}%
+}
+
+% symbol to print for the pressure indication in the (optional) note box
+\ifthenelse{\equal{\ShowPressureValues}{true}}{\def\pressuresymbol{@}}{\def\pressuresymbol{*}}
+
+% More font size settings
+\def\FontSizeXYlabel{\small}                           %axis labels
+\def\FontSizeTickLabels{\smaller[\smallersizenumber]}  %tick numbers
+\def\FontSizeTempLabels{\smaller[\smallersizenumber]}  %labels of different temperatures on the right
+
+
+% Create the symbols that illustrate the cuts in the axes
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+\newcommand\cutlines{%
+  \rput{25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,1.5pt)(3.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,-1.5pt)(2.5pt,-1.5pt)
+  }
+}
+\newcommand\cutlinesx{%
+  \rput{-25}(0,0){%
+    \psline[linecolor=White,linewidth=3pt](-3pt,0pt)(3pt,0pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,1.5pt)(2.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,-1.5pt)(3.5pt,-1.5pt)
+  }
+}
+
+% New version that has a much smaller white footprint
+\newcommand\cutlinesNEW{%
+  \psline[linewidth=\psaxeslinewidthPLUS,linecolor=White](0,-1.5pt)(0,1.5pt)
+  \rput{25}(0,0){%
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,1.5pt)(3.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,-1.5pt)(2.5pt,-1.5pt)
+  }
+}
+\newcommand\cutlinesxNEW{%
+  \psline[linewidth=\psaxeslinewidthPLUS,linecolor=White](0,-1.5pt)(0,1.5pt)
+  \rput{-25}(0,0){%
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-3.5pt,1.5pt)(2.5pt,1.5pt)
+    \psline[linecolor=Black,linewidth=\psaxeslinewidth](-2.5pt,-1.5pt)(3.5pt,-1.5pt)
+  }
+}
+
+
+% Define data point types
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% Each primitive takes an optional first argument #1 (default: standard) which controls the rendering mode, plus mandatory #2 (outline/accent colour) and
+% #3 (fill colour).  The three modes are:
+%   standard   -- solid fill (#3) with coloured outline (#2)   [default]
+%   pressure   -- solid fill (#3) with outline same as fill (invisible border)
+%   inquestion -- pale faded body (#3!80!White) with dashed coloured outline (#2) drawn on top at reduced opacity, signalling disputed results
+%
+% Shapes with no meaningful outline (circle, rotated diamond) only ever appear in standard mode, so they keep the simpler two-argument signature.
+% The \PstPolygon-based shapes (fivestar, sixstar, pentagon) require two draws per layer to close all vertices, giving four draws total in inquestion mode.
+
+\def\fullLW{1pt}  %linewidth of outline of standard points
+\def\smallLW{0.7pt}  %linewidth of outline of under-pressure points (smaller value means sharper edges on some shapes)
+\def\smallerunderpressure{0.9}  %factor that the under-pressure points are scaled with, to look more balanced
+%\colorlet{pressureoutlinecolor}{Black}% not used anyway
+
+% circle
+\newcommand\SCdotcircle[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pscircle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW](0,0){3.5pt}%
+    \pscircle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75](0,0){3.5pt}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    %\scalebox{\smallerunderpressure}{\pscircle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW](0,0){3.5pt}}%
+    \scalebox{\smallerunderpressure}{\pscircle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=1pt](0,0){3.5pt}}%  not sure why a smaller linewidth on this shape makes the shape LARGER...
+    %\scalebox{\smallerunderpressure}{\pscircle[linecolor=pressureoutlinecolor,fillstyle=solid,fillcolor=#3,linewidth=1pt](0,0){3.5pt}}% attempt at testing a black outline for pressure points, but this looks wrong
+  }{%
+    \pscircle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,0){3.5pt}%
+  }}%
+}
+
+% triangle (pointing down)
+\newcommand\SCdottriangledown[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0.97)(2.860,2.475)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\pstriangle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)}%
+  }{%
+    %\pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180](0,3)(0.234,7.65)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)%
+  }}%
+}
+
+% triangle (pointing up)
+\newcommand\SCdottriangleup[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid,unit=1mm](0,-0.97)(2.860,2.475)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,opacity=0.75,strokeopacity=0.3,unit=1mm](0,-0.97)(2.860,2.475)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\pstriangle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](0,-0.97)(2.860,2.475)}%
+  }{%
+    %\pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,-3)(0.234,7.65)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](0,-0.97)(2.860,2.475)%
+  }}%
+}
+
+% square
+\newcommand\SCdotsquare[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \psframe[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+    \psframe[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=1.6pt 0.9pt,opacity=0.5,strokeopacity=0.5,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\psframe[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](-0.97,-0.97)(0.97,0.79)}%
+  }{%
+    %\psframe[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](-0.08,-3)(0.08,3)%
+    \psframe[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+  }}%
+}
+
+% diamond
+\newcommand\SCdotdiamond[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{% original size was (1.222,1.876)
+    \psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,gangle=180,unit=1mm](0,0)(1.1,1.7)%
+    \psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(1.1,1.7)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\psdiamond[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,gangle=180,unit=1mm](0,0)(1.1,1.7)}%
+  }{%
+    %\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180](0,0)(0.10,5.8)%
+    \psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180,unit=1mm](0,0)(1.1,1.7)%
+  }}%
+}
+
+% rotated diamond
+\newcommand\SCdotdiamondrotated[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{60}(0,0){\psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,unit=1mm](0,0)(0.978,1.876)}%
+    \rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(0.978,1.876)}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\rput{60}(0,0){\psdiamond[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](0,0)(0.978,1.876)}}%
+  }{%
+    %\rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,0)(0.08,5.8)}%
+    \rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](0,0)(0.978,1.876)}%
+  }}%
+}
+
+% five-pointed star
+\newcommand\SCdotfivestar[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5,opacity=0.75,strokeopacity=0.75]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+      \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    }%
+  }{%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+  }}%
+}
+
+% six-pointed star
+\newcommand\SCdotsixstar[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6,opacity=0.75,strokeopacity=0.75]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+      \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    }%
+  }{%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+  }}%
+}
+
+% pentagon
+\newcommand\SCdotpentagon[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,opacity=0.75,strokeopacity=0.75]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5]}%
+      \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5]}%
+    }%
+  }{%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5]}%
+  }}%
+}
+
+% hexagon
+\newcommand\SCdothexagon[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,opacity=0.75,strokeopacity=0.75]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6]}%
+      \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6]}%
+    }%
+  }{%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6]}%
+  }}%
+}
+
+% initialize the commands to nothing
+\newcommand\superconductordot{}
+\newcommand\superconductordotINQUESTION{}
+\newcommand\superconductordotPRESSURE{}
+
+
+
+
+
+% Mark liquid gasses temperatures, etc.
+% =======================================================================================================================================================
+\rput(\xmax,0){\rput(0.05,0){  
+  \psset{linecolor=figurecolor2,linewidth=\standardLWbig,arrowinset=\psarrowinset,arrowsize=\psarrowsize,arrowlength=\psarrowlength}
+  
+  \rput(0,\SCy{  4.2 }){ \psline{<-}(0,0)(4mm,0)  \uput{3pt}[0](4mm,0){\FontSizeTempLabels\fluidtext~He\strut}       }  % was manually set at y=10,     now instead using source: https://en.wikipedia.org/wiki/Liquid_helium
+  \rput(0,\SCy{ 20.28}){ \psline{<-}(0,0)(4mm,0)  \uput{3pt}[0](4mm,0){\FontSizeTempLabels\fluidtext~\ce{H_2}\strut} }  % was manually set at y=50,     now instead using source: https://en.wikipedia.org/wiki/Liquid_hydrogen
+  \rput(0,\SCy{ 77   }){ \psline{<-}(0,0)(4mm,0)  \uput{3pt}[0](4mm,0){\FontSizeTempLabels\fluidtext~\ce{N_2}\strut} }  % was manually set at y=138.25, now instead using source: https://en.wikipedia.org/wiki/Liquid_nitrogen
+  \rput(0,\SCy{145.3 }){ \psline{<-}(0,0)(4mm,0)  \uput{3pt}[0](4mm,0){\FontSizeTempLabels\fluidtext~\ce{CF_4}\strut} } % was manually set at y=165,    now instead using source: https://en.wikipedia.org/wiki/Carbon_tetrafluoride
+  \rput(0,\SCy{194.7 }){ \psline{<-}(0,0)(4mm,0)  \uput{3pt}[0](4mm,0){\FontSizeTempLabels\solidtext~\ce{CO_2}\strut} } % was manually set at y=194.65, now instead using source: https://en.wikipedia.org/wiki/Dry_ice
+  
+  % RT was initially set to kinda between 15°C (288 K) and 300 K, I've finally gone with 25°C (298.15 K)
+  % - Wikipedia says that RT is 296 K: https://simple.wikipedia.org/wiki/Room_temperature#Science
+  % - It should be 298 K according to most people in this article: https://chemistry.stackexchange.com/questions/125025/what-is-considered-room-temperature-in-celsius
+  \rput(0,\SCy{\CtoK{25}}){ \psline{<-}(0,0)(4mm,0)    \uput{3pt}[0](4mm,0){\FontSizeTempLabels\roomtemptext\strut} }
+}}
+
+
+
+% Fill the background of the axes, if wanted
+% =======================================================================================================================================================
+
+% White background over the whole axis area
+\ifthenelse{\equal{\FillBackground}{true}}{%
+  \pspolygon[linestyle=none,fillstyle=solid,fillcolor=white](0,0)(\xmax,0)(\xmax,\ymax)(0,\ymax)(0,0)
+}{}
+
+% Grey areas for the different axis cuts
+\ifthenelse{\equal{\FillBackgroundGreys}{true}}{%
+  \pspolygon[linestyle=none,fillstyle=solid,fillcolor=Black,opacity=0.05](0,0)(\xmax,0)(\xmax,125)(0,125)(0,0)
+  \pspolygon[linestyle=none,fillstyle=solid,fillcolor=Black,opacity=0.05](0,0)(2,0)(2,\ymax)(0,\ymax)(0,0)
+}{}
+
+
+
+% Draw gridlines
+% =======================================================================================================================================================
+{ \psset{linewidth=\standardLWsmall,linestyle=dotted,linecolor=\gridlinecolorSC,dotsep=\standardgriddot}
+ 
+  % horizontal grid lines 
+  %\psline(0, 25)(\xmax, 25)  % 10
+  %\psline(0, 50)(\xmax, 50)  % 20
+  %\psline(0, 75)(\xmax, 75)  % 30
+  %\psline(0,100)(\xmax,100)  % 40
+  %\psline[linestyle=dashed,dash=\standardtightdash,linecolor=\gridlinecolorSCDashes](0,125)(\xmax,125)  % 50    cut-line here, so dashed instead
+  %\psline(0,150)(\xmax,150)  %100
+  %\psline(0,175)(\xmax,175)  %150
+  %\psline(0,200)(\xmax,200)  %200
+  %\psline(0,225)(\xmax,225)  %250
+  %\psline(0,250)(\xmax,250)  %300
+  
+  % vertical grid lines 
+  %\psline( 1,0)( 1,255)  %1940
+  %\psline[linestyle=dashed,dash=\standardtightdash,linecolor=\gridlinecolorSCDashes]( 2,0)( 2,255)  %1980   cut-line here, so dashed instead
+  %\psline( 3,0)( 3,255)  %1985
+  %\psline( 4,0)( 4,255)  %1990
+  %\psline( 5,0)( 5,255)  %1995
+  %\psline( 6,0)( 6,255)  %2000
+  %\psline( 7,0)( 7,255)  %2005
+  %\psline( 8,0)( 8,255)  %2010
+  %\psline( 9,0)( 9,255)  %2015
+  %\psline(10,0)(10,255)  %2020
+  %\psline(11,0)(11,255)  %2025
+  
+  % alternative way of placing the gridlines, to make the dots appear exactly as I want them
+  { \psset{dotsize=\standardLWsmall}
+
+    { \psset{linestyle=solid,linewidth=\standardLWsmall,linecolor=\gridlinecolorSCDashes}
+    
+      % the horizontal special dashed line
+      %\def\ygridval{125} \multido{\r=0.2+0.1}{111}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
+      \def\ygridval{125} \multido{\r=0.125+0.125}{90}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
+      
+      % the vertical special dashed line
+      \def\xgridval{ 2} \multido{\r=5+5}{49}{\rput(\xgridval,\r){\psline(0,-1.25pt)(0,1.25pt)}}
+    }
+    
+    % horizontal grid lines 
+    \def\ygridval{ 25} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 50} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 75} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{100} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    %\def\ygridval{125} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{150} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{175} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{200} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{225} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    %\def\ygridval{250} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    
+    % vertical grid lines 
+    \def\xgridval{ 1} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}  %\def\xgridval{ 1} \multido{\r=5+5}{50}{\psdot(\xgridval,\r)}
+    %\def\xgridval{ 2} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 3} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 4} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 5} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 6} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 7} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 8} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{ 9} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{10} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+    \def\xgridval{11} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}
+  }
+}
+
+
+% Draw Axes: 
+% =======================================================================================================================================================
+\pspolygon[linewidth=\psaxeslinewidth](0,0)(\xmax,0)(\xmax,\ymax)(0,\ymax)(0,0)
+
+{ \FontSizeXYlabel 
+  \uput{17pt}[-90](\xmaxHALF,0){\yeartext} % x-Label
+  \uput{25pt}[180](0,\ymaxHALF){\rput{90}(0,0){\criticaltemptext}}  % y-Label
+}
+
+
+% Insert little symbols to show where the axes change
+%\rput{90}(2,0){\cutlinesx}
+%\rput{90}(2,255){\cutlinesx}
+%\rput(0,125){\cutlines}
+%\rput(\xmax,125){\cutlines}
+\rput{90}(2,0){\cutlinesxNEW}
+\rput{90}(2,\ymax){\cutlinesxNEW}
+\rput(0,125){\cutlinesNEW}
+\rput(\xmax,125){\cutlinesNEW}
+
+
+% Draw tick marks
+
+% x ticks at the bottom of the plot
+\rput(1,0){\xTick}
+%\rput(2,0){\xTick}
+\rput(3,0){\xTick}
+\rput(4,0){\xTick}
+\rput(5,0){\xTick}
+\rput(6,0){\xTick}
+\rput(7,0){\xTick}
+\rput(8,0){\xTick}
+\rput(9,0){\xTick}
+\rput(10,0){\xTick}
+\rput(11,0){\xTick}
+
+% x ticks at the top of the plot
+\rput(1,\ymax){\xTickminus}
+%\rput(2,\ymax){\xTickminus}
+\rput(3,\ymax){\xTickminus}
+\rput(4,\ymax){\xTickminus}
+\rput(5,\ymax){\xTickminus}
+\rput(6,\ymax){\xTickminus}
+\rput(7,\ymax){\xTickminus}
+\rput(8,\ymax){\xTickminus}
+\rput(9,\ymax){\xTickminus}
+\rput(10,\ymax){\xTickminus}
+\rput(11,\ymax){\xTickminus}
+
+% y ticks on the left side of the plot
+\rput(0,25){\yTick}
+\rput(0,50){\yTick}
+\rput(0,75){\yTick}
+\rput(0,100){\yTick}
+%\rput(0,125){\yTick}
+\rput(0,150){\yTick}
+\rput(0,175){\yTick}
+\rput(0,200){\yTick}
+\rput(0,225){\yTick}
+%\rput(0,250){\yTick}
+
+% y ticks on the right side of the plot
+\rput(\xmax,25){\yTickminus}
+\rput(\xmax,50){\yTickminus}
+\rput(\xmax,75){\yTickminus}
+\rput(\xmax,100){\yTickminus}
+%\rput(\xmax,125){\yTickminus}
+\rput(\xmax,150){\yTickminus}
+\rput(\xmax,175){\yTickminus}
+\rput(\xmax,200){\yTickminus}
+\rput(\xmax,225){\yTickminus}
+%\rput(\xmax,250){\yTickminus}
+
+
+% Number labels on tick marks
+{ \FontSizeTickLabels
+  
+  % for x axis
+  \uput{4pt}[-90](0,0){1900}
+  \uput{4pt}[-90](1,0){1940}
+  \uput{4pt}[-90](2,0){1980}
+  \uput{4pt}[-90](3,0){1985}
+  \uput{4pt}[-90](4,0){1990}
+  \uput{4pt}[-90](5,0){1995}
+  \uput{4pt}[-90](6,0){2000}
+  \uput{4pt}[-90](7,0){2005}
+  \uput{4pt}[-90](8,0){2010}
+  \uput{4pt}[-90](9,0){2015}
+  \uput{4pt}[-90](10,0){2020}
+  \uput{4pt}[-90](11,0){2025}
+  
+  % for y axis
+  \uput{4pt}[180](0,0){0}
+  \uput{4pt}[180](0,25){10}
+  \uput{4pt}[180](0,50){20}
+  \uput{4pt}[180](0,75){30}
+  \uput{4pt}[180](0,100){40}
+  \uput{4pt}[180](0,125){50}
+  \uput{4pt}[180](0,150){100}
+  \uput{4pt}[180](0,175){150}
+  \uput{4pt}[180](0,200){200}
+  \uput{4pt}[180](0,225){250}
+  \uput{4pt}[180](0,250){300}
+}%
+
+
+
+
+% Draw lines underneath points as guides to the eye
+% =======================================================================================================================================================
+
+{ \psset{linestyle=solid,linewidth=\standardLW,strokeopacity=0.5}
+
+  % Traditional BCS superconductors
+  { \psset{linecolor=\SCtimelineBCSCOLORline}
+    \psline(\SCx{1919.9592},\SCy{7.660814})(\SCx{1947.89116},\SCy{16.108597})
+    \psline(\SCx{1963.67348},\SCy{20.271493})(\SCx{1987.414965},\SCy{29.5})
+    \psline(\SCx{1989.05},\SCy{30.5})(\SCx{2000.5},\SCy{38.8})
+  }
+
+  % Heavy fermion superconductors
+  { \psset{linecolor=\SCtimelineUCOLORline}
+    \psline(\SCx{1980.9},\SCy{1.08})(\SCx{1982.6},\SCy{1.23})
+    \psline(\SCx{1985.4},\SCy{1.15})(\SCx{1990.1},\SCy{1.809955})
+    \psline(\SCx{1992.35},\SCy{1.990950})(\SCx{2000.3},\SCy{2.6})
+    \psline(\SCx{2002.0},\SCy{6.334842})(\SCx{2002.8},\SCy{15.022624})
+  }
+
+  % Cuprates
+  { \psset{linecolor=\SCtimelineCUPRATECOLORline}
+    \psline(\SCx{1987.0},\SCy{39.654299})(\SCx{1987.414965},\SCy{76.018100})
+    \psline(\SCx{1989.523810},\SCy{134.841628})(\SCx{1993.5},\SCy{152})
+  }
+
+  % C60 superconductors
+  { \psset{linecolor=\SCtimelineCsixtyCOLORline}
+    \psline(\SCx{1991.3},\SCy{21})(\SCx{1991.45},\SCy{30.4})
+    %\psline(\SCx{1992.585050},\SCy{38.552040})(\SCx{1994.285700},\SCy{40.724000})
+  }
+
+  % Iron superconductors
+  { \psset{linecolor=\SCtimelinePNICTIDECOLORline}
+    \psline(\SCx{2007.3},\SCy{6.1})(\SCx{2007.9},\SCy{22.8})
+    \psline(\SCx{2008.25},\SCy{28.5})(\SCx{2008.8},\SCy{48.8})
+    %\psline(\SCx{2009.7},\SCy{70})(\SCx{2014},\SCy{94})
+    \psline(\SCx{2010.1},\SCy{56})(\SCx{2016.7},\SCy{63})
+  }
+
+  % Nickelate superconductors
+  { \psset{linecolor=\SCtimelineNdNiOCOLORline}
+    \psline(\SCx{2020.2},\SCy{17.5})(\SCx{2023.2},\SCy{28.4})
+    \psline(\SCx{2023.6},\SCy{33.2})(\SCx{2024.750000},\SCy{80.000000})
+  }
+
+}
+
+
+
+
+% First, a bit of testing of the data point dot and placement macros
+% =======================================================================================================================================================
+
+\def\dotesting{false}   %  <-- set this to true if you want the testing code run!
+\ifdefstring{\dotesting}{true}{%
+  % Just some simple dots to make sure that placement calculations are correct
+  \SCrput{1940}{40}{\psdot[linecolor=Red]}
+  \SCrput{1960}{300}{\psdot[linecolor=Red]}
+  \SCrput{1990}{30}{\psdot[linecolor=Red]}
+  \SCrput{2015}{45}{\psdot[linecolor=Red]}
+  \SCrput{2000}{225}{\psdot[linecolor=Red]}
+  % Now some of the used point shapes, to double check sizes and centerings
+  \SCrput{2005}{280}{\SCdotcircle{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{260}{\SCdottriangledown{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{240}{\SCdottriangleup{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{220}{\SCdotsquare{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{200}{\SCdotdiamond{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{180}{\SCdotdiamondrotated{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{160}{\SCdotfivestar{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{140}{\SCdotsixstar{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+  \SCrput{2005}{120}{\SCdotpentagon{Red}{Red!50!White}}[0][5pt]{\textlabel{test}}
+}{}
+
+
+% Some optional scale markers that show the size of the axes change, more visually
+% =======================================================================================================================================================
+
+\ifthenelse{\equal{\showscalemarkers}{true}}{%
+  
+  { \psset{linestyle=solid,linecolor=\gridlinecolorSCDashes!75!Black,linewidth=\psaxeslinewidth}
+    \FontSizeTickLabels
+    \def\labelcolor{\gridlinecolorSCDashes!50!Black}
+  
+    % the x axis
+    %\rput(0,\SCy{47}){
+    \rput(0,\SCy{48}){
+    %\rput(0,\SCy{70}){
+      \def\startx{\SCx{1940}}  \def\midx{\SCx{1960}}  \def\endx{\SCx{1980}}   \def\sidearrowlength{2.3mm}
+      \rput(\startx,0){\psline{<-}(0,0)(\sidearrowlength,0)}   \rput(\endx,0){\psline{<-}(0,0)(-\sidearrowlength,0)} %\psline{<->}(\startx,0)(\endx,0)
+      \rput(\midx,0){\scalebox{0.8}{\contouredlabel{{\color{\labelcolor}20 years}}}}  %\rput(0,0){\uput{2pt}[-90](\SCx{1960.0},0){\scalebox{0.8}{\contouredlabel{20 years}}}}
+      
+      \def\startx{\SCx{1980}}  \def\midx{\SCx{1982.5}}  \def\endx{\SCx{1985}}   \def\sidearrowlength{2.9mm}
+      \rput(\startx,0){\psline{<-}(0,0)(\sidearrowlength,0)}   \rput(\endx,0){\psline{<-}(0,0)(-\sidearrowlength,0)} %\psline{<->}(\startx,0)(\endx,0)
+      \rput(\midx,0){\scalebox{0.8}{\contouredlabel{{\color{\labelcolor}5 years}}}}  %\rput(0,0){\uput{2pt}[-90](\SCx{1982.5},0){\scalebox{0.8}{\contouredlabel{5 years}}}}
+    }
+    
+    % the y axis
+    %\rput(\SCx{1934},0){
+    \rput(\SCx{1910},0){
+      \def\starty{\SCy{40}}  \def\midy{\SCy{45}}  \def\endy{\SCy{50}}  \def\sidearrowheight{2.3mm}
+      \rput(0,\starty){\psline{<-}(0,0)(0,\sidearrowheight)}   \rput(0,\endy){\psline{<-}(0,0)(0,-\sidearrowheight)} %\psline{<->}(0,\starty)(0,\endy)
+      \rput{90}(0,\midy){\scalebox{0.8}{\contouredlabel{{\color{\labelcolor}10 K}}}}  %\rput(0,0){\uput{2pt}[180]{90}(0,\SCy{45}){\scalebox{0.8}{\contouredlabel{10 K}}}}
+      
+      \def\starty{\SCy{50}}  \def\midy{\SCy{75}}  \def\endy{\SCy{100}}  \def\sidearrowheight{2.3mm}
+      \rput(0,\starty){\psline{<-}(0,0)(0,\sidearrowheight)}   \rput(0,\endy){\psline{<-}(0,0)(0,-\sidearrowheight)} %\psline{<->}(0,\starty)(0,\endy)
+      \rput{90}(0,\midy){\scalebox{0.8}{\contouredlabel{{\color{\labelcolor}50 K}}}}  %\rput(0,0){\uput{2pt}[180]{90}(0,\SCy{75}){\scalebox{0.8}{\contouredlabel{50 K}}}}
+    }
+    
+  }
+}{}
+
+
+
+% Draw actual points now
+% =======================================================================================================================================================
+
+
+% Traditional BCS superconductors 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotcircle{\SCtimelineBCSCOLOR}{\SCtimelineBCSCOLORlight}}
+\let\legenddotBCS\superconductordot
+\def\legenddesBCS{BCS SCs}
+
+% Hg: H. Kamerlingh Onnes, Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911). No DOI found.
+% Perhaps I should have no precise month assigned, since the three Leiden Communications span April–November 1911. Experiment: 8 April 1911; first communication: late April 1911. Setting it to April for now though!
+% Tc = 4.2 K by resistive criterion (original paper value not re-verified by PJR yet!).
+% Status: double check the original papers to confirm the Tc value
+\SCrput{\SCyearmonth{1911}{4}}{4.2}{\superconductordot}[130][3.5pt]{\textlabel{Hg}}
+
+% Pb: H. Kamerlingh Onnes, Commun. Phys. Lab. Univ. Leiden 133d (1913). No DOI found.
+% Published May 1913. 
+% Tc = 7.2 K is the modern accepted value (van Delft & Kes, Physics Today 63(9), 38 (2010)); the original 1913 report gave approximately 6 K.
+% Status: ✔
+\SCrput{\SCyearmonth{1913}{5}}{7.2}{\superconductordot}[90][5pt]{\textlabel{Pb}}
+
+% Nb: W. Meissner and H. Franz, Zeitschrift für Physik 63, 558–560 (1930). DOI: 10.1007/BF01339224
+% Published July 1930. 
+% Tc = 9.2 K is the modern accepted value (original paper value not re-verified by PJR yet!).
+% Status: need to find a reference somewhere for the modern accepted value, and look at the original paper to also note down the original value for the sake of history
+\SCrput{\SCyearmonth{1930}{7}}{9.2}{\superconductordot}[-45][5pt]{\textlabel{Nb}}
+
+% NbN: G. Aschermann, E. Friedrich, E. Justi, and J. Kramer, Physikalische Zeitschrift 42, 349–360 (1941). DOI: 10.1007/978-3-642-99713-6_57 (though that is the article as a chapter, published later)
+% Published 1941, no month found for this one.
+% Tc = 16 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value, and maybe find a month of the original paper
+\SCrput{1941}{16}{\superconductordot}[210][5pt]{\textlabel{NbN}}
+
+% V3Si: G. F. Hardy and J. K. Hulm, "Superconducting Silicides and Germanides", Physical Review 89, 884–885 (1953). DOI: 10.1103/PhysRev.89.884
+% Published 15 February 1953. 
+% Tc = 17.1 K as reported (PJR confirmed with original paper).
+% Status: ✔
+\SCrput{\SCyearmonth{1953}{2}}{17.1}{\superconductordot}[-45][5pt]{\textlabel{\ce{V_3Si}}}
+
+% Nb3Sn: B. T. Matthias, T. H. Geballe, S. Geller, and E. Corenzwit, "Superconductivity of Nb3Sn", Physical Review 95, 1435–1436 (1954). DOI: 10.1103/PhysRev.95.1435.
+% Published 15 September 1954. 
+% Tc = 18.1 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1954}{9}}{18.1}{\superconductordot}[120][5pt]{\textlabel{\ce{Nb_3Sn}}}
+
+% Nb3Ge: J. R. Gavaler, "Superconductivity in Nb–Ge Films above 22 K", Applied Physics Letters 23:9, 480–482 (1973). DOI: 10.1063/1.1654966.
+% Published 1 November 1973. 
+% Tc up to 22.3 K resistively (original paper value not re-verified by PJR yet!). Note: a 23.2 K onset was reported by Testardi et al., Solid State Commun. 15, 1 (1974).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1973}{11}}{22.3}{\superconductordot}[90][5pt]{\textlabel{\ce{Nb_3Ge}}}
+
+% BKBO: R. J. Cava et al., "Superconductivity near 30 K without copper: the Ba0.6K0.4BiO3 perovskite", Nature 332, 814–816 (1988). DOI: 10.1038/332814a0.
+% Published 21 April 1988. 
+% Tc = 29.8 K by magnetic onset criterion (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1988}{4}}{29.8}{\superconductordot}[-90][5pt]{\textlabel{BKBO}}
+
+% YPd2B2C: R. J. Cava et al., "Superconductivity at 23 K in yttrium palladium boride carbide", Nature 367, 146–148 (1994). DOI: 10.1038/367146a0. 
+% Published 13 January 1994. 
+% Tc = 23 K onset in a multiphase bulk sample (original paper value not re-verified by PJR yet!). Superconducting phase identified as \ce{YPd_2B_2C} by Sun et al., Physica C 230, 435 (1994).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1994}{1}}{23}{\superconductordot}[80][5pt]{\textlabel{\ce{YPd_2B_2C}}}
+
+% MgB2: J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu, "Superconductivity at 39 K in magnesium diboride", Nature 410, 63–64 (2001). DOI: 10.1038/35065039. 
+% Published March 2001. 
+% Tc = 39 K by resistive and magnetic measurements (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2001}{3}}{39}{\superconductordot}[90][5pt]{\textlabel{\ce{MgB_2}}}
+
+% Li under pressure: K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya, "Superconductivity in compressed lithium at 20 K", Nature 419, 597–599 (2002). DOI: 10.1038/nature01098. 
+% Published 10 October 2002.
+% Tc = 20 K at 48 GPa (reported maximum; onset of resistance drop at 30 GPa, ~7 K) (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value and the pressure value
+\SCrput{\SCyearmonth{2002}{10}}{20}{\superconductordot}[45][5pt]{\textlabel{Li\pressure{48~GPa}}}
+
+
+
+% Traditional BCS superconductors, but now superhydrides - slightly lighter points, to set them apart!
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotcircle{\SCtimelineBCSsuperhydrideCOLOR}{\SCtimelineBCSsuperhydrideCOLORlight}}
+\renewcommand\superconductordotPRESSURE{\SCdotcircle[pressure]{\SCtimelineBCSsuperhydrideCOLOR}{\SCtimelineBCSsuperhydrideCOLORlight}}
+\let\legenddotBCSsuperhydride\superconductordot
+\def\legenddesBCSsuperhydride{Superhydride BCS SCs}
+
+% H3S: A. P. Drozdov, M. I. Eremets, I. A. Troyan, V. Ksenofontov, and S. I. Shylin, "Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system", Nature 525, 73–76 (2015). DOI: 10.1038/nature14964. 
+% Published 17 August 2015.
+% Tc = 203 K by magnetic onset (original paper value not re-verified by PJR yet!); pressure ~155 GPa from the preprint source data (Fig. 4, arXiv:1506.08190).
+% Status: double check the original paper to confirm the Tc value and the pressure value
+\SCrput{\SCyearmonth{2015}{8}}{203}{\superconductordotPRESSURE}[200][5pt]{\textlabel{\ce{H_3S}\pressure{155~GPa}}}
+
+% LaH10: M. Somayazulu et al., "Evidence for Superconductivity above 260 K in Lanthanum Superhydride at Megabar Pressures", Physical Review Letters 122, 027001 (2019). DOI: 10.1103/PhysRevLett.122.027001. 
+% Published 14 January 2019. 
+% Tc ~260 K at 180–200 GPa (original paper value not re-verified by PJR yet!).
+% Alternative: A. P. Drozdov et al., Nature 569, 528 (2019), DOI: 10.1038/s41586-019-1201-8, published 22 May 2019, reports ~250 K at ~170 GPa.
+% PLOTTED: Somayazulu et al. values (first publication, higher Tc/pressure).
+% Status: double check the original paper to confirm the Tc value and the pressure value
+\SCrput{\SCyearmonth{2019}{1}}{260}{\superconductordotPRESSURE}[185][5pt]{\textlabel{\ce{LaH_{10}}\pressure{190~GPa}}}
+
+% YH9: Y. Kong et al., "Superconductivity up to 243 K in the yttrium-hydrogen system under high pressure", Nature Communications 12, 5075 (2021). DOI: 10.1038/s41467-021-25372-2.
+% Published 20 August 2021. 
+% Tc = 243 K at 201 GPa by resistive onset criterion (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value and the pressure value
+\SCrput{\SCyearmonth{2021}{8}}{243}{\superconductordotPRESSURE}[185][5pt]{\textlabel{\ce{YH_9}\pressure{201~GPa}}}
+
+% YH6: Y. Kong et al., same paper as YH9 above: Nature Communications 12, 5075 (2021). DOI: 10.1038/s41467-021-25372-2. 
+% Published 20 August 2021.
+% Tc ~220 K at 183 GPa by resistive onset (abstract value; main text maximum: 224 K at 166 GPa) (original paper value not re-verified by PJR yet!).
+% Earlier preprint value (227 K at 237 GPa) intentionally not used.
+% Status: double check the original paper to confirm the Tc value and the pressure value
+\SCrput{\SCyearmonth{2021}{8}}{220}{\superconductordotPRESSURE}[185][5pt]{\textlabel{\ce{YH_6}\pressure{183~GPa}}}
+
+% New record set in October 2020, added for front page figure in a second version sent to them   
+%     LATER RETRACTED! \cite{RoomTempSuperconductorRetractionStory,RoomTempSuperconductorRetraction}
+%\rput(10,244){\superconductordot \uput[160](0,0){\color{Gray}\textlabel{\ce{C-S-H}\pressure{267~GPa}}} }%     %Nature, Snider 2020, DOI:10.1038/s41586-020-2801-z
+
+% Further work near RT in March 2021
+%    LATER RETRACTED: 
+%          - PRL issued an Expression of Concern in December 2023 (DOI:10.1103/PhysRevLett.131.239902) 
+%          - Retracted the paper in June 2024 (DOI:10.1103/PhysRevLett.132.249901). 
+%\rput(10.2,231){\superconductordot \uput[135](0.1,0){\textlabel{\ce{Y-Pd-H}\pressure{182~GPa}}} }%    %PRL, Snider 2021, DOI:10.1103/PhysRevLett.126.117003
+
+
+
+
+% U and like that superconductors 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotfivestar{\SCtimelineUCOLOR}{\SCtimelineUCOLORlight}}
+\let\legenddotU\superconductordot
+\def\legenddesU{Heavy fermion SCs}
+
+% CeCu2Si2: F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Schäfer, "Superconductivity in the Presence of Strong Pauli Paramagnetism: CeCu2Si2", Physical Review Letters 43, 1892–1895 (1979). DOI: 10.1103/PhysRevLett.43.1892.
+% Published 17 December 1979. 
+% Tc = 0.6 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\rput(0,0.1ex){%
+  \SCrput{\SCyearmonth{1979}{12}}{0.6}{\superconductordot}[165][5pt]{\textlabel{\ce{CeCu_2Si_2}}}
+}
+
+% UBe13: H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith, "UBe13: An Unconventional Actinide Superconductor", Physical Review Letters 50, 1595–1598 (1983). DOI: 10.1103/PhysRevLett.50.1595.
+% Published 16 May 1983. 
+% Tc = 0.9 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1983}{5}}{0.9}{\superconductordot}[72][5.5pt]{\textlabel{\ce{UBe_{13}}}}
+
+% UPt3: G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith, "Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in UPt3", Physical Review Letters 52, 679–682 (1984). DOI: 10.1103/PhysRevLett.52.679.
+% Published 20 February 1984. 
+% Tc = 0.5 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1984}{2}}{0.5}{\superconductordot}[18][5pt]{\textlabel{\ce{UPt_3}}}
+
+% UPd2Al3: C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. Böhm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich, "Heavy-Fermion Superconductivity at Tc = 2 K in the Antiferromagnet UPd2Al3", Zeitschrift für Physik B 84, 1–2 (1991). DOI: 10.1007/BF01453750.
+% Published February 1991. 
+% Tc = 2.0 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1991}{2}}{2.0}{\superconductordot}[90][5pt]{\textlabel{\ce{UPd_2Al_3}}}
+
+% CeCoIn5: C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux, "Heavy-fermion superconductivity in CeCoIn5 at 2.3 K", Journal of Physics: Condensed Matter 13, L337–L342 (2001). DOI: 10.1088/0953-8984/13/17/103. 
+% Published 10 April 2001. 
+% Tc = 2.3 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2001}{4}}{2.3}{\superconductordot}[175][5pt]{\textlabel{\ce{CeCoIn_5}}}
+
+% PuCoGa5: J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander, "Plutonium-based superconductivity with a transition temperature above 18 K", Nature 420, 297–299 (2002). DOI: 10.1038/nature01212.
+% Published 21 November 2002. 
+% Tc = 18.5 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2002}{11}}{18.5}{\superconductordot}[185][5pt]{\textlabel{\ce{PuCoGa_5}}}
+
+% PuRhGa5: F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander, "Advances in the preparation and characterisation of transuranium elements", Journal of Physics: Condensed Matter 15, S2279–S2284 (2003). DOI: 10.1088/0953-8984/15/28/369. 
+% Published 4 July 2003. 
+% Tc = 8.7 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2003}{7}}{8.7}{\superconductordot}[160][5pt]{\textlabel{\ce{PuRhGa_5}}}
+
+
+
+% organic superconductors
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdottriangledown{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+\renewcommand\superconductordotINQUESTION{\SCdottriangledown[inquestion]{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+\renewcommand\superconductordotPRESSURE{\SCdottriangledown[pressure]{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+\let\legenddotOrganic\superconductordot
+\def\legenddesOrganic{Organic SCs}
+
+% In 1979 Klaus Bechgaard (HCØ!) synthesized the first organic superconductor (TMTSF)2PF6 (the corresponding material class was named after him later) with a transition temperature of TC = 0.9 K, at an external pressure of 12 kbar. 
+% (TMTSF)2PF6: D. Jérome, A. Mazaud, M. Ribault, and K. Bechgaard, "Superconductivity in a synthetic organic conductor (TMTSF)2PF6", Journal de Physique Lettres 41:9, L95–L98 (1980). DOI: 10.1051/jphyslet:0198000410409500. 
+% Published May 1980.
+% Tc = 0.9 K at 12 kbar (1.2 GPa) (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value and pressure
+\SCrput{\SCyearmonth{1980}{5}}{0.9}{\superconductordotPRESSURE}[105][5pt]{\textlabel{\ce{(TMTSF)_2PF_6}\pressure{1.2~GPa}}}
+
+% kappa-(ET)2Cu[N(CN)2]Br: A. M. Kini, U. Geiser, H. H. Wang, K. A. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo, "A new ambient-pressure organic superconductor, kappa-(ET)2Cu[N(CN)2]Br, with the highest transition temperature yet observed (inductive onset Tc = 11.6 K, resistive onset = 12.5 K)", Inorganic Chemistry 29, 2555–2557 (1990). DOI: 10.1021/ic00339a004.
+% Published July 1990. 
+% Tc = 11.6 K by inductive onset. Resistive onset is 12.5 K. (Original paper value verified by PJR). 
+% Status: is there a shorter way to write this compound???
+\SCrput{\SCyearmonth{1990}{7}}{11.6}{\superconductordot}[180][5pt]{\textlabel{\ce{\kappa-(ET)_2Cu[N(CN)_2]Br}}}
+
+% K3picene: R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono, "Superconductivity in alkali-metal-doped picene", Nature 464, 76–78 (2010). DOI: 10.1038/nature08859. 
+% Published 4 March 2010.
+% Reported transitions near 7 K and 18 K; 18 K phase plotted here.
+% REPRODUCTION IN QUESTION: Ruff et al., PRL 110, 216403 (2013), DOI: 10.1103/PhysRevLett.110.216403; Heguri et al., PRB 92, 014502 (2015), DOI: 10.1103/PhysRevB.92.014502.
+% Status: keep? maybe remove, since reproduction is dodgy...
+%\SCrput{\SCyearmonth{2010}{3}}{18}{\superconductordot}[-10][5pt]{\textlabel{\ce{K_{3.3}}picene}}
+\SCrput{\SCyearmonth{2010}{3}}{18}{\superconductordotINQUESTION}[-10][5pt]{\textlabelINQUESTION{\ce{K_{3.3}}picene}}
+
+
+
+
+% C60 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdottriangledown{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+\renewcommand\superconductordotINQUESTION{\SCdottriangledown[inquestion]{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+\renewcommand\superconductordotPRESSURE{\SCdottriangledown[pressure]{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+\let\legenddotCsixty\superconductordot
+\def\legenddesCsixty{Fullerene SCs}
+
+% K3C60: A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan, "Superconductivity at 18 K in potassium-doped C60", Nature 350, 600–601 (1991). DOI: 10.1038/350600a0. 
+% Published 18 April 1991.
+% Tc = 18 K by Meissner-effect (microwave and bulk) onset (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value 
+\SCrput{\SCyearmonth{1991}{4}}{18}{\superconductordot}[-45][5pt]{\textlabel{\ce{K_3C_{60}}}}
+
+% RbCs2C60: K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima, "Superconductivity at 33 K in CsxRbyC60", Nature 352, 222–223 (1991). DOI: 10.1038/352222a0. 
+% Published 18 July 1991.
+% Tc = 33 K for nominal Cs2Rb feed composition (CsxRbyC60, x=2, y=1); diamagnetic shielding >60% (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value 
+\SCrput{\SCyearmonth{1991}{7}}{33}{\superconductordot}[110][5pt]{\textlabel{\ce{RbCs_2C_{60}}}}
+
+% Cs3C60: A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides, "Bulk superconductivity at 38 K in a molecular system", Nature Materials 7, 367–371 (2008). DOI: 10.1038/nmat2179.
+% Advance online publication 20 April 2008; print issue May 2008.
+% Tc = 38 K (A15 structure, body-centred-cubic packing); Tc maximum near 0.7 GPa (7 kbar).
+% The earlier 40 K trace report by Palstra et al., Solid State Commun. 93, 327 (1995), is deliberately omitted (superseded by this bulk measurement).
+% Status: double check the original paper to confirm the Tc value 
+\SCrput{\SCyearmonth{2008}{4}}{38}{\superconductordotPRESSURE}[0][5pt]{\textlabel{\ce{Cs_3C_{60}}\pressure{0.7~GPa}}}
+
+
+% Hole-doped carbon-60 crystals instead of electron-doped: 2001, 52 K    (they also talk about the possibility for even higher Tc)         %https://doi.org/10.1038/35046008       ... skip this, RETRACTED!
+
+
+
+
+% Cuprates 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotdiamond{\SCtimelineCUPRATECOLOR}{\SCtimelineCUPRATECOLORlight}}
+\renewcommand\superconductordotPRESSURE{\SCdotdiamond[pressure]{\SCtimelineCUPRATECOLORlight}{\SCtimelineCUPRATECOLORlight}}
+\let\legenddotCUPRATE\superconductordot
+\def\legenddesCUPRATE{Cuprate SCs}
+
+% LaBaCuO: J. G. Bednorz and K. A. Müller, "Possible high Tc superconductivity in the Ba-La-Cu-O system", Zeitschrift für Physik B 64:1, 189–193 (1986). DOI: 10.1007/BF01303701.
+% Published June 1986. 
+% Tc = 30 K onset as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1986}{6}}{30}{\superconductordot}[150][5pt]{\textlabel{LaBaCuO}}
+
+% LaSrCuO: R. J. Cava et al., "Bulk superconductivity at 36 K in La1.8Sr0.2CuO4", Physical Review Letters 58, 408–410 (1987). DOI: 10.1103/PhysRevLett.58.408.
+% Published 26 January 1987. 
+% Tc = 36.2 K is the full-transition value for x = 0.15 sample; onset 40 K, midpoint 37.5 K. Note 5 of the paper discusses the transition width (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1987}{1}}{36.2}{\superconductordot}[150][5pt]{\textlabel{LaSrCuO}}
+
+% YBaCuO: M. K. Wu et al., "Superconductivity at 93 K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure", Physical Review Letters 58, 908–910 (1987). DOI: 10.1103/PhysRevLett.58.908. 
+% Published 2 March 1987.
+% Tc = 93 K (upper end of the observed 80–93 K transition by resistive and magnetic measurements) (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1987}{3}}{93}{\superconductordot}[180][5pt]{\textlabel{YBaCuO}}
+
+% BiSrCaCuO: H. Maeda, Y. Tanaka, M. Fukutomi, and T. Asano, "A New High-Tc Oxide Superconductor without a Rare Earth Element", Japanese Journal of Applied Physics 27, L209–L210 (1988). DOI: 10.1143/JJAP.27.L209.
+% Published 1 February 1988. 
+% Tc reported as about 105 K (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1988}{2}}{105}{\superconductordot}[155][5pt]{\textlabel{BiSrCaCuO}}
+
+% TlBaCaCuO: S. S. P. Parkin et al., "Bulk Superconductivity at 125 K in Tl2Ca2Ba2Cu3Ox", Physical Review Letters 60, 2539–2542 (1988). DOI: 10.1103/PhysRevLett.60.2539.
+% Published 13 June 1988. 
+% Tc = 125 K by zero-resistance criterion (original paper value not re-verified by PJR yet!). (Earlier report: Z. Z. Sheng and A. M. Hermann, Nature 332, 138 (1988): 120 K onset, March 1988.)
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1988}{6}}{125}{\superconductordot}[135][5pt]{\textlabel{TlBaCaCuO}}
+
+% HgBaCaCuO: A. Schilling, M. Cantoni, J. D. Guo, and H. R. Ott, "Superconductivity above 130 K in the Hg-Ba-Ca-Cu-O system", Nature 363, 56–58 (1993). DOI: 10.1038/363056a0. 
+% Published 6 May 1993.
+% Tc ~133 K confirmed by both resistivity and magnetic measurements (multiphase sample) (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1993}{5}}{133}{\superconductordot}[-90][7pt]{\textlabel{HgBaCaCuO}}
+
+% HgTlBaCaCuO: Y. Sun et al., "Superconductivity at 138 K in the Hg-Tl-Ba-Ca-Cu-O system", Physics Letters A 192, 122–124 (1994). DOI: 10.1016/0375-9601(94)91026-X.
+% Published 29 August 1994. Compound: Hg0.8Tl0.2Ba2Ca2Cu3O(8+d).
+% Tc = 138 K by zero-resistance criterion; resistive onset = 145 K (original paper value not re-verified by PJR yet!). The 138 K zero-resistance value is used here (consistent with Parkin et al. for TlBaCaCuO).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1994}{8}}{138}{\superconductordot}[0][5pt]{\textlabel{HgTlBaCaCuO}}
+
+% HgBaCaCuO under pressure: L. Gao et al., "Superconductivity up to 164 K in HgBa2Cam-1CumO2m+2+delta (m=1,2,3) under quasihydrostatic pressures", Physical Review B 50, 4260(R)–4263(R) (1994). DOI: 10.1103/PhysRevB.50.4260.
+% Published 1 August 1994. 
+% Tc = 164 K for Hg-1223 at 31 GPa by resistive onset (original paper value not re-verified by PJR yet!). Note: label direction [0] may overlap with HgTlBaCaCuO label - check visually.
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{1994}{8}}{164}{\superconductordotPRESSURE}[0][5pt]{\textlabel{HgBaCaCuO\pressure{31~GPa}}}
+
+
+
+
+% CNT/diamond etc. 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdottriangleup{\SCtimelineCNTCOLOR}{\SCtimelineCNTCOLORlight}}
+\renewcommand\superconductordotINQUESTION{\SCdottriangleup[inquestion]{\SCtimelineCNTCOLOR}{\SCtimelineCNTCOLORlight}}
+\let\legenddotCNT\superconductordot
+\def\legenddesCNT{Carbon allotrope SCs}
+
+% Carbon nanotube ropes: M. Kociak, A. Yu. Kasumov, S. Guéron, B. Reulet, I. I. Khodos, Yu. B. Gorbatov, V. T. Volkov, L. Vaccarini, and H. Bouchiat, "Superconductivity in ropes of single-walled carbon nanotubes", Physical Review Letters 86, 2416–2419 (2001). DOI: 10.1103/PhysRevLett.86.2416.
+% Published 12 March 2001. 
+% Tc = 0.55 K; resistance drop observed in one sample (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2001}{3}}{0.55}{\superconductordot}[15][5pt]{\textlabel{rope-CNT}}
+
+% Boron-doped diamond: E. A. Ekimov, V. A. Sidorov, E. D. Bauer, N. N. Mel'nik, N. J. Curro, J. D. Thompson, and S. M. Stishov, "Superconductivity in diamond", Nature 428, 542–545 (2004). DOI: 10.1038/nature02449. 
+% Published 1 April 2004.
+% Tc approximately 4 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value
+\SCrput{\SCyearmonth{2004}{4}}{4}{\superconductordot}[140][2pt]{\ifthenelse{\equal{\languagesetting}{danish}}{\textlabel{B-dopet diamant}}{\textlabel{B-doped diamond}}}
+
+
+% Note: CaC6 and YbC6 were previously plotted under organic superconductors, but they are really graphite intercalation compounds (GICs); EdwardT95 flagged this as a potential separate category, or merging with the carbon allotrope SCs (as done now)
+
+% Another interesting organic superconductor, which is a graphite intercalation compound (synthesis from highly oriented pyrolytic graphite), at standard pressure:
+% CaC6: N. Emery, C. Hérold, M. d'Astuto, V. Garcia, Ch. Bellin, J. F. Marêché, P. Lagrange, and G. Loupias, "Superconductivity of Bulk CaC6", Physical Review Letters 95, 087003 (2005). DOI: 10.1103/PhysRevLett.95.087003.
+% Published 18 August 2005. 
+% Tc = 11.5 K by magnetization (bulk sample) (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value 
+\SCrput{\SCyearmonth{2005}{8}}{11.5}{\superconductordot}[130][5pt]{\textlabel{\ce{CaC_6}}}
+
+% YbC6: T. E. Weller, M. Ellerby, S. S. Saxena, R. P. Smith, and N. T. Skipper, "Superconductivity in the intercalated graphite compounds C6Yb and C6Ca", Nature Physics 1, 39–41 (2005). DOI: 10.1038/nphys0010. 
+% Published 29 September 2005.
+% Tc = 6.5 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check the original paper to confirm the Tc value 
+\SCrput{\SCyearmonth{2005}{9}}{6.5}{\superconductordot}[85][2pt]{\textlabel{\ce{YbC_6}}}
+
+
+
+% Multiwalled carbon nanotubes: I. Takesue, J. Haruyama, N. Kobayashi, S. Chiashi, S. Maruyama, T. Sugai, and H. Shinohara, "Superconductivity in Entirely End-Bonded Multiwalled Carbon Nanotubes", Physical Review Letters 96, 057001 (2006). DOI: 10.1103/PhysRevLett.96.057001.
+% Published 10 February 2006. 
+% Reported Tc as high as 12 K (original paper value not re-verified by PJR yet!).
+% REPRODUCTION IN QUESTION: no independent reproduction found; negative test: Sun et al., APS March Meeting 2007, abstract D31.00010.
+% Status: double check the original paper to confirm the Tc value, but also maybe skip this one, since reproduction in question???
+%\SCrput{\SCyearmonth{2006}{2}}{12}{{\psset{linestyle=dotted}\superconductordot}}[80][5pt]{\textlabel{CNT}}
+\SCrput{\SCyearmonth{2006}{2}}{12}{\superconductordotINQUESTION}[65][5pt]{\textlabelINQUESTION{MW-CNT}}
+
+
+
+
+
+
+
+% Iron superconductors 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotsquare{\SCtimelinePNICTIDECOLOR}{\SCtimelinePNICTIDECOLORlight}}
+\renewcommand\superconductordotINQUESTION{\SCdotsquare[inquestion]{\SCtimelinePNICTIDECOLOR}{\SCtimelinePNICTIDECOLORlight}}
+\let\legenddotPNICTIDE\superconductordot
+\def\legenddesPNICTIDE{Iron-based SCs}
+
+% LaOFeP: Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono, "Iron-Based Layered Superconductor: LaOFeP", Journal of the American Chemical Society 128, 10012–10013 (2006). DOI: 10.1021/ja063355c. 
+% Note: this paper also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.
+% Published 15 July 2006 (received 19 June 2006).
+% Tc approximately 4 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value
+\SCrput{\SCyearmonth{2006}{7}}{4}{\superconductordot}[10][5pt]{\textlabel{LaOFeP}}
+
+% LaO1-xFxFeAs: Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono, "Iron-Based Layered Superconductor La[O1-xFx]FeAs (x = 0.05-0.12) with Tc = 26 K", Journal of the American Chemical Society 130, 3296–3297 (2008). DOI: 10.1021/ja800073m. 
+% Published 23 February 2008.
+% Tc = 26 K as reported (title value) (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value
+\SCrput{\SCyearmonth{2008}{2}}{26}{\superconductordot}[130][5pt]{\textlabel{LaOFFeAs}}
+
+% SmFeAsO1-xFx: Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao, "Superconductivity at 55 K in Iron-Based F-Doped Layered Quaternary Compound SmFeAsO1-xFx", Chinese Physics Letters 25, 2215–2216 (2008). DOI: 10.1088/0256-307X/25/6/080.
+% Published 31 May 2008 (received 24 April 2008). 
+% Resistive onset ~55 K; Meissner onset 54.6 K. (original paper value not re-verified by PJR yet!)
+% Status: double check original paper to confirm Tc value
+\SCrput{\SCyearmonth{2008}{5}}{55}{\superconductordot}[130][5pt]{\textlabel{SmOFeAs:F}}
+
+% : Wang, Xiao-Chuan and Yu, Jia and Ruan, Bin-Bin and Pan, Bo-Jin and Mu, Qing-Ge and Liu, Tong and Zhao, Kang and Chen, Gen-Fu and Ren, Zhi-An, "Revisiting the Electron-Doped SmFeAsO: Enhanced Superconductivity up to 58.6 K by Th and F Codoping*", Chinese Physics Letters 34:7, 077401 (2017). DOI: 10.1088/0256-307X/34/7/077401. 
+% Published July 2017.
+%	Resistive onset ~58.6 K (magnetic onset ~58.0 K). (original paper value not re-verified by PJR yet!)
+% Status: double check original paper to confirm Tc value
+\SCrput{\SCyearmonth{2017}{7}}{58.6}{\superconductordot}[-90][5pt]{\textlabel{SmOFeAs:Th,F}}
+
+% Sr1-xSmxFeAsF: G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen, "Superconductivity at 56 K in samarium-doped SrFeAsF", Journal of Physics: Condensed Matter 21:12, 142203 (2009). DOI: 10.1088/0953-8984/21/14/142203.
+% Published 9 March 2009. Compound: Sr1-xSmxFeAsF (Sm-doped SrFeAsF).
+% Tc = 56 K as reported by resistivity and susceptibility (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value; and is label "Sr/Sm-FeAsF" an acceptable shorthand?
+\SCrput{\SCyearmonth{2009}{3}}{56}{\superconductordot}[-50][5pt]{\textlabel{Sr/Sm-FeAsF}}
+
+% alpha-FeSe: F.-C. Hsu, J.-Y. Luo, K.-W. Yeh, T.-K. Chen, T.-W. Huang, P. M. Wu, Y.-C. Lee, Y.-L. Huang, Y.-Y. Chu, D.-C. Yan, and M.-K. Wu, "Superconductivity in the PbO-type structure alpha-FeSe", Proceedings of the National Academy of Sciences 105, 14262–14264 (2008). DOI: 10.1073/pnas.0807325105.
+% Published 5 September 2008. 
+% Tc = 8 K by zero-resistance criterion (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value 
+\SCrput{\SCyearmonth{2008}{9}}{8}{\superconductordot}[10][5pt]{\textlabel{$\alpha$-FeSe}}
+
+% FeSe/SrTiO3 1UC (spectroscopic): S. He et al., "Phase diagram and electronic indication of high-temperature superconductivity at 65 K in single-layer FeSe films", Nature Materials 12, 605–610 (2013). DOI: 10.1038/nmat3648. 
+% Published 26 May 2013. 
+% Tc ~65 +/- 5 K by ARPES (spectroscopic); earlier Wang et al. CPL 29, 037402 (2012) saw transport onset >50 K. (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value 
+%\SCrput{\SCyearmonth{2013}{5}}{65}{\superconductordot}[90][4pt]{\textlabel{FeSe/SrTiO$_3$ 1UC}}
+\SCrput{\SCyearmonth{2013}{5}}{65}{\superconductordot}[90][4pt]{\textlabel{FeSe monolayer}}%  changed name to something shorter that matches other expressions in the plot - more layman's terms
+
+% FeSe/SrTiO3 film (>100 K transport): J.-F. Ge, Z.-L. Liu, C. Liu, C.-L. Gao, D. Qian, Q.-K. Xue, Y. Liu, and J.-F. Jia, "Superconductivity above 100 K in single-layer FeSe films on doped SrTiO3", Nature Materials 14, 285–289 (2015). DOI: 10.1038/nmat4153.
+% Advance online publication 24 November 2014; print January 2015.
+% Tc reported above 100 K by in-situ four-probe transport (one geometry). (original paper value not re-verified by PJR yet!).
+% REPRODUCTION IN QUESTION: independent in-situ study found only ~40 K onset (Pedersen et al., PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel et al., Symmetry 12, 1402 (2020)).
+% Status: double check original paper to confirm Tc value  
+\SCrput{\SCyearmonth{2014}{11}}{100}{\superconductordotINQUESTION}[130][5pt]{\textlabelINQUESTION{FeSe film}}
+
+
+
+
+% Kagome superconductors 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+%\renewcommand\superconductordot{\SCdotdiamondrotated{\SCtimelineKAGOMECOLOR}{\SCtimelineKAGOMECOLORlight}}
+\renewcommand\superconductordot{\SCdothexagon{\SCtimelineKAGOMECOLOR}{\SCtimelineKAGOMECOLORlight}}
+\let\legenddotKAGOME\superconductordot
+\def\legenddesKAGOME{Kagome SCs}
+
+% CsV3Sb5: B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson, "CsV3Sb5: A Z2 Topological Kagome Metal with a Superconducting Ground State", Physical Review Letters 125, 247002 (2020). DOI: 10.1103/PhysRevLett.125.247002.
+% Published 10 December 2020.
+% Tc = 2.5 K by bulk measurement of single crystals (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value 
+\SCrput{\SCyearmonth{2020}{12}}{2.5}{\superconductordot}[90][5pt]{\textlabel{\ce{CsV_3Sb_5}}}
+
+% RbV3Sb5: Q. Yin, Z. Tu, C. Gong, Y. Fu, S. Yan, and H. Lei, "Superconductivity and Normal-State Properties of Kagome Metal RbV3Sb5 Single Crystals", Chinese Physics Letters 38, 037403 (2021). DOI: 10.1088/0256-307X/38/3/037403. 
+% Published 28 February 2021. 
+% Tc approximately 0.92 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value 
+%\SCrput{\SCyearmonth{2021}{2}}{0.92}{\superconductordot}[160][5pt]{\textlabel{\ce{RbV_3Sb_5}}}
+% Decided to remove this one, since it and KV_3Sb_5 overlap so badly - this was also done by Edward in his figure update suggestion
+
+% KV3Sb5: B. R. Ortiz, S. A. Gomes, J. R. Morey, M. Winiarski, M. Bordelon, J. S. Mangum, I. W. H. Oswald, J. A. Rodriguez-Rivera, J. R. Neilson, S. D. Wilson, E. Ertekin, T. M. McQueen, and E. S. Toberer, "New kagome prototype materials: discovery of KV3Sb5, RbV3Sb5, and CsV3Sb5", Physical Review Materials 3, 094407 (2019) - structural discovery. Superconductivity: B. R. Ortiz et al., "Superconductivity in the Z2 kagome metal KV3Sb5", Physical Review Materials 5, 034801 (2021). DOI: 10.1103/PhysRevMaterials.5.034801.
+% Published 2 March 2021. 
+% Tc = 0.93 K as reported (original paper value not re-verified by PJR yet!).
+% Status: double check original paper to confirm Tc value
+\SCrput{\SCyearmonth{2021}{3}}{0.93}{\superconductordot}[20][4pt]{\textlabel{\ce{KV_3Sb_5}}}
+
+
+
+% NdNiO2 superconductor from wikipedia addition 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotsixstar{\SCtimelineNdNiOCOLOR}{\SCtimelineNdNiOCOLORlight}}
+\renewcommand\superconductordotPRESSURE{\SCdotsixstar[pressure]{\SCtimelineNdNiOCOLOR}{\SCtimelineNdNiOCOLORlight}}
+\let\legenddotNdNiO\superconductordot
+\def\legenddesNdNiO{Nickel-based SCs}
+
+% Nd0.8Sr0.2NiO2 film: D. Li, K. Lee, B. Y. Wang, M. Osada, S. Crossley, H. R. Lee, Y. Cui, Y. Hikita, and H. Y. Hwang, "Superconductivity in an infinite-layer nickelate", Nature 572, 624–627 (2019). DOI: 10.1038/s41586-019-1496-5. 
+% Published 28 August 2019. 
+% Superconducting transitions reported in the 9–15 K range across different samples. (not re-verified by PJR yet!)
+% PLOTTED: Tc = 15 K (upper end of reported range), consistent with EdwardT95's table. Alternative: Tc = 11 K (midpoint) was used in earlier versions - change \SCy argument to suit.
+% Status: decide on Tc value to plot and update; verify against original paper 
+\SCrput{\SCyearmonth{2019}{8}}{15}{\superconductordot}[200][5pt]{\textlabel{\ce{NdSrNiO} film}}
+
+% Pr0.82Sr0.18NiO2 film: G. Wang, Y. Ok, J. Shin, W. Wei, D. J. Baek, A. Meyers, H. Zhong, G. Kim, J. Huang, T. A. Tyson, C. S. Nelson, Y. Kim, H. N. Lee, and I. K. Schuller, "Superconductivity in a layered nickelate", Nature Communications 13, 4367 (2022). DOI: 10.1038/s41467-022-32065-x. 
+% Published 28 July 2022.
+% Tc = 31 K at 12.1 GPa by resistive criterion in a cubic-anvil-cell experiment. (original paper value not re-verified by PJR yet!)
+% Status: double check original paper to confirm Tc value 
+\SCrput{\SCyearmonth{2022}{7}}{31}{\superconductordotPRESSURE}[140][5pt]{\textlabel{\ce{PrSrNiO} film\pressure{12.1~GPa}}}
+
+% La3Ni2O7: Y. Sun, J. Sun, W. Li, and D. D. D. Ma, "Signatures of superconductivity near 80 K in a nickelate under high pressure", Nature 621, 493–498 (2023). DOI: 10.1038/s41586-023-06408-7. 
+% Published 12 July 2023.
+% Maximum resistive-onset Tc = 80 K at 18.5 GPa; superconducting over 14.0–43.5 GPa. (Pressure value corrected from 14 GPa in older versions to 18.5 GPa to match source data Fig. 4, run 1.)   (not re-verified by PJR yet!)
+% Status: double check original paper to confirm Tc and pressure values 
+\SCrput{\SCyearmonth{2023}{7}}{80}{\superconductordotPRESSURE}[135][4pt]{\textlabel{\ce{La_3Ni_2O_7}\pressure{18.5~GPa}}}
+
+
+
+
+
+
+% From EdwardT95 comments:
+% If extending the nickelates: 
+%    Ambient-pressure (La,Pr)3Ni2O7 films now reach a 63 K resistive onset, with zero resistance at ~30 K in that film (Zhou et al., Natl. Sci. Rev. 13, nwag151 (2026); 
+%    the ~37 K zero resistance quoted in its abstract belongs to a second film whose onset is 56 K).
+
+% La(4)Ni(3)O(10−δ): Zhu, Y., Peng, D., Zhang, E. et al. "Superconductivity in pressurized trilayer La4Ni3O10−δ single crystals". Nature 631, 531–536 (2024). DOI: 10.1038/s41586-024-07553-3.
+% Published 17 July 2024.
+% Resistive onset Tc = 30.1 K at pressure of 69 GPa (PJR confirmed with original paper).
+% Status: ✔
+%\SCrput{\SCyearmonth{2024}{7}}{30.1}{\superconductordotPRESSURE}[-120][5pt]{\textlabel{\ce{La_4Ni_3O_{10-\delta}}\pressure{69~GPa}}}
+\SCrput{\SCyearmonth{2024}{7}}{30.1}{\superconductordotPRESSURE}[-120][5pt]{\textlabel{\ce{La_4Ni_3O_{10}}\pressure{69~GPa}}} %simplified the name
+
+
+
+% La2.85Pr0.15Ni2O7 film (ambient pressure, first report): G. Zhou et al., "Ambient-pressure superconductivity onset above 40 K in (La,Pr)3Ni2O7 films", Nature 640, 641–646 (2025). DOI: 10.1038/s41586-025-08755-z. 
+% Published online 17 February 2025.
+% Resistive onset Tc = 45 K at ambient pressure in La2.85Pr0.15Ni2O7 films; zero-resistance much lower.  (not re-verified by PJR yet!)
+% Status: double check original paper
+%\SCrput{\SCyearmonth{2025}{2}}{45}{\superconductordot}[-155][5pt]{\textlabel{\ce{LaPrNiO} film}}
+% Edward suggested replacing it with a newer result:  
+% La₂PrNi₂O₇ film (newer report): Liu, Y., Ko, E.K., Tarn, Y. et al. Superconductivity and normal-state transport in compressively strained La2PrNi2O7 thin films. Nature Materials 24, 1221–1227 (2025). DOI: 10.1038/s41563-025-02258-y
+% Published 29 May 2025.
+% Tc = 48 K onset in La2PrNi2O7 film (PJR confirmed with original paper).
+% also earlier 45 K onset in La2.85Pr0.15Ni2O7 films: Zhou et al., Nature 640, 641 (2025) 	10.1038/s41563-025-02258-y
+% Status: ✔
+%\SCrput{\SCyearmonth{2025}{5}}{48}{\superconductordot}[-145][5pt]{\textlabel{\ce{LaPrNiO} film}}
+\SCrput{\SCyearmonth{2025}{5}}{48}{\superconductordot}[-145][5pt]{\textlabel{\ce{La_2PrNi_2O_7} film}}
+
+
+% Add another one suggested by Edward:
+%(La,Pr)₃Ni₂O₇ film 	2026-03-10 	63 	ambient 	Nickelate 	established 	resistive onset, deviation from linear fit (sample S1; its zero resistance ~30 K) 	Zhou et al., Natl. Sci. Rev. 13, nwag151 (2026), Fig. 1c; the abstract's ~37 K zero resistance is a second film (S2, onset 56 K) 	10.1093/nsr/nwag151
+%\SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)NiO film}}
+\SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)$_3$Ni$_2$O$_7$ film}}
+
+
+
+% La1.57Sm1.43Ni2O7: Y. Li et al., "Signatures of superconductivity above 90 K in a nickelate under high pressure", Nature 649, 871–876 (2026). DOI: 10.1038/s41586-025-09954-4. 
+% Published online 2 December 2025 (journal volume 2026); x-coordinate uses online date per convention.
+% Resistive-onset Tc: 96 K at 21.6–29.6 GPa (Extended Data Fig. 10, La1.57Sm1.43Ni2O7, no zero-R); alternatively 92 K onset with zero-resistance at 73 K (main text, different sample, EdwardT95 table value). PLOTTED: 96 K onset (maximum reported). Consider using 92 K to match EdwardT95 for consistency.
+% Status: decide on Tc value; verify against original paper (not re-verified by PJR yet!)
+\SCrput{\SCyearmonth{2025}{12}}{96}{\superconductordotPRESSURE}[130][5pt]{\textlabel{\ce{LaSmNiO}\pressure{21.6~GPa}}}
+
+
+
+
+
+
+% Sr2RuO2 superconductor 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\renewcommand\superconductordot{\SCdotpentagon{\SCtimelineSrRuOCOLOR}{\SCtimelineSrRuOCOLORlight}}
+\let\legenddotSrRuO\superconductordot
+\def\legenddesSrRuO{Strontium ruthenate}
+
+% Sr2RuO4: Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg, "Superconductivity in a layered perovskite without copper", Nature 372, 532–534 (1994). DOI: 10.1038/372532a0. 
+% Published 8 December 1994.
+% Tc = 0.93 K as reported. (Cleaner crystals later reached 1.5 K: Mackenzie et al., PRL 80, 161 (1998) - not plotted here.)
+% Note: compound formula corrected from Sr2RuO2 to Sr2RuO4 in v5.
+% Status: verified ✓
+\SCrput{\SCyearmonth{1994}{12}}{0.93}{\superconductordot}[90][5pt]{\textlabel{\ce{Sr_2RuO_4}}}
+
+
+
+
+% If wanted, make legend and note boxes
+% =======================================================================================================================================================
+
+% Legend box, explaining the individual types of points
+\ifthenelse{\equal{\showlegendinside}{true}}{%
+  \rput(0,1.2mm){% move up a bit, after making the comment line at the bottom
+    \rput(0.5,235){%
+      % making a background
+      \def\legendBoxWidth{24.5mm}
+      \def\legendBoxHeight{34.2mm}% 39mm if including comment line at the bottom: otherwise 34.2mm
+      \rput(-2mm,2mm){
+        \pscustom[linestyle=solid,linecolor=Black!30!White,linewidth=\psaxeslinewidth,fillstyle=solid,fillcolor=White,opacity=0.75]{ \psframe[linestyle=none](0mm,0mm)(\legendBoxWidth,-\legendBoxHeight) }
+      }
+      
+      % definining the spacing and sizing
+      \def\SBLIs{3mm} %SpacingBetweenLegendItems
+      \def\dotscaling{0.8}
+      
+      % placing the elements
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotBCS}}             \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesBCS\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotBCSsuperhydride}} \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesBCSsuperhydride\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCUPRATE}}         \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesCUPRATE\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotPNICTIDE}}        \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesPNICTIDE\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotU}}               \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesU\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotOrganic}}         \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesOrganic\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCsixty}}          \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesCsixty\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotCNT}}             \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesCNT\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotNdNiO}}           \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesNdNiO\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotKAGOME}}          \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesKAGOME\strut}}
+      \rput(0mm,-\SBLIs){
+      \rput(0mm,0mm){\scalebox{\dotscaling}{\legenddotSrRuO}}           \uput{2mm}[0](0mm,-0.2mm){\textlabel{\legenddesSrRuO\strut}}
+      }}}}}}}}}}
+    }
+  }
+}{}
+
+% Note box, giving a few extra pointers on how the figure is made (in thesis version, should be skipped and info added to caption instead)
+\ifthenelse{\equal{\shownotebox}{true}}{%
+  \rput(0,1.2mm){% move up a bit, after making the comment line at the bottom
+    % also place in a note box with explanations of details
+    \rput(2.6,235){%
+      % making a background
+      \def\legendBoxWidth{52.5mm}
+      \def\legendBoxHeight{16.5mm}
+      \rput(-2mm,2mm){
+        \pscustom[linestyle=solid,linecolor=Black!30!White,linewidth=\psaxeslinewidth,fillstyle=solid,fillcolor=White,opacity=0.75]{ \psframe[linestyle=none](0mm,0mm)(\legendBoxWidth,-\legendBoxHeight) }
+      }
+      
+      % definining the spacing and look
+      \def\SBLIs{2.5mm} %SpacingBetweenLegendItems
+      \def\extratextfont{} %had \slshape here earlier
+      
+      % place the elements
+      \rput(-2.5mm,0){
+        \uput{2mm}[0](0mm,-0.2mm){\scalebox{0.82}{\extratextfont\textlabel{Note the axis scale changes at year 1980 and temperature 50~K\strut}}}
+        \rput(0,-0.5mm){\rput(0,-\SBLIs){
+       %\uput{2mm}[0](0mm,-0.2mm){\scalebox{0.82}{\extratextfont\textlabel{Labels with \pressuresymbol\ indicate superconductivity measured under pressure\strut}}}
+        \uput{2mm}[0](0mm,-0.2mm){\scalebox{0.82}{\extratextfont\textlabel{\hspace{-2mm}\begin{tabular}{l}Points with no outline and a label with \pressuresymbol\ indicate superconductivity\\[-5pt]only measured under pressure\end{tabular}\strut}}}
+        \rput(0,-2.0mm){\rput(0,-\SBLIs){
+        \uput{2mm}[0](0mm,-0.2mm){\scalebox{0.82}{\extratextfont\textlabel{Dashed points with grey text have reproducibility concerns\strut}}}
+        \rput(0,-0.5mm){\rput(0,-\SBLIs){
+        \uput{2mm}[0](0mm,-0.2mm){\scalebox{0.82}{\extratextfont\textlabel{\hspace{-2mm}\begin{tabular}{l}$\Tc$ values use the criterion of the published paper, superseded by\\[-5pt]modern accepted values when available\end{tabular}\strut}}}
+        }}}}}}
+      }
+    }
+  }
+}{}
+
+
+\end{pspicture}%
