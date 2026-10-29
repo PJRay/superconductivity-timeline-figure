@@ -1,7 +1,19 @@
 
 # Superconductivity Timeline Figure
 
-Source files for the superconductivity timeline figure.
+Source files for the superconductivity timeline figure, which has now been placed in many different places. 
+The figure was initially made for my 
+  [Master's thesis](https://fys.bozack.dk/docs/master/), 
+then uploaded to replace 
+  [the old figure on WikiMedia Commons](https://commons.wikimedia.org/wiki/File:Sc_history.gif) 
+that I was inspired to update into
+  [this new version](https://commons.wikimedia.org/wiki/File:Timeline_of_Superconductivity_from_1900_to_2015.svg). 
+Later it was used for a front page of the book 
+  [Handbook of Superconductivity: Fundamentals and Materials, Volume One, by Cardwell, Larbalestier, and Braginski](https://www.taylorfrancis.com/books/edit/10.1201/9780429179181/)
+then used in many other places, and latest in my own 
+  [PhD thesis](https://fys.bozack.dk/phd/).
+
+
 
 
 ## Overview
@@ -11,26 +23,34 @@ TODO: Describe the purpose and scope of the figure.
 
 ## Files
 
-TODO: Describe the main LaTeX files, macros, and custom classes and stylesheets.
-
 ### Main standalone TeX file
-The main file to compile is `Superconductivity_Timeline_figure.tex`. This file calls the LaTeX background files, and the version of the figure file that is the most up to date. Compile this file with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages.
+The main file to compile is `Superconductivity_Timeline_figure.tex`. 
+This file calls the LaTeX background files, and the version of the figure file that is the most up to date. 
+
+Compile this file with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages.
 
 ### Figure version files
-Each of the individual files named like `SCtimeline_YYYYversionN.tex` are significant versions of the figure. They are kept in history as different files, since I have used the major versions in different places, and hence want to be able to reproduce the older versions once in a while. 
+Each of the individual files named like `SCtimeline_YYYYversionN.tex` are significant versions of the figure. 
+They are kept in history as different files, since I have used the major versions in different places, and hence want to be able to reproduce the older versions once in a while. 
 
-The main up to date and newest version will always be the last year and number version of the file. While writing this, that file is `SCtimeline_2026version6.tex`. This most up to date version will also typically be the one that the main standalone TeX file calls.
+The main up to date and newest version will always be the last year and number version of the file. 
+While writing this, that file is `SCtimeline_2026version6.tex`. 
+This most up to date version will also typically be the one that the main standalone TeX file calls.
 
 These figure files (at least the newer versions) also have a changelog as comments directly at the top of the file.
 
 ### LaTeX background files
-The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
+The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
+They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
 
+### Other files
+The other few files in this directory contain different guides and notes that I use in this project. 
+The file `how_to_crop_and_convert_PDF_with_figure.txt` contains commands that I typically use to convert the PDF produced by LaTeX, into different file formats for sharing (for example an SVG version that I can put on WikiMedia Commons). 
+The file `git_workflow_cheat_sheet.txt` contains simple copy/paste commands for myself to put into a Bash terminal, to keep this Github repository up to date. 
 
 ## Compilation
 
-TODO: Document the commands and tools required to compile
-the figure.
+TODO: Document the commands and tools required to compile the figure.
 
 
 ## Version history
