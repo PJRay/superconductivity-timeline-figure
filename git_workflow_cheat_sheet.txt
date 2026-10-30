@@ -69,6 +69,13 @@ Copy and run these commands one at a time:
   git commit -m "Describe your changes here"
   git push
 
+Or the short version:
+
+  git status
+  git add .
+  git commit -m "Describe your changes here"
+  git push
+
 Before running the commit command, replace "Describe your changes here" with a meaningful message, for example:
 
   git commit -m "Correct timeline data and references"
