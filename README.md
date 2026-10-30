@@ -14,6 +14,7 @@ then used in many other places, and latest in my own
   [PhD thesis](https://fys.bozack.dk/phd/).
 
 
+<img src="Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_transp.png" width="90%" alt="Timeline of superconductivity">
 
 
 ## Overview
