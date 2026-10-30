@@ -14,14 +14,9 @@ then used in many other places, and latest in my own
   [PhD thesis](https://fys.bozack.dk/phd/).
 
 
-<!--
-Simple include: 
-  <img src="Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_transp.png" width="90%" alt="Timeline of superconductivity">
-Instead including with a background, so everything is visible even when github is in dark mode:
--->
-<div align="center" style="background-color: #f2f2f2; padding: 5px;">
-  <img src="Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_transp.png" width="90%" alt="Timeline of superconductivity">
-</div>
+Example of the figure:
+
+<img src="Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground.png" width="90%" alt="Timeline of superconductivity">
 
 
 ## Overview
