@@ -14,9 +14,9 @@ then used in many other places, and latest in my own
   [PhD thesis](https://fys.bozack.dk/phd/).
 
 
-Example of the figure:
+Example of the figure, here generated with the colors that were used in my Master's thesis (and WikiMedia Commons), showing data points with pressure-only superconductivity with simple asterisks (instead of showing the full pressure value included in the label), and including both legend and information boxes inside the axis box:
 
-<img src="Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground.png" width="90%" alt="Timeline of superconductivity">
+<img src="Superconductivity_Timeline_figure_example.png" width="100%" alt="Timeline of superconductivity">
 
 
 ## Overview
