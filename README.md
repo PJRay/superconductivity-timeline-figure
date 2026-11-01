@@ -26,7 +26,7 @@ TODO: Describe the purpose and scope of the figure.
 
 ## Files
 
-### Main standalone TeX file
+### Main standalone LaTeX file
 The main file to compile is `Superconductivity_Timeline_figure.tex`. 
 This file calls the LaTeX background files, and the version of the figure file that is the most up to date. 
 
@@ -39,6 +39,11 @@ While writing this, that file is `SCtimeline_2026version6.tex`.
 This most up to date version will also typically be the one that the main standalone TeX file calls.
 
 These figure files (at least the newer versions) also have a changelog as comments directly at the top of the file.
+
+### Standalone LaTeX file for table of data
+This file is a separate standalone file called `Superconductivity_Timeline_table.tex`, which also calls the LaTeX background files. 
+This file creates a table that contains all the information for each data point in the main figure. 
+For now, the data in here is kept up to date with the latest version of the figure, manually. 
 
 ### LaTeX background files
 The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
