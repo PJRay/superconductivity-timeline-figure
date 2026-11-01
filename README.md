@@ -57,9 +57,9 @@ The file `git_workflow_cheat_sheet.txt` contains simple copy/paste commands for 
 
 ## Compilation
 
-Compile the standalone file (`Superconductivity_Timeline_figure.tex`) with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages. 
+Compile the standalone files (`Superconductivity_Timeline_figure.tex` and `Superconductivity_Timeline_table.tex`) with a LaTeX → PS → PDF approach, since the files depend on the PSTricks packages. 
 
-You can use the suggested conversion commands listed in the `how_to_crop_and_convert_PDF_with_figure.txt` file to get other file format versions of the output, after that.
+You can use the suggested conversion commands listed in the `how_to_crop_and_convert_PDF_with_figure.txt` file to get other file format versions of the figure output, after that.
 
 
 ## Version history
