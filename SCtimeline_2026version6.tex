@@ -947,6 +947,7 @@
 % Traditional BCS superconductors 
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 \renewcommand\superconductordot{\SCdotcircle{\SCtimelineBCSCOLOR}{\SCtimelineBCSCOLORlight}}
+\renewcommand\superconductordotPRESSURE{\SCdotcircle[pressure]{\SCtimelineBCSCOLOR}{\SCtimelineBCSCOLORlight}}
 \let\legenddotBCS\superconductordot
 \def\legenddesBCS{BCS SCs}
 
@@ -986,7 +987,7 @@
 % Status: double check the original paper to confirm the Tc value
 \SCrput{\SCyearmonth{1954}{9}}{18.1}{\superconductordot}[120][5pt]{\textlabel{\ce{Nb_3Sn}}}
 
-% Nb3Ge: J. R. Gavaler, "Superconductivity in Nb–Ge Films above 22 K", Applied Physics Letters 23:9, 480–482 (1973). DOI: 10.1063/1.1654966.
+% Nb3Ge: J. R. Gavaler, "Superconductivity in Nb–Ge Films above 22 K", Applied Physics Letters 23:8, 480–482 (1973). DOI: 10.1063/1.1654966.
 % Published 15 October 1973. 
 % Tc up to 22.3 K resistively (original paper value not re-verified by PJR yet!). Note: a 23.2 K onset was reported by Testardi et al., Solid State Commun. 15, 1 (1974).
 % Status: double check the original paper to confirm the Tc value
@@ -1014,7 +1015,7 @@
 % Published 10 October 2002.
 % Tc = 20 K at 48 GPa (reported maximum; onset of resistance drop at 30 GPa, ~7 K) (original paper value not re-verified by PJR yet!).
 % Status: double check the original paper to confirm the Tc value and the pressure value
-\SCrput{\SCyearmonth{2002}{10}}{20}{\superconductordot}[45][5pt]{\textlabel{Li\pressure{48~GPa}}}
+\SCrput{\SCyearmonth{2002}{10}}{20}{\superconductordotPRESSURE}[45][5pt]{\textlabel{Li\pressure{48~GPa}}}
 
 
 
@@ -1126,13 +1127,13 @@
 \def\legenddesOrganic{Organic SCs}
 
 % In 1979 Klaus Bechgaard (HCØ!) synthesized the first organic superconductor (TMTSF)2PF6 (the corresponding material class was named after him later) with a transition temperature of TC = 0.9 K, at an external pressure of 12 kbar. 
-% (TMTSF)2PF6: D. Jérome, A. Mazaud, M. Ribault, and K. Bechgaard, "Superconductivity in a synthetic organic conductor (TMTSF)2PF6", Journal de Physique Lettres 41:9, L95–L98 (1980). DOI: 10.1051/jphyslet:0198000410409500. 
+% (TMTSF)2PF6: D. Jérome, A. Mazaud, M. Ribault, and K. Bechgaard, "Superconductivity in a synthetic organic conductor (TMTSF)2PF6", Journal de Physique Lettres 41:4, L95–L98 (1980). DOI: 10.1051/jphyslet:0198000410409500. 
 % Published February 1980.
 % Tc = 0.9 K at 12 kbar (1.2 GPa) (original paper value not re-verified by PJR yet!).
 % Status: double check the original paper to confirm the Tc value and pressure
 \SCrput{\SCyearmonth{1980}{2}}{0.9}{\superconductordotPRESSURE}[105][5pt]{\textlabel{\ce{(TMTSF)_2PF_6}\pressure{1.2~GPa}}}
 
-% kappa-(ET)2Cu[N(CN)2]Br: A. M. Kini, U. Geiser, H. H. Wang, K. A. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo, "A new ambient-pressure organic superconductor, kappa-(ET)2Cu[N(CN)2]Br, with the highest transition temperature yet observed (inductive onset Tc = 11.6 K, resistive onset = 12.5 K)", Inorganic Chemistry 29, 2555–2557 (1990). DOI: 10.1021/ic00339a004.
+% kappa-(ET)2Cu[N(CN)2]Br: A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo, "A new ambient-pressure organic superconductor, kappa-(ET)2Cu[N(CN)2]Br, with the highest transition temperature yet observed (inductive onset Tc = 11.6 K, resistive onset = 12.5 K)", Inorganic Chemistry 29, 2555–2557 (1990). DOI: 10.1021/ic00339a004.
 % Published July 1990. 
 % Tc = 11.6 K by inductive onset. Resistive onset is 12.5 K. (Original paper value verified by PJR). 
 % Status: is there a shorter way to write this compound???
@@ -1225,7 +1226,8 @@
 % Status: double check the original paper to confirm the Tc value
 \SCrput{\SCyearmonth{1993}{5}}{133}{\superconductordot}[-90][7pt]{\textlabel{HgBaCaCuO}}
 
-% HgTlBaCaCuO: Y. Sun et al., "Superconductivity at 138 K in the Hg-Tl-Ba-Ca-Cu-O system", Physics Letters A 192, 122–124 (1994). DOI: 10.1016/0375-9601(94)91026-X.
+% HgTlBaCaCuO: 
+% G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu, "Tc enhancement of HgBa2Ca2Cu308 by T1 substitution", Physics Letters A 192, 122–124 (1994). DOI: 10.1016/0375-9601(94)91026-X.
 % Published 29 August 1994. Compound: Hg0.8Tl0.2Ba2Ca2Cu3O(8+d).
 % Tc = 138 K by zero-resistance criterion; resistive onset = 145 K (original paper value not re-verified by PJR yet!). The 138 K zero-resistance value is used here (consistent with Parkin et al. for TlBaCaCuO).
 % Status: double check the original paper to confirm the Tc value
@@ -1323,7 +1325,7 @@
 % Status: double check original paper to confirm Tc value
 \SCrput{\SCyearmonth{2017}{7}}{58.6}{\superconductordot}[-90][5pt]{\textlabel{SmOFeAs:Th,F}}
 
-% Sr1-xSmxFeAsF: G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen, "Superconductivity at 56 K in samarium-doped SrFeAsF", Journal of Physics: Condensed Matter 21:12, 142203 (2009). DOI: 10.1088/0953-8984/21/14/142203.
+% Sr1-xSmxFeAsF: G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen, "Superconductivity at 56 K in samarium-doped SrFeAsF", Journal of Physics: Condensed Matter 21:14, 142203 (2009). DOI: 10.1088/0953-8984/21/14/142203.
 % Published 9 March 2009. Compound: Sr1-xSmxFeAsF (Sm-doped SrFeAsF).
 % Tc = 56 K as reported by resistivity and susceptibility (original paper value not re-verified by PJR yet!).
 % Status: double check original paper to confirm Tc value; and is label "Sr/Sm-FeAsF" an acceptable shorthand?
@@ -1394,14 +1396,15 @@
 % Status: decide on Tc value to plot and update; verify against original paper 
 \SCrput{\SCyearmonth{2019}{8}}{15}{\superconductordot}[200][5pt]{\textlabel{\ce{NdSrNiO} film}}
 
-% Pr0.82Sr0.18NiO2 film: G. Wang, Y. Ok, J. Shin, W. Wei, D. J. Baek, A. Meyers, H. Zhong, G. Kim, J. Huang, T. A. Tyson, C. S. Nelson, Y. Kim, H. N. Lee, and I. K. Schuller, "Superconductivity in a layered nickelate", Nature Communications 13, 4367 (2022). DOI: 10.1038/s41467-022-32065-x. 
+% Pr0.82Sr0.18NiO2 film: 
+% N. N. Wang, M. W. Yang, Z. Yang, K. Y. Chen, H. Zhang, Q. H. Zhang, Z. H. Zhu, Y. Uwatoko, L. Gu, X. L. Dong, J. P. Sun, K. J. Jin, and J.-G. Cheng, "Pressure-induced monotonic enhancement of Tc to over 30 K in superconducting Pr0.82Sr0.18NiO2 thin films", Nature Communications 13, 4367  (2022). DOI: 10.1038/s41467-022-32065-x. 
 % Published 28 July 2022.
 % Tc = 31 K at 12.1 GPa by resistive criterion in a cubic-anvil-cell experiment. (original paper value not re-verified by PJR yet!)
 % Status: double check original paper to confirm Tc value 
 \SCrput{\SCyearmonth{2022}{7}}{31}{\superconductordotPRESSURE}[140][5pt]{\textlabel{\ce{PrSrNiO} film\pressure{12.1~GPa}}}
 
-% La3Ni2O7: Y. Sun, J. Sun, W. Li, and D. D. D. Ma, "Signatures of superconductivity near 80 K in a nickelate under high pressure", Nature 621, 493–498 (2023). DOI: 10.1038/s41586-023-06408-7. 
-% Published 12 July 2023.
+% La3Ni2O7: H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang, "Signatures of superconductivity near 80 K in a nickelate under high pressure", Nature 621, 493–498 (2023). DOI: 10.1038/s41586-023-06408-7. 
+% Published 12 July 2023
 % Maximum resistive-onset Tc = 80 K at 18.5 GPa; superconducting over 14.0–43.5 GPa. (Pressure value corrected from 14 GPa in older versions to 18.5 GPa to match source data Fig. 4, run 1.)   (not re-verified by PJR yet!)
 % Status: double check original paper to confirm Tc and pressure values 
 \SCrput{\SCyearmonth{2023}{7}}{80}{\superconductordotPRESSURE}[135][4pt]{\textlabel{\ce{La_3Ni_2O_7}\pressure{18.5~GPa}}}
@@ -1441,7 +1444,7 @@
 
 
 % Add another one suggested by Edward:
-%(La,Pr)₃Ni₂O₇ film 	2026-03-10 	63 	ambient 	Nickelate 	established 	resistive onset, deviation from linear fit (sample S1; its zero resistance ~30 K) 	Zhou et al., Natl. Sci. Rev. 13, nwag151 (2026), Fig. 1c; the abstract's ~37 K zero resistance is a second film (S2, onset 56 K) 	10.1093/nsr/nwag151
+%(La,Pr)₃Ni₂O₇ film 	2026-03-10 	63 	ambient 	Nickelate 	established 	resistive onset, deviation from linear fit (sample S1; its zero resistance ~30 K) 	Zhou et al., "Superconductivity onset above 60 K in ambient-pressure nickelate films", Natl. Sci. Rev. 13, nwag151 (2026), Fig. 1c; the abstract's ~37 K zero resistance is a second film (S2, onset 56 K) 	10.1093/nsr/nwag151
 %\SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)NiO film}}
 \SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)$_3$Ni$_2$O$_7$ film}}
 
