@@ -1,0 +1,1559 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Superconductivity_Timeline_table.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   Companion table to the superconductor timeline figure (SCtimeline_2026version6.tex):
+%   one row for EVERY data point in the figure, with its marker, material, publication date, Tc, pressure,
+%   Tc criterion, full reference with DOI, notes, and verification status.  Inspired by EdwardT95's table on
+%   Wikimedia Commons (File:Timeline_of_superconductivity_1900_2026_corrected.svg), with more information added.
+%
+%   Last update:   October 31, 2026
+%
+%   COMPILE WITH:  LaTeX => PS => PDF   (same as the figure; PSTricks is needed for the marker column)
+%   NEEDS:         PJRthesis.cls and macros.tex (same as Superconductivity_Timeline_figure.tex).
+%                  Does NOT need SCtimeline_2026version6.tex: the colour and marker definitions below are copies of
+%                  the ones in that file (see the two COPIED blocks) -- keep them in sync if the figure changes them!
+%                  Compile twice, so that the per-family counts in the key and in the family rows are filled in.
+%
+%   HOW TO ADD A DATA POINT:  copy an existing \SCpoint{...} block into the right family section and edit the keys:
+%
+%       family     bcs | hyd | hf | org | ful | cup | carb | iron | kag | ni | ru
+%       marker     std | pressure | inq         (which \superconductordot variant the figure uses)
+%       material   formula, as typeset in the Material column (use \ce{...})
+%       detail     optional second line under the material (e.g. the full chemical formula)
+%       plotlabel  optional: the label as written in the figure, if different from the material
+%       year, month, day     publication date; month and day are optional (month empty => plotted at the year)
+%       datenote   optional short note under the date (e.g. "advance online")
+%       Tc, pressure         Tc in K exactly as plotted; pressure in GPa (leave out for ambient)
+%       crit       Tc criterion (onset, zero resistance, ...)
+%       authors, title, journal, doi     the reference (no issue numbers: sources disagree on several of them)
+%       notes      alternative values, disputes, other references
+%       status     ok (verified) | check (still to verify) | decide (open decision);   todo = what is left to do
+%
+%   The order within each family is chronological.  Plotted position: x = year + (month - 1/2)/12, as \SCyearmonth.
+%
+%   Changelog
+%   -------------------------------------------------------------------------------------------------------------
+%   2026-10-31  First version.  All 59 data points of SCtimeline_2026version6.tex.  Year, month, Tc, marker variant
+%               and pressure of every row were machine-checked against the \SCrput lines of the figure code.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,OldScience]{PJRthesis}
+\input{macros.tex}
+
+\RequirePackage{xfp}      % \fpeval, used for the plotted decimal year (already available in recent LaTeX kernels)
+
+% Landscape A4 with small margins.  Must be \geometry (in the preamble): the option `landscape' is not available in \newgeometry.
+\geometry{landscape,left=8mm,right=8mm,top=8mm,bottom=16mm,headheight=14pt,headsep=0pt,footskip=8mm}
+
+
+% =======================================================================================================================
+% 1. Colours -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
+% =======================================================================================================================
+%<COLORDEFS>
+\def\SCtimelineBCSCOLOR{figurecolor1}
+\def\SCtimelineBCSCOLORlight{figurecolor1light}
+\def\SCtimelineBCSCOLORline{figurecolor1}
+\def\SCtimelineBCSCOLORnr{1}
+\def\SCtimelineBCSsuperhydrideCOLOR{figurecolor1light}
+\def\SCtimelineBCSsuperhydrideCOLORlight{figurecolor1light!50!White}
+\def\SCtimelineBCSsuperhydrideCOLORnr{1}
+\def\SCtimelineCUPRATECOLOR{figurecolor2}
+\def\SCtimelineCUPRATECOLORlight{figurecolor2light}
+\def\SCtimelineCUPRATECOLORline{figurecolor2}
+\def\SCtimelineCUPRATECOLORnr{2}
+\def\SCtimelinePNICTIDECOLOR{figurecolor3}
+\def\SCtimelinePNICTIDECOLORlight{figurecolor3light}
+\def\SCtimelinePNICTIDECOLORline{figurecolor3}
+\def\SCtimelinePNICTIDECOLORnr{3}
+\def\SCtimelineUCOLOR{figurecolor4}
+\def\SCtimelineUCOLORlight{figurecolor4light}
+\def\SCtimelineUCOLORline{figurecolor4}
+\def\SCtimelineUCOLORnr{4}
+\def\SCtimelineCsixtyCOLOR{figurecolor5}
+\def\SCtimelineCsixtyCOLORlight{figurecolor5light}
+\def\SCtimelineCsixtyCOLORline{figurecolor5}
+\def\SCtimelineCsixtyCOLORnr{5}
+\def\SCtimelineCNTCOLOR{figurecolor6}
+\def\SCtimelineCNTCOLORlight{figurecolor6light}
+\def\SCtimelineCNTCOLORnr{6}
+\def\SCtimelineKAGOMECOLOR{figurecolor7}
+\def\SCtimelineKAGOMECOLORlight{figurecolor7light}
+\def\SCtimelineKAGOMECOLORnr{7}
+\def\SCtimelineNdNiOCOLOR{figurecolor8}
+\def\SCtimelineNdNiOCOLORlight{figurecolor8light}
+\def\SCtimelineNdNiOCOLORline{figurecolor8}
+\def\SCtimelineNdNiOCOLORnr{8}
+\def\SCtimelineSrRuOCOLOR{figurecolor9}
+\def\SCtimelineSrRuOCOLORlight{figurecolor9light}
+\def\SCtimelineSrRuOCOLORnr{9}
+\def\SCtimelineStandardGridColor{Black!30!White}  %when this is defined, using that color for both the gridline dots and dashes
+%</COLORDEFS>
+
+
+% colours used only in this table
+\colorlet{SCzebra}{White!96!Black}           % shading of every other row
+\colorlet{SCstatusok}{figurecolor4light}     % status chips
+\colorlet{SCstatuscheck}{figurecolor3light}
+\colorlet{SCstatusdecide}{figurecolor8light}
+
+
+% =======================================================================================================================
+% 2. Data point markers -- COPIED from SCtimeline_2026version6.tex ("Define data point types" block)
+% =======================================================================================================================
+% Define data point types
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+% Each primitive takes an optional first argument #1 (default: standard) which controls the rendering mode, plus mandatory #2 (outline/accent colour) and
+% #3 (fill colour).  The three modes are:
+%   standard   -- solid fill (#3) with coloured outline (#2)   [default]
+%   pressure   -- solid fill (#3) with outline same as fill (invisible border)
+%   inquestion -- pale faded body (#3!80!White) with dashed coloured outline (#2) drawn on top at reduced opacity, signalling disputed results
+%
+% Shapes with no meaningful outline (circle, rotated diamond) only ever appear in standard mode, so they keep the simpler two-argument signature.
+% The \PstPolygon-based shapes (fivestar, sixstar, pentagon) require two draws per layer to close all vertices, giving four draws total in inquestion mode.
+
+\def\fullLW{1pt}  %linewidth of outline of standard points
+\def\smallLW{0.7pt}  %linewidth of outline of under-pressure points (smaller value means sharper edges on some shapes)
+\def\smallerunderpressure{0.9}  %factor that the under-pressure points are scaled with, to look more balanced
+%\colorlet{pressureoutlinecolor}{Black}% not used anyway
+
+% circle
+\newcommand\SCdotcircle[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pscircle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW](0,0){3.5pt}%
+    \pscircle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75](0,0){3.5pt}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    %\scalebox{\smallerunderpressure}{\pscircle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW](0,0){3.5pt}}%
+    \scalebox{\smallerunderpressure}{\pscircle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=1pt](0,0){3.5pt}}%  not sure why a smaller linewidth on this shape makes the shape LARGER...
+    %\scalebox{\smallerunderpressure}{\pscircle[linecolor=pressureoutlinecolor,fillstyle=solid,fillcolor=#3,linewidth=1pt](0,0){3.5pt}}% attempt at testing a black outline for pressure points, but this looks wrong
+  }{%
+    \pscircle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,0){3.5pt}%
+  }}%
+}
+
+% triangle (pointing down)
+\newcommand\SCdottriangledown[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0.97)(2.860,2.475)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\pstriangle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)}%
+  }{%
+    %\pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180](0,3)(0.234,7.65)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)%
+  }}%
+}
+
+% triangle (pointing up)
+\newcommand\SCdottriangleup[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid,unit=1mm](0,-0.97)(2.860,2.475)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,opacity=0.75,strokeopacity=0.3,unit=1mm](0,-0.97)(2.860,2.475)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\pstriangle[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](0,-0.97)(2.860,2.475)}%
+  }{%
+    %\pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,-3)(0.234,7.65)%
+    \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](0,-0.97)(2.860,2.475)%
+  }}%
+}
+
+% square
+\newcommand\SCdotsquare[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \psframe[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+    \psframe[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=1.6pt 0.9pt,opacity=0.5,strokeopacity=0.5,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\psframe[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](-0.97,-0.97)(0.97,0.79)}%
+  }{%
+    %\psframe[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](-0.08,-3)(0.08,3)%
+    \psframe[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](-0.97,-0.97)(0.97,0.97)%
+  }}%
+}
+
+% diamond
+\newcommand\SCdotdiamond[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{% original size was (1.222,1.876)
+    \psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,gangle=180,unit=1mm](0,0)(1.1,1.7)%
+    \psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(1.1,1.7)%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\psdiamond[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,gangle=180,unit=1mm](0,0)(1.1,1.7)}%
+  }{%
+    %\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180](0,0)(0.10,5.8)%
+    \psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,gangle=180,unit=1mm](0,0)(1.1,1.7)%
+  }}%
+}
+
+% rotated diamond
+\newcommand\SCdotdiamondrotated[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{60}(0,0){\psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,unit=1mm](0,0)(0.978,1.876)}%
+    \rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(0.978,1.876)}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{\rput{60}(0,0){\psdiamond[linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,unit=1mm](0,0)(0.978,1.876)}}%
+  }{%
+    %\rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW](0,0)(0.08,5.8)}%
+    \rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,unit=1mm](0,0)(0.978,1.876)}%
+  }}%
+}
+
+% five-pointed star
+\newcommand\SCdotfivestar[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5,opacity=0.75,strokeopacity=0.75]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+      \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    }%
+  }{%
+    \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+    \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
+  }}%
+}
+
+% six-pointed star
+\newcommand\SCdotsixstar[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6,opacity=0.75,strokeopacity=0.75]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+      \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    }%
+  }{%
+    \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+    \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
+  }}%
+}
+
+% pentagon
+\newcommand\SCdotpentagon[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,opacity=0.75,strokeopacity=0.75]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=5,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5]}%
+      \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=5]}%
+    }%
+  }{%
+    \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5]}%
+    \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=5]}%
+  }}%
+}
+
+% hexagon
+\newcommand\SCdothexagon[3][standard]{%
+  \ifthenelse{\equal{#1}{inquestion}}{%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,opacity=0.75,strokeopacity=0.75]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,linejoin=1,PolyNbSides=6,opacity=0.75,strokeopacity=0.75]}%
+  }{\ifthenelse{\equal{#1}{pressure}}{%
+    \scalebox{\smallerunderpressure}{%
+      \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6]}%
+      \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#3,fillstyle=solid,fillcolor=#3,linewidth=\smallLW,linejoin=1,PolyNbSides=6]}%
+    }%
+  }{%
+    \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6]}%
+    \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#2,fillstyle=solid,fillcolor=#3,linewidth=\fullLW,linejoin=1,PolyNbSides=6]}%
+  }}%
+}
+
+
+
+% =======================================================================================================================
+% 3. Table machinery
+% =======================================================================================================================
+\makeatletter
+
+% ---- 3a. Family registry: name, shape, colour and the marker definition of each variant, as used in the figure ----
+%   \SCdeffamily{key}{name in legend}{shape}{figurecolor number (text)}{light colour used for the family row}
+%   \SCdefvariant{key}{std|pressure|inq}{marker code}
+\newcommand\SCdeffamily[5]{%
+  \@namedef{SCfam@name@#1}{#2}%
+  \@namedef{SCfam@shape@#1}{#3}%
+  \@namedef{SCfam@nr@#1}{#4}%
+  \edef\SC@tmp{\noexpand\colorlet{SCbg@#1}{#5!70!White}}\SC@tmp}
+\newcommand\SCdefvariant[3]{\@namedef{SCfam@var@#1@#2}{#3}}
+
+\SCdeffamily{bcs}{BCS SCs}{circle}{1}{\SCtimelineBCSCOLORlight}
+  \SCdefvariant{bcs}{std}{\SCdotcircle{\SCtimelineBCSCOLOR}{\SCtimelineBCSCOLORlight}}
+  \SCdefvariant{bcs}{pressure}{\SCdotcircle{\SCtimelineBCSCOLORlight}{\SCtimelineBCSCOLORlight}}
+\SCdeffamily{hyd}{Superhydride BCS SCs}{circle (light)}{1 (light)}{\SCtimelineBCSsuperhydrideCOLORlight}
+  \SCdefvariant{hyd}{std}{\SCdotcircle{\SCtimelineBCSsuperhydrideCOLOR}{\SCtimelineBCSsuperhydrideCOLORlight}}
+  \SCdefvariant{hyd}{pressure}{\SCdotcircle[pressure]{\SCtimelineBCSsuperhydrideCOLOR}{\SCtimelineBCSsuperhydrideCOLORlight}}
+\SCdeffamily{hf}{Heavy fermion SCs}{five-pointed star}{4}{\SCtimelineUCOLORlight}
+  \SCdefvariant{hf}{std}{\SCdotfivestar{\SCtimelineUCOLOR}{\SCtimelineUCOLORlight}}
+\SCdeffamily{org}{Organic SCs}{triangle (down)}{5}{\SCtimelineCsixtyCOLORlight}
+  \SCdefvariant{org}{std}{\SCdottriangledown{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+  \SCdefvariant{org}{pressure}{\SCdottriangledown[pressure]{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+  \SCdefvariant{org}{inq}{\SCdottriangledown[inquestion]{\SCtimelineCsixtyCOLOR}{\SCtimelineCsixtyCOLORlight}}
+\SCdeffamily{ful}{Fullerene SCs}{triangle (down)}{5 (light)}{\SCtimelineCsixtyCOLORlight!50!White}
+  \SCdefvariant{ful}{std}{\SCdottriangledown{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+  \SCdefvariant{ful}{pressure}{\SCdottriangledown[pressure]{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+  \SCdefvariant{ful}{inq}{\SCdottriangledown[inquestion]{\SCtimelineCsixtyCOLORlight}{\SCtimelineCsixtyCOLORlight!50!White}}
+\SCdeffamily{cup}{Cuprate SCs}{diamond}{2}{\SCtimelineCUPRATECOLORlight}
+  \SCdefvariant{cup}{std}{\SCdotdiamond{\SCtimelineCUPRATECOLOR}{\SCtimelineCUPRATECOLORlight}}
+  \SCdefvariant{cup}{pressure}{\SCdotdiamond[pressure]{\SCtimelineCUPRATECOLORlight}{\SCtimelineCUPRATECOLORlight}}
+\SCdeffamily{carb}{Carbon allotrope SCs}{triangle (up)}{6}{\SCtimelineCNTCOLORlight}
+  \SCdefvariant{carb}{std}{\SCdottriangleup{\SCtimelineCNTCOLOR}{\SCtimelineCNTCOLORlight}}
+  \SCdefvariant{carb}{inq}{\SCdottriangleup[inquestion]{\SCtimelineCNTCOLOR}{\SCtimelineCNTCOLORlight}}
+\SCdeffamily{iron}{Iron-based SCs}{square}{3}{\SCtimelinePNICTIDECOLORlight}
+  \SCdefvariant{iron}{std}{\SCdotsquare{\SCtimelinePNICTIDECOLOR}{\SCtimelinePNICTIDECOLORlight}}
+  \SCdefvariant{iron}{inq}{\SCdotsquare[inquestion]{\SCtimelinePNICTIDECOLOR}{\SCtimelinePNICTIDECOLORlight}}
+\SCdeffamily{kag}{Kagome SCs}{hexagon}{7}{\SCtimelineKAGOMECOLORlight}
+  \SCdefvariant{kag}{std}{\SCdothexagon{\SCtimelineKAGOMECOLOR}{\SCtimelineKAGOMECOLORlight}}
+\SCdeffamily{ni}{Nickel-based SCs}{six-pointed star}{8}{\SCtimelineNdNiOCOLORlight}
+  \SCdefvariant{ni}{std}{\SCdotsixstar{\SCtimelineNdNiOCOLOR}{\SCtimelineNdNiOCOLORlight}}
+  \SCdefvariant{ni}{pressure}{\SCdotsixstar[pressure]{\SCtimelineNdNiOCOLOR}{\SCtimelineNdNiOCOLORlight}}
+\SCdeffamily{ru}{Strontium ruthenate}{pentagon}{9}{\SCtimelineSrRuOCOLORlight}
+  \SCdefvariant{ru}{std}{\SCdotpentagon{\SCtimelineSrRuOCOLOR}{\SCtimelineSrRuOCOLORlight}}
+
+% ---- 3b. Drawing a marker in a table cell ----
+%   The marker is drawn at the origin of a small pspicture; \SCmarkerraise lowers it so that the marker is centred on
+%   the x-height of the first text line.  If the markers look too high or too low in the rows, change this value.
+\newcommand\SCmarkerraise{1.6mm}
+\newcommand\SCmarkerbox[1]{%
+  \raisebox{-\SCmarkerraise}[3.4mm][1.6mm]{%
+    \begin{pspicture}(-2.5mm,-2.5mm)(2.5mm,2.5mm)#1\end{pspicture}}}
+\newcommand\SCmarker[2]{%
+  \@ifundefined{SCfam@var@#1@#2}{\SCmarkerbox{}}{\SCmarkerbox{\@nameuse{SCfam@var@#1@#2}}}}
+% like \SCmarker, but a grey dash if the family has no such variant (used in the marker key)
+\newcommand\SCkeymarker[2]{%
+  \@ifundefined{SCfam@var@#1@#2}{\textcolor{Black!40!White}{--}}{\SCmarker{#1}{#2}}}
+
+\newcommand\SC@variantname[1]{%
+  \ifthenelse{\equal{#1}{pressure}}{pressure}{\ifthenelse{\equal{#1}{inq}}{in question}{standard}}}
+
+% ---- 3c. Counters (number of points in total and per family; the per-family numbers go via the .aux file) ----
+\newcounter{SCtotal}
+\newcounter{SCrow}
+\def\SC@famlist{bcs,hyd,hf,org,ful,cup,carb,iron,kag,ni,ru}
+\@for\SC@f:=\SC@famlist\do{\edef\SC@tmp{\noexpand\newcounter{SCn@\SC@f}}\SC@tmp}
+\newcommand\SCsetcount[2]{\global\@namedef{SCcount@#1}{#2}}              % written to the .aux file at the end
+\newcommand\SCcountof[1]{\@ifundefined{SCcount@#1}{?}{\@nameuse{SCcount@#1}}}
+\AtEndDocument{\@for\SC@f:=\SC@famlist\do{%
+  \immediate\write\@auxout{\string\SCsetcount{\SC@f}{\the\csname c@SCn@\SC@f\endcsname}}}}
+
+% ---- 3d. The key=value interface for one data point ----
+\def\SC@keylist{family,marker,material,detail,plotlabel,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,notes,status,todo}
+\newcommand\SC@defkey[1]{\define@key{SCpt}{#1}{\global\@namedef{SC@#1}{##1}}}
+\@for\SC@k:=\SC@keylist\do{\expandafter\SC@defkey\expandafter{\SC@k}}
+\newcommand\SC@resetkeys{%
+  \@for\SC@k:=\SC@keylist\do{\global\@namedef{SC@\SC@k}{}}%
+  \gdef\SC@marker{std}\gdef\SC@status{check}}
+
+% ---- 3e. The cells of a row ----
+\newcommand\SC@markercell{%
+  \SCmarker{\SC@family}{\SC@marker}\par
+  {\tiny\sffamily\color{Black!65!White}\@nameuse{SCfam@shape@\SC@family}\par\SC@variantname{\SC@marker}}}
+
+\newcommand\SC@materialcell{%
+  {\footnotesize\bfseries\boldmath\SC@material}%
+  \ifx\SC@detail\@empty\else\par{\tiny\color{Black!70!White}\SC@detail}\fi
+  \ifx\SC@plotlabel\@empty\else\par{\tiny\color{Black!65!White}label in figure: \SC@plotlabel}\fi}
+
+\newcommand\SC@fmtdate{\mbox{\SC@year
+  \ifx\SC@month\@empty\else-\two@digits{\SC@month}%
+    \ifx\SC@day\@empty\else-\two@digits{\SC@day}\fi\fi}}
+\newcommand\SC@plotx{%
+  \ifx\SC@month\@empty\SC@year\else\fpeval{round(\SC@year+(\SC@month-0.5)/12,2)}\fi}
+\newcommand\SC@datecell{%
+  {\sffamily\SC@fmtdate}%
+  \par{\tiny\sffamily\color{Black!65!White}plotted at \SC@plotx}%
+  \ifx\SC@datenote\@empty\else\par{\tiny\itshape\SC@datenote}\fi}
+
+\newcommand\SC@tccell{%
+  {\sffamily\bfseries\footnotesize\SC@Tc}\,{\sffamily\scriptsize K}\par
+  {\sffamily\scriptsize\ifx\SC@pressure\@empty ambient\else{\bfseries @}\,\SC@pressure\,GPa\fi}}
+
+\newcommand\SC@critcell{\SC@crit}
+
+\def\SC@dohref#1{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand\SC@refcell{%
+  \SC@authors
+  \ifx\SC@title\@empty\else, \textit{\SC@title}\fi
+  \ifx\SC@journal\@empty\else, \SC@journal\fi.%
+  \par{\sffamily\scriptsize DOI:~%
+    \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
+    \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}}
+
+\newcommand\SC@notescell{\SC@notes}
+
+\newcommand\SC@statuscell{%
+  \ifthenelse{\equal{\SC@status}{ok}}{%
+    \cellcolor{SCstatusok}{\sffamily\scriptsize\bfseries\ding{51}\ verified}}{%
+  \ifthenelse{\equal{\SC@status}{decide}}{%
+    \cellcolor{SCstatusdecide}{\sffamily\scriptsize\bfseries decide}}{%
+    \cellcolor{SCstatuscheck}{\sffamily\scriptsize\bfseries to check}}}%
+  \ifx\SC@todo\@empty\else\par{\tiny\itshape\SC@todo}\fi}
+
+% ---- 3f. One data point = one table row ----
+\newcommand\SC@countfamily{%
+  \edef\SC@tmp{\noexpand\stepcounter{SCn@\SC@family}}\SC@tmp}
+\newcommand\SCpoint[1]{%
+  \ifodd\value{SCrow}\else\rowcolor{SCzebra}\fi   % \rowcolor must come before anything that starts the cell
+  \stepcounter{SCrow}%
+  \SC@resetkeys
+  \setkeys{SCpt}{#1}%
+  \stepcounter{SCtotal}\SC@countfamily
+  \SC@markercell & \SC@materialcell & \SC@datecell & \SC@tccell & \SC@critcell & \SC@refcell & \SC@notescell & \SC@statuscell \\}
+
+% ---- 3g. Family heading rows and the table header ----
+\newcommand\SCfamilyheader[1]{%
+  \rowcolor{SCbg@#1}%
+  \multicolumn{8}{@{}l}{\setcounter{SCrow}{0}%  restart the zebra shading (\setcounter must not come before \multicolumn)
+    \strut\SCmarker{#1}{std}\hspace{1.5mm}%
+    {\sffamily\bfseries\footnotesize\@nameuse{SCfam@name@#1}}\hspace{2.5mm}%
+    {\scriptsize\color{Black!70!White}(\@nameuse{SCfam@shape@#1} marker, figurecolor\@nameuse{SCfam@nr@#1}; \SCcountof{#1} data point\ifthenelse{\equal{\SCcountof{#1}}{1}}{}{s})}}\\*}
+
+\newcommand\SCh[1]{{\sffamily\bfseries\scriptsize #1}}
+\newcommand\SCheaderrow{%
+  \rowcolor{tableheadercolor}%
+  \SCh{Marker} & \SCh{Material} & \SCh{Published} & \SCh{$T_{\mathrm{c}}$ / pressure} & \SCh{$T_{\mathrm{c}}$ criterion} &
+  \SCh{Reference (authors, title, journal) and DOI} & \SCh{Notes} & \SCh{Status} \\}
+
+% column prefixes for the long table
+\newcommand\SCcolL{\raggedright\arraybackslash\scriptsize}
+\newcommand\SCcolC{\centering\arraybackslash\scriptsize}
+
+% ---- 3h. The marker key (one row per family) ----
+\newcommand\SCkeyrow[1]{%
+  {\sffamily\scriptsize\@nameuse{SCfam@name@#1}} & {\scriptsize\@nameuse{SCfam@shape@#1}} &
+  \SCkeymarker{#1}{std} & \SCkeymarker{#1}{pressure} & \SCkeymarker{#1}{inq} &
+  {\scriptsize figurecolor\@nameuse{SCfam@nr@#1}} & {\scriptsize\sffamily\SCcountof{#1}} \\}
+
+\makeatother
+
+% ---- Header and footer of every page ----
+\newcommand\SCfooter{\tiny\sffamily\color{Black!60!White}}
+
+
+% =======================================================================================================================
+\begin{document}
+% =======================================================================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\SCfooter Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}
+\fancyfoot[R]{\SCfooter\thepage}
+
+\begin{center}
+  {\sffamily\bfseries\Large\color{figurecolor1} Superconductivity timeline: data point overview}\\[0.8ex]
+  {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+   every data point of the figure, with the information behind it. Compiled \today.}
+\end{center}
+\vspace{-1.5ex}
+
+\noindent
+\begin{minipage}[t]{0.50\textwidth}
+  {\sffamily\bfseries\footnotesize Marker key}\par\vspace{0.6ex}
+  \renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{@{}l l c c c l r@{}}
+    \SCh{Family} & \SCh{Shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{Colour} & \SCh{n}\\[0.3ex]
+    \SCkeyrow{bcs}
+    \SCkeyrow{hyd}
+    \SCkeyrow{hf}
+    \SCkeyrow{org}
+    \SCkeyrow{ful}
+    \SCkeyrow{cup}
+    \SCkeyrow{carb}
+    \SCkeyrow{iron}
+    \SCkeyrow{kag}
+    \SCkeyrow{ni}
+    \SCkeyrow{ru}
+  \end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \scriptsize
+  {\sffamily\bfseries\footnotesize How to read the table}\par\vspace{0.6ex}
+  \textbf{Date and position.} The year is that of the first journal publication of the cited report, counting the
+  advance online publication of an accepted paper; the table gives the full date where it is known, and under it the
+  decimal year at which the dot is plotted (\emph{year} + (\emph{month} $-$ \textonehalf)/12, as in the figure code).
+  \textbf{$T_{\mathrm{c}}$} is the value plotted, with the criterion of the cited paper (onset, zero resistance, \dots);
+  unlike criteria are not interchangeable. \textbf{Markers:} \emph{standard} = filled; \emph{pressure} = measured under the
+  applied pressure given; \emph{in question} = pale body with dashed outline: the result has not been independently
+  reproduced and published work questions it. \textbf{Status:} \colorbox{SCstatusok}{\sffamily\tiny\bfseries\ding{51}\ verified} the
+  value was confirmed against the original paper; \colorbox{SCstatuscheck}{\sffamily\tiny\bfseries to check} not yet
+  verified; \colorbox{SCstatusdecide}{\sffamily\tiny\bfseries decide} an open decision. Tc criteria are partly adapted from
+  EdwardT95's table on Wikimedia Commons. Issue numbers are left out of the references on purpose.
+\end{minipage}
+
+\vspace{1.5ex}
+
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2.2pt}
+\setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}
+
+\begin{longtable}{@{}>{\SCcolC}p{13mm} >{\SCcolL}p{26mm} >{\SCcolL}p{19mm} >{\SCcolL}p{14mm} >{\SCcolL}p{31mm} >{\SCcolL}p{90mm} >{\SCcolL}p{52mm} >{\SCcolC}p{22mm}@{}}
+  \toprule
+  \SCheaderrow
+  \endfirsthead
+  \SCheaderrow
+  \endhead
+  \midrule
+  \multicolumn{8}{r}{\tiny\itshape continued on the next page}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+% ----------------------------------------------------------------------------------------------------------------------
+%  BCS SCs   (11 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{bcs}
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {Hg},%
+    year      = {1911},%
+    month     = {4},%
+    Tc        = {4.2},%
+    crit      = {resistive},%
+    authors   = {H. Kamerlingh Onnes},%
+    journal   = {Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911)},%
+    notes     = {Month set to April for plotting: experiment 8 April 1911, first communication late April 1911; the three Leiden Communications span April--November 1911.},%
+    status    = {check},%
+    todo      = {check the original papers for the $T_{\mathrm{c}}$ value}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {Pb},%
+    year      = {1913},%
+    month     = {5},%
+    Tc        = {7.2},%
+    crit      = {modern accepted value (1913 report: $\approx$6 K)},%
+    authors   = {H. Kamerlingh Onnes},%
+    journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
+    notes     = {Accepted value per van Delft \& Kes, Physics Today 63(9), 38 (2010).},%
+    status    = {ok}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {Nb},%
+    year      = {1930},%
+    month     = {7},%
+    Tc        = {9.2},%
+    crit      = {modern accepted value (1930 value not re-verified)},%
+    authors   = {W. Meissner and H. Franz},%
+    journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
+    doi       = {10.1007/BF01339224},%
+    status    = {check},%
+    todo      = {find a source for the modern accepted value; note the original value for history}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {NbN},%
+    year      = {1941},%
+    Tc        = {16},%
+    crit      = {as reported},%
+    authors   = {G. Aschermann, E. Friedrich, E. Justi, and J. Kramer},%
+    journal   = {Physikalische Zeitschrift 42, 349--360 (1941)},%
+    doi       = {10.1007/978-3-642-99713-6_57},%
+    notes     = {No month found, so plotted at the year only. The DOI belongs to the article as a book chapter, published later.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper; find a month}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {\ce{V_3Si}},%
+    year      = {1953},%
+    month     = {2},%
+    day       = {15},%
+    Tc        = {17.1},%
+    crit      = {as reported},%
+    authors   = {G. F. Hardy and J. K. Hulm},%
+    title     = {Superconducting Silicides and Germanides},%
+    journal   = {Physical Review 89, 884--885 (1953)},%
+    doi       = {10.1103/PhysRev.89.884},%
+    notes     = {Value confirmed against the original paper.},%
+    status    = {ok}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {\ce{Nb_3Sn}},%
+    year      = {1954},%
+    month     = {9},%
+    day       = {15},%
+    Tc        = {18.1},%
+    crit      = {as reported},%
+    authors   = {B. T. Matthias, T. H. Geballe, S. Geller, and E. Corenzwit},%
+    title     = {Superconductivity of \ce{Nb_3Sn}},%
+    journal   = {Physical Review 95, 1435--1436 (1954)},%
+    doi       = {10.1103/PhysRev.95.1435},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {\ce{Nb_3Ge}},%
+    year      = {1973},%
+    month     = {10},%
+    day       = {15},%
+    Tc        = {22.3},%
+    crit      = {resistive (films ``up to 22.3 K'')},%
+    authors   = {J. R. Gavaler},%
+    title     = {Superconductivity in Nb--Ge Films above 22 K},%
+    journal   = {Applied Physics Letters 23, 480--482 (1973)},%
+    doi       = {10.1063/1.1654966},%
+    notes     = {A 23.2 K onset was reported in 1974: Testardi et al., Solid State Commun. 15, 1 (1974).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {BKBO},%
+    detail    = {\ce{Ba_{0.6}K_{0.4}BiO_3}},%
+    year      = {1988},%
+    month     = {4},%
+    Tc        = {29.8},%
+    crit      = {magnetic onset},%
+    authors   = {R. J. Cava et al.},%
+    title     = {Superconductivity near 30 K without copper: the \ce{Ba_{0.6}K_{0.4}BiO_3} perovskite},%
+    journal   = {Nature 332, 814--816 (1988)},%
+    doi       = {10.1038/332814a0},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {\ce{YPd_2B_2C}},%
+    year      = {1994},%
+    month     = {1},%
+    Tc        = {23},%
+    crit      = {onset (multiphase bulk sample)},%
+    authors   = {R. J. Cava et al.},%
+    title     = {Superconductivity at 23 K in yttrium palladium boride carbide},%
+    journal   = {Nature 367, 146--148 (1994)},%
+    doi       = {10.1038/367146a0},%
+    notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by Sun et al., Physica C 230, 435 (1994).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {\ce{MgB_2}},%
+    year      = {2001},%
+    month     = {3},%
+    Tc        = {39},%
+    crit      = {resistive and magnetic},%
+    authors   = {J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu},%
+    title     = {Superconductivity at 39 K in magnesium diboride},%
+    journal   = {Nature 410, 63--64 (2001)},%
+    doi       = {10.1038/35065039},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {pressure},%
+    material  = {Li},%
+    year      = {2002},%
+    month     = {10},%
+    Tc        = {20},%
+    pressure  = {48},%
+    crit      = {resistive (reported maximum)},%
+    authors   = {K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya},%
+    title     = {Superconductivity in compressed lithium at 20 K},%
+    journal   = {Nature 419, 597--599 (2002)},%
+    doi       = {10.1038/nature01098},%
+    notes     = {Onset of the resistance drop at 30 GPa ($\approx$7 K). Lower values from other groups: 9--16 K at 23--80 GPa (Struzhkin et al., Science 298, 1213 (2002)); $\approx$14 K at 30 GPa in a helium medium (Deemyad \& Schilling, PRL 91, 167001 (2003)).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Superhydride BCS SCs   (4 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{hyd}
+  \SCpoint{%
+    family    = {hyd},%
+    marker    = {pressure},%
+    material  = {\ce{H_3S}},%
+    year      = {2015},%
+    month     = {8},%
+    day       = {17},%
+    Tc        = {203},%
+    pressure  = {155},%
+    crit      = {magnetic onset},%
+    authors   = {A. P. Drozdov, M. I. Eremets, I. A. Troyan, V. Ksenofontov, and S. I. Shylin},%
+    title     = {Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system},%
+    journal   = {Nature 525, 73--76 (2015)},%
+    doi       = {10.1038/nature14964},%
+    notes     = {The pressure of $\approx$155 GPa is taken from the preprint source data (Fig. 4, arXiv:1506.08190).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {hyd},%
+    marker    = {pressure},%
+    material  = {\ce{LaH_{10}}},%
+    year      = {2019},%
+    month     = {1},%
+    Tc        = {260},%
+    pressure  = {190},%
+    crit      = {as reported ($\approx$260 K at 180--200 GPa)},%
+    authors   = {M. Somayazulu et al.},%
+    title     = {Evidence for Superconductivity above 260 K in Lanthanum Superhydride at Megabar Pressures},%
+    journal   = {Physical Review Letters 122, 027001 (2019)},%
+    doi       = {10.1103/PhysRevLett.122.027001},%
+    notes     = {Plotted: Somayazulu et al. (first publication; higher $T_{\mathrm{c}}$ and pressure). Alternative used by EdwardT95: Drozdov et al., Nature 569, 528 (2019), DOI 10.1038/s41586-019-1201-8, published 22 May 2019: $\approx$250 K at $\approx$170 GPa.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {hyd},%
+    marker    = {pressure},%
+    material  = {\ce{YH_6}},%
+    year      = {2021},%
+    month     = {8},%
+    day       = {20},%
+    Tc        = {220},%
+    pressure  = {183},%
+    crit      = {resistive onset (deviation from normal metallic behaviour)},%
+    authors   = {Y. Kong et al.},%
+    title     = {Superconductivity up to 243 K in the yttrium-hydrogen system under high pressure},%
+    journal   = {Nature Communications 12, 5075 (2021)},%
+    doi       = {10.1038/s41467-021-25372-2},%
+    notes     = {Same paper as \ce{YH_9}. Abstract value; the main-text maximum is 224 K at 166 GPa (also reported by Troyan et al., Adv. Mater. 33, 2006832 (2021)). The preprint value (227 K at 237 GPa) is intentionally not used.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {hyd},%
+    marker    = {pressure},%
+    material  = {\ce{YH_9}},%
+    year      = {2021},%
+    month     = {8},%
+    day       = {20},%
+    Tc        = {243},%
+    pressure  = {201},%
+    crit      = {resistive onset (deviation from normal metallic behaviour)},%
+    authors   = {Y. Kong et al.},%
+    title     = {Superconductivity up to 243 K in the yttrium-hydrogen system under high pressure},%
+    journal   = {Nature Communications 12, 5075 (2021)},%
+    doi       = {10.1038/s41467-021-25372-2},%
+    notes     = {Same paper as \ce{YH_6}.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Heavy fermion SCs   (7 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{hf}
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{CeCu_2Si_2}},%
+    year      = {1979},%
+    month     = {12},%
+    day       = {17},%
+    Tc        = {0.6},%
+    crit      = {as reported},%
+    authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
+    title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
+    journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
+    doi       = {10.1103/PhysRevLett.43.1892},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UBe_{13}}},%
+    year      = {1983},%
+    month     = {5},%
+    day       = {16},%
+    Tc        = {0.9},%
+    crit      = {as reported},%
+    authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
+    title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
+    journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
+    doi       = {10.1103/PhysRevLett.50.1595},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UPt_3}},%
+    year      = {1984},%
+    month     = {2},%
+    day       = {20},%
+    Tc        = {0.5},%
+    crit      = {as reported},%
+    authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
+    title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
+    journal   = {Physical Review Letters 52, 679--682 (1984)},%
+    doi       = {10.1103/PhysRevLett.52.679},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UPd_2Al_3}},%
+    year      = {1991},%
+    month     = {2},%
+    Tc        = {2.0},%
+    crit      = {as reported},%
+    authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
+    title     = {Heavy-Fermion Superconductivity at $T_{\mathrm{c}}$ = 2 K in the Antiferromagnet \ce{UPd_2Al_3}},%
+    journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
+    doi       = {10.1007/BF01453750},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{CeCoIn_5}},%
+    year      = {2001},%
+    month     = {4},%
+    day       = {10},%
+    Tc        = {2.3},%
+    crit      = {as reported},%
+    authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
+    title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3 K},%
+    journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
+    doi       = {10.1088/0953-8984/13/17/103},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{PuCoGa_5}},%
+    year      = {2002},%
+    month     = {11},%
+    Tc        = {18.5},%
+    crit      = {as reported},%
+    authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
+    title     = {Plutonium-based superconductivity with a transition temperature above 18 K},%
+    journal   = {Nature 420, 297--299 (2002)},%
+    doi       = {10.1038/nature01212},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{PuRhGa_5}},%
+    year      = {2003},%
+    month     = {7},%
+    day       = {4},%
+    Tc        = {8.7},%
+    crit      = {as reported},%
+    authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
+    title     = {Advances in the preparation and characterization of transuranium systems},%
+    journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
+    doi       = {10.1088/0953-8984/15/28/369},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Organic SCs   (3 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{org}
+  \SCpoint{%
+    family    = {org},%
+    marker    = {pressure},%
+    material  = {\ce{(TMTSF)_2PF_6}},%
+    year      = {1980},%
+    month     = {2},%
+    datenote  = {month inferred (issue 4 of 24); no exact date found},%
+    Tc        = {0.9},%
+    pressure  = {1.2},%
+    crit      = {as reported (12 kbar)},%
+    authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
+    title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
+    journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
+    doi       = {10.1051/jphyslet:0198000410409500},%
+    notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12 kbar = 1.2 GPa.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {org},%
+    marker    = {std},%
+    material  = {\ce{\kappa-(ET)_2}\allowbreak\ce{Cu[N(CN)_2]Br}},%
+    year      = {1990},%
+    month     = {7},%
+    Tc        = {11.6},%
+    crit      = {inductive onset (resistive onset 12.5 K)},%
+    authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
+    title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $T_{\mathrm{c}}$ = 11.6 K, resistive onset = 12.5 K)},%
+    journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
+    doi       = {10.1021/ic00339a004},%
+    notes     = {Value verified against the original paper.},%
+    status    = {decide},%
+    todo      = {is there a shorter way to write the compound label?}%
+  }
+  \SCpoint{%
+    family    = {org},%
+    marker    = {inq},%
+    material  = {\ce{K_{3.3}}picene},%
+    year      = {2010},%
+    month     = {3},%
+    Tc        = {18},%
+    crit      = {as reported (18 K phase; a $\approx$7 K phase is also reported)},%
+    authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
+    title     = {Superconductivity in alkali-metal-doped picene},%
+    journal   = {Nature 464, 76--78 (2010)},%
+    doi       = {10.1038/nature08859},%
+    notes     = {REPRODUCTION IN QUESTION: Ruff et al., PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403; Heguri et al., PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502.},%
+    status    = {decide},%
+    todo      = {keep or remove (reproduction in question)?}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Fullerene SCs   (3 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{ful}
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {std},%
+    material  = {\ce{K_3C_{60}}},%
+    year      = {1991},%
+    month     = {4},%
+    day       = {18},%
+    Tc        = {18},%
+    crit      = {Meissner-effect onset (microwave and bulk)},%
+    authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
+    title     = {Superconductivity at 18 K in potassium-doped \ce{C_{60}}},%
+    journal   = {Nature 350, 600--601 (1991)},%
+    doi       = {10.1038/350600a0},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {std},%
+    material  = {\ce{RbCs_2C_{60}}},%
+    detail    = {nominal \ce{Cs_xRb_yC_{60}}, $x$=2, $y$=1},%
+    year      = {1991},%
+    month     = {7},%
+    day       = {18},%
+    Tc        = {33},%
+    crit      = {as reported (nominal Cs$_2$Rb feed composition)},%
+    authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
+    title     = {Superconductivity at 33 K in \ce{Cs_xRb_yC_{60}}},%
+    journal   = {Nature 352, 222--223 (1991)},%
+    doi       = {10.1038/352222a0},%
+    notes     = {Diamagnetic shielding $>$60\%.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {pressure},%
+    material  = {\ce{Cs_3C_{60}}},%
+    year      = {2008},%
+    month     = {4},%
+    day       = {20},%
+    datenote  = {advance online; print issue May 2008},%
+    Tc        = {38},%
+    pressure  = {0.7},%
+    crit      = {bulk; maximum of $T_{\mathrm{c}}$(P) at $\approx$7 kbar},%
+    authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
+    title     = {Bulk superconductivity at 38 K in a molecular system},%
+    journal   = {Nature Materials 7, 367--371 (2008)},%
+    doi       = {10.1038/nmat2179},%
+    notes     = {A15 structure (body-centred-cubic packing). The earlier 40 K trace report (Palstra et al., Solid State Commun. 93, 327 (1995)) is deliberately omitted, superseded by this bulk measurement.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Cuprate SCs   (8 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{cup}
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {LaBaCuO},%
+    detail    = {Ba$_x$La$_{5-x}$Cu$_5$O$_{5(3-y)}$},%
+    year      = {1986},%
+    month     = {6},%
+    Tc        = {30},%
+    crit      = {onset (``in the 30 K range'')},%
+    authors   = {J. G. Bednorz and K. A. M\"uller},%
+    title     = {Possible high $T_{\mathrm{c}}$ superconductivity in the Ba--La--Cu--O system},%
+    journal   = {Zeitschrift f\"ur Physik B 64, 189--193 (1986)},%
+    doi       = {10.1007/BF01303701},%
+    notes     = {Received 17 April 1986; published June 1986.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {LaSrCuO},%
+    detail    = {\ce{La_{1.8}Sr_{0.2}CuO_4}},%
+    year      = {1987},%
+    month     = {1},%
+    day       = {26},%
+    Tc        = {36.2},%
+    crit      = {full transition ($x$ = 0.15 sample); onset 40 K, midpoint 37.5 K},%
+    authors   = {R. J. Cava et al.},%
+    title     = {Bulk superconductivity at 36 K in \ce{La_{1.8}Sr_{0.2}CuO_4}},%
+    journal   = {Physical Review Letters 58, 408--410 (1987)},%
+    doi       = {10.1103/PhysRevLett.58.408},%
+    notes     = {Note 5 of the paper discusses the transition width (1.4 K).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {YBaCuO},%
+    year      = {1987},%
+    month     = {3},%
+    day       = {2},%
+    Tc        = {93},%
+    crit      = {upper end of the 80--93 K transition (resistive and magnetic)},%
+    authors   = {M. K. Wu et al.},%
+    title     = {Superconductivity at 93 K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure},%
+    journal   = {Physical Review Letters 58, 908--910 (1987)},%
+    doi       = {10.1103/PhysRevLett.58.908},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {BiSrCaCuO},%
+    year      = {1988},%
+    month     = {2},%
+    day       = {1},%
+    Tc        = {105},%
+    crit      = {as reported (``about 105 K'')},%
+    authors   = {H. Maeda, Y. Tanaka, M. Fukutomi, and T. Asano},%
+    title     = {A New High-$T_{\mathrm{c}}$ Oxide Superconductor without a Rare Earth Element},%
+    journal   = {Japanese Journal of Applied Physics 27, L209--L210 (1988)},%
+    doi       = {10.1143/JJAP.27.L209},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {TlBaCaCuO},%
+    detail    = {\ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
+    year      = {1988},%
+    month     = {6},%
+    day       = {13},%
+    Tc        = {125},%
+    crit      = {zero resistance},%
+    authors   = {S. S. P. Parkin et al.},%
+    title     = {Bulk Superconductivity at 125 K in \ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
+    journal   = {Physical Review Letters 60, 2539--2542 (1988)},%
+    doi       = {10.1103/PhysRevLett.60.2539},%
+    notes     = {Earlier report: Sheng \& Hermann, Nature 332, 138 (1988): 120 K onset, March 1988.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {HgBaCaCuO},%
+    year      = {1993},%
+    month     = {5},%
+    day       = {6},%
+    Tc        = {133},%
+    crit      = {resistive and magnetic (multiphase sample)},%
+    authors   = {A. Schilling, M. Cantoni, J. D. Guo, and H. R. Ott},%
+    title     = {Superconductivity above 130 K in the Hg-Ba-Ca-Cu-O system},%
+    journal   = {Nature 363, 56--58 (1993)},%
+    doi       = {10.1038/363056a0},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {pressure},%
+    material  = {HgBaCaCuO},%
+    detail    = {Hg-1223 under pressure},%
+    year      = {1994},%
+    month     = {8},%
+    day       = {1},%
+    Tc        = {164},%
+    pressure  = {31},%
+    crit      = {resistive onset from d$\rho$/d$T$ (midpoint also defined; consistent with the magnetic $T_{\mathrm{c}}$)},%
+    authors   = {L. Gao et al.},%
+    title     = {Superconductivity up to 164 K in HgBa$_2$Ca$_{m-1}$Cu$_m$O$_{2m+2+\delta}$ ($m$ = 1, 2, 3) under quasihydrostatic pressures},%
+    journal   = {Physical Review B 50, 4260(R)--4263(R) (1994)},%
+    doi       = {10.1103/PhysRevB.50.4260},%
+    notes     = {``A record high temperature of 164 K was reached in Hg 1:2:2:3 at 31 GPa'' (p. 4263); the onset is defined in the Fig. 2 inset.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {cup},%
+    marker    = {std},%
+    material  = {HgTlBaCaCuO},%
+    detail    = {\ce{Hg_{0.8}Tl_{0.2}Ba_2Ca_2Cu_3O_{8+\delta}}},%
+    year      = {1994},%
+    month     = {8},%
+    day       = {29},%
+    Tc        = {138},%
+    crit      = {zero resistance (resistive onset 145 K)},%
+    authors   = {G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu},%
+    title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{8+$\delta$}} by T1 substitution},%
+    journal   = {Physics Letters A 192, 122--124 (1994)},%
+    doi       = {10.1016/0375-9601(94)91026-X},%
+    notes     = {Zero-resistance value used for consistency with Parkin et al. (TlBaCaCuO). Values as given by the same group in Dai et al., Physica C 243, 201 (1995), p. 202; 134 K: Liu et al., Physica C 246, 203 (1995).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Carbon allotrope SCs   (5 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{carb}
+  \SCpoint{%
+    family    = {carb},%
+    marker    = {std},%
+    material  = {Carbon nanotube ropes},%
+    plotlabel = {rope-CNT},%
+    year      = {2001},%
+    month     = {3},%
+    day       = {12},%
+    Tc        = {0.55},%
+    crit      = {resistance drop (one sample)},%
+    authors   = {M. Kociak, A. Yu. Kasumov, S. Gu\'eron, B. Reulet, I. I. Khodos, Yu. B. Gorbatov, V. T. Volkov, L. Vaccarini, and H. Bouchiat},%
+    title     = {Superconductivity in ropes of single-walled carbon nanotubes},%
+    journal   = {Physical Review Letters 86, 2416--2419 (2001)},%
+    doi       = {10.1103/PhysRevLett.86.2416},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {carb},%
+    marker    = {std},%
+    material  = {Boron-doped diamond},%
+    plotlabel = {B-doped diamond},%
+    year      = {2004},%
+    month     = {4},%
+    day       = {1},%
+    Tc        = {4},%
+    crit      = {as reported ($\approx$4 K)},%
+    authors   = {E. A. Ekimov, V. A. Sidorov, E. D. Bauer, N. N. Mel'nik, N. J. Curro, J. D. Thompson, and S. M. Stishov},%
+    title     = {Superconductivity in diamond},%
+    journal   = {Nature 428, 542--545 (2004)},%
+    doi       = {10.1038/nature02449},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {carb},%
+    marker    = {std},%
+    material  = {\ce{CaC_6}},%
+    year      = {2005},%
+    month     = {8},%
+    day       = {18},%
+    Tc        = {11.5},%
+    crit      = {magnetization (bulk sample)},%
+    authors   = {N. Emery, C. H\'erold, M. d'Astuto, V. Garcia, Ch. Bellin, J. F. Mar\^ech\'e, P. Lagrange, and G. Loupias},%
+    title     = {Superconductivity of Bulk \ce{CaC_6}},%
+    journal   = {Physical Review Letters 95, 087003 (2005)},%
+    doi       = {10.1103/PhysRevLett.95.087003},%
+    notes     = {Graphite intercalation compound (GIC), previously plotted among the organic superconductors; EdwardT95 suggested a separate category or merging with the carbon allotropes (done). Also reported by Weller et al. (see \ce{YbC_6}).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {carb},%
+    marker    = {std},%
+    material  = {\ce{YbC_6}},%
+    year      = {2005},%
+    month     = {9},%
+    day       = {29},%
+    Tc        = {6.5},%
+    crit      = {as reported},%
+    authors   = {T. E. Weller, M. Ellerby, S. S. Saxena, R. P. Smith, and N. T. Skipper},%
+    title     = {Superconductivity in the intercalated graphite compounds \ce{C_6Yb} and \ce{C_6Ca}},%
+    journal   = {Nature Physics 1, 39--41 (2005)},%
+    doi       = {10.1038/nphys0010},%
+    notes     = {Graphite intercalation compound (GIC); see \ce{CaC_6}. The same paper also reports \ce{CaC_6} ($\approx$11.5 K).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {carb},%
+    marker    = {inq},%
+    material  = {Multiwalled carbon nanotubes},%
+    detail    = {entirely end-bonded},%
+    plotlabel = {MW-CNT},%
+    year      = {2006},%
+    month     = {2},%
+    day       = {10},%
+    Tc        = {12},%
+    crit      = {as reported (``as high as 12 K'')},%
+    authors   = {I. Takesue, J. Haruyama, N. Kobayashi, S. Chiashi, S. Maruyama, T. Sugai, and H. Shinohara},%
+    title     = {Superconductivity in Entirely End-Bonded Multiwalled Carbon Nanotubes},%
+    journal   = {Physical Review Letters 96, 057001 (2006)},%
+    doi       = {10.1103/PhysRevLett.96.057001},%
+    notes     = {REPRODUCTION IN QUESTION: no independent reproduction found; negative test: Sun et al., APS March Meeting 2007, abstract D31.00010.},%
+    status    = {decide},%
+    todo      = {check $T_{\mathrm{c}}$; maybe skip, since reproduction is in question?}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Iron-based SCs   (8 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{iron}
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {LaOFeP},%
+    year      = {2006},%
+    month     = {7},%
+    day       = {15},%
+    Tc        = {4},%
+    crit      = {as reported ($\approx$4 K)},%
+    authors   = {Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono},%
+    title     = {Iron-Based Layered Superconductor: LaOFeP},%
+    journal   = {Journal of the American Chemical Society 128, 10012--10013 (2006)},%
+    doi       = {10.1021/ja063355c},%
+    notes     = {Received 19 June 2006. Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {\ce{La[O_{1-x}F_x]FeAs}},%
+    plotlabel = {LaOFFeAs},%
+    year      = {2008},%
+    month     = {2},%
+    day       = {23},%
+    Tc        = {26},%
+    crit      = {as reported (title value)},%
+    authors   = {Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono},%
+    title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $T_{\mathrm{c}}$ = 26 K},%
+    journal   = {Journal of the American Chemical Society 130, 3296--3297 (2008)},%
+    doi       = {10.1021/ja800073m},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {\ce{SmFeAsO_{1-x}F_x}},%
+    plotlabel = {SmOFeAs:F},%
+    year      = {2008},%
+    month     = {5},%
+    day       = {31},%
+    datenote  = {EdwardT95: 29 May},%
+    Tc        = {55},%
+    crit      = {resistive onset (Meissner onset 54.6 K)},%
+    authors   = {Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao},%
+    title     = {Superconductivity at 55 K in Iron-Based F-Doped Layered Quaternary Compound \ce{SmFeAsO_{1-x}F_x}},%
+    journal   = {Chinese Physics Letters 25, 2215--2216 (2008)},%
+    doi       = {10.1088/0256-307X/25/6/080},%
+    notes     = {Received 24 April 2008; ``Published'' date 31 May 2008 on the journal page.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {$\alpha$-FeSe},%
+    detail    = {PbO-type structure},%
+    year      = {2008},%
+    month     = {9},%
+    day       = {5},%
+    Tc        = {8},%
+    crit      = {zero resistance},%
+    authors   = {F.-C. Hsu, J.-Y. Luo, K.-W. Yeh, T.-K. Chen, T.-W. Huang, P. M. Wu, Y.-C. Lee, Y.-L. Huang, Y.-Y. Chu, D.-C. Yan, and M.-K. Wu},%
+    title     = {Superconductivity in the PbO-type structure $\alpha$-FeSe},%
+    journal   = {Proceedings of the National Academy of Sciences 105, 14262--14264 (2008)},%
+    doi       = {10.1073/pnas.0807325105},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {\ce{Sr_{1-x}Sm_xFeAsF}},%
+    plotlabel = {Sr/Sm-FeAsF},%
+    year      = {2009},%
+    month     = {3},%
+    day       = {9},%
+    Tc        = {56},%
+    crit      = {as reported (resistivity and susceptibility)},%
+    authors   = {G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen},%
+    title     = {Superconductivity at 56 K in samarium-doped SrFeAsF},%
+    journal   = {Journal of Physics: Condensed Matter 21, 142203 (2009)},%
+    doi       = {10.1088/0953-8984/21/14/142203},%
+    notes     = {Sm-doped SrFeAsF. The date is the online publication date.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$; is the label ``Sr/Sm-FeAsF'' an acceptable shorthand?}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {FeSe/SrTiO$_3$, 1 UC},%
+    plotlabel = {FeSe monolayer},%
+    year      = {2013},%
+    month     = {5},%
+    day       = {26},%
+    Tc        = {65},%
+    crit      = {spectroscopic (ARPES), 65 $\pm$ 5 K},%
+    authors   = {S. He et al.},%
+    title     = {Phase diagram and electronic indication of high-temperature superconductivity at 65 K in single-layer FeSe films},%
+    journal   = {Nature Materials 12, 605--610 (2013)},%
+    doi       = {10.1038/nmat3648},%
+    notes     = {Transport onset $>$50 K in an earlier study: Wang et al., Chin. Phys. Lett. 29, 037402 (2012). Spectroscopic value, not a transport $T_{\mathrm{c}}$.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {inq},%
+    material  = {FeSe/SrTiO$_3$ film},%
+    plotlabel = {FeSe film},%
+    year      = {2014},%
+    month     = {11},%
+    day       = {24},%
+    datenote  = {advance online; print January 2015},%
+    Tc        = {100},%
+    crit      = {in-situ four-probe transport (``above 100 K'')},%
+    authors   = {J.-F. Ge, Z.-L. Liu, C. Liu, C.-L. Gao, D. Qian, Q.-K. Xue, Y. Liu, and J.-F. Jia},%
+    title     = {Superconductivity above 100 K in single-layer FeSe films on doped SrTiO$_3$},%
+    journal   = {Nature Materials 14, 285--289 (2015)},%
+    doi       = {10.1038/nmat4153},%
+    notes     = {REPRODUCTION IN QUESTION: an independent in-situ study found only a $\approx$40 K onset (Pedersen et al., PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel et al., Symmetry 12, 1402 (2020)).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {\ce{SmFeAsO}:Th,F},%
+    detail    = {nominal \ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
+    plotlabel = {SmOFeAs:Th,F},%
+    year      = {2017},%
+    month     = {7},%
+    day       = {14},%
+    Tc        = {58.6},%
+    crit      = {resistive onset (magnetic onset $\approx$58.0 K)},%
+    authors   = {X.-C. Wang, J. Yu, B.-B. Ruan, B.-J. Pan, Q.-G. Mu, T. Liu, K. Zhao, G.-F. Chen, and Z.-A. Ren},%
+    title     = {Revisiting the Electron-Doped SmFeAsO: Enhanced Superconductivity up to 58.6 K by Th and F Codoping},%
+    journal   = {Chinese Physics Letters 34, 077401 (2017)},%
+    doi       = {10.1088/0256-307X/34/7/077401},%
+    notes     = {Day (14 July) from EdwardT95's table; the figure file only has ``July 2017''.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Kagome SCs   (2 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{kag}
+  \SCpoint{%
+    family    = {kag},%
+    marker    = {std},%
+    material  = {\ce{CsV_3Sb_5}},%
+    year      = {2020},%
+    month     = {12},%
+    day       = {10},%
+    Tc        = {2.5},%
+    crit      = {bulk (single crystals)},%
+    authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
+    title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
+    journal   = {Physical Review Letters 125, 247002 (2020)},%
+    doi       = {10.1103/PhysRevLett.125.247002},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {kag},%
+    marker    = {std},%
+    material  = {\ce{KV_3Sb_5}},%
+    year      = {2021},%
+    month     = {3},%
+    day       = {2},%
+    Tc        = {0.93},%
+    crit      = {as reported},%
+    authors   = {B. R. Ortiz et al.},%
+    title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
+    journal   = {Physical Review Materials 5, 034801 (2021)},%
+    doi       = {10.1103/PhysRevMaterials.5.034801},%
+    notes     = {Structural discovery: Ortiz et al., Phys. Rev. Materials 3, 094407 (2019). \ce{RbV_3Sb_5} ($\approx$0.92 K; Yin et al., Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021) is not plotted in the current figure (it is commented out in the code; EdwardT95's table does not include it either).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Nickel-based SCs   (7 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{ni}
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {std},%
+    material  = {\ce{Nd_{0.8}Sr_{0.2}NiO_2} film},%
+    plotlabel = {NdSrNiO film},%
+    year      = {2019},%
+    month     = {8},%
+    day       = {28},%
+    Tc        = {15},%
+    crit      = {upper end of the 9--15 K range across samples},%
+    authors   = {D. Li, K. Lee, B. Y. Wang, M. Osada, S. Crossley, H. R. Lee, Y. Cui, Y. Hikita, and H. Y. Hwang},%
+    title     = {Superconductivity in an infinite-layer nickelate},%
+    journal   = {Nature 572, 624--627 (2019)},%
+    doi       = {10.1038/s41586-019-1496-5},%
+    notes     = {Plotted: 15 K (upper end), consistent with EdwardT95's table. Earlier versions used 11 K (midpoint).},%
+    status    = {check},%
+    todo      = {verify against the original paper (9--15 K range; 15 K plotted)}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {pressure},%
+    material  = {\ce{Pr_{0.82}Sr_{0.18}NiO_2} film},%
+    plotlabel = {PrSrNiO film},%
+    year      = {2022},%
+    month     = {7},%
+    day       = {28},%
+    Tc        = {31},%
+    pressure  = {12.1},%
+    crit      = {resistive (cubic anvil cell)},%
+    authors   = {N. N. Wang, M. W. Yang, Z. Yang, K. Y. Chen, H. Zhang, Q. H. Zhang, Z. H. Zhu, Y. Uwatoko, L. Gu, X. L. Dong, J. P. Sun, K. J. Jin, and J.-G. Cheng},%
+    title     = {Pressure-induced monotonic enhancement of $T_{\mathrm{c}}$ to over 30 K in superconducting \ce{Pr_{0.82}Sr_{0.18}NiO_2} thin films},%
+    journal   = {Nature Communications 13, 4367 (2022)},%
+    doi       = {10.1038/s41467-022-32065-x},%
+    notes     = {Onset rises monotonically from $\approx$17 K at ambient pressure to $\approx$31 K at 12.1 GPa, without saturating.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {pressure},%
+    material  = {\ce{La_3Ni_2O_7}},%
+    year      = {2023},%
+    month     = {7},%
+    day       = {12},%
+    Tc        = {80},%
+    pressure  = {18.5},%
+    crit      = {resistive onset (maximum)},%
+    authors   = {H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang},%
+    title     = {Signatures of superconductivity near 80 K in a nickelate under high pressure},%
+    journal   = {Nature 621, 493--498 (2023)},%
+    doi       = {10.1038/s41586-023-06408-7},%
+    notes     = {Superconducting over 14.0--43.5 GPa. Pressure corrected from 14 GPa to 18.5 GPa to match the source data of Fig. 4 (run 1). Preprint: arXiv:2305.09586, ``Superconductivity near 80 Kelvin in single crystals of \ce{La_3Ni_2O_7} under pressure''.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {pressure},%
+    material  = {\ce{La_4Ni_3O_{10-\delta}}},%
+    plotlabel = {La4Ni3O10},%
+    year      = {2024},%
+    month     = {7},%
+    day       = {17},%
+    Tc        = {30.1},%
+    pressure  = {69},%
+    crit      = {resistive onset, deviation from the linear normal state (sample S2, KBr medium)},%
+    authors   = {Y. Zhu, D. Peng, E. Zhang et al.},%
+    title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{10-\delta}} single crystals},%
+    journal   = {Nature 631, 531--536 (2024)},%
+    doi       = {10.1038/s41586-024-07553-3},%
+    notes     = {30.1 K at 69.0 GPa per arXiv:2311.07353v3 and Extended Data Fig. 5.},%
+    status    = {ok}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {std},%
+    material  = {\ce{La_2PrNi_2O_7} film},%
+    plotlabel = {La2PrNi2O7 film},%
+    year      = {2025},%
+    month     = {5},%
+    day       = {29},%
+    Tc        = {48},%
+    crit      = {onset (zero resistance above 30 K)},%
+    authors   = {Y. Liu, E. K. Ko, Y. Tarn et al.},%
+    title     = {Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films},%
+    journal   = {Nature Materials 24, 1221--1227 (2025)},%
+    doi       = {10.1038/s41563-025-02258-y},%
+    notes     = {Replaces the earlier 45 K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou et al., Nature 640, 641 (2025), DOI 10.1038/s41586-025-08755-z; online 17 February 2025), which was plotted in earlier versions.},%
+    status    = {ok}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {pressure},%
+    material  = {\ce{La_2SmNi_2O_7}},%
+    detail    = {measured: \ce{La_{1.57}Sm_{1.43}Ni_2O_7}},%
+    plotlabel = {LaSmNiO},%
+    year      = {2025},%
+    month     = {12},%
+    day       = {2},%
+    datenote  = {online; journal volume year 2026},%
+    Tc        = {92},%
+    pressure  = {21.6},%
+    crit      = {onset (zero resistance 73 K)},%
+    authors   = {Y. Li et al.},%
+    title     = {Signatures of superconductivity above 90 K in a nickelate under high pressure},%
+    journal   = {Nature 649, 871--876 (2026)},%
+    doi       = {10.1038/s41586-025-09954-4},%
+    notes     = {Plotted: 92 K onset with zero resistance at 73 K (main text; EdwardT95's table value). A 96 K onset without zero resistance is reported at 21.6--29.6 GPa (Extended Data Fig. 10) and was plotted in an earlier version.},%
+    status    = {check},%
+    todo      = {verify against the paper (92 K vs 96 K choice; pressure)}%
+  }
+  \SCpoint{%
+    family    = {ni},%
+    marker    = {std},%
+    material  = {(La,Pr)$_3$Ni$_2$O$_7$ film},%
+    year      = {2026},%
+    month     = {3},%
+    day       = {10},%
+    datenote  = {online (day from EdwardT95)},%
+    Tc        = {63},%
+    crit      = {resistive onset, deviation from a linear fit (sample S1; its zero resistance $\approx$30 K)},%
+    authors   = {G. Zhou et al.},%
+    title     = {Superconductivity onset above 60 K in ambient-pressure nickelate films},%
+    journal   = {National Science Review 13, nwag151 (2026)},%
+    doi       = {10.1093/nsr/nwag151},%
+    notes     = {Fig. 1c. The $\approx$37 K zero resistance quoted in the abstract belongs to a second film (S2, onset 56 K). Preprint: arXiv:2512.04708. Added following EdwardT95's suggestion.},%
+    status    = {check},%
+    todo      = {verify against the paper; confirm the publication date}%
+  }
+% ----------------------------------------------------------------------------------------------------------------------
+%  Strontium ruthenate   (1 points)
+% ----------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{ru}
+  \SCpoint{%
+    family    = {ru},%
+    marker    = {std},%
+    material  = {\ce{Sr_2RuO_4}},%
+    year      = {1994},%
+    month     = {12},%
+    day       = {8},%
+    Tc        = {0.93},%
+    crit      = {as reported},%
+    authors   = {Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg},%
+    title     = {Superconductivity in a layered perovskite without copper},%
+    journal   = {Nature 372, 532--534 (1994)},%
+    doi       = {10.1038/372532a0},%
+    notes     = {Cleaner crystals later reached 1.5 K (Mackenzie et al., PRL 80, 161 (1998)); not plotted.},%
+    status    = {ok}%
+  }
+
+\end{longtable}
+
+\vspace{1.5ex}
+{\scriptsize Total: \arabic{SCtotal} data points in 11 material families.}
+
+\end{document}
