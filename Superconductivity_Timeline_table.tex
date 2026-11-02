@@ -36,6 +36,7 @@
 %   Tc, pressure                  Tc in K exactly as plotted; pressure in GPa (leave out for ambient)
 %   crit                          Tc criterion (onset, zero resistance, ...)
 %   authors, title, journal, doi  The reference (no issue numbers: sources disagree on several of them)
+%   citelabel           optional  The label you have for the article locally (for example in Mendeley or in a .bib file)
 %   notes                         Alternative values, disputes, other references
 %   status                        ok (verified) | check (still to verify) | decide (open decision);   todo = what is left to do
 %
@@ -55,7 +56,7 @@
 %             Changed main header to be dark background and light text. Edited spacing of secondary lines in most cells. Made bold-header text again, but
 %             now fixed math-mode items to look right (manually making them slanted, and keeping them in text mode). Made spacing of top table nicer. 
 %             Made spacing of both main and following header lines better, and centered in heigh looking. Removed the 'plotted at ...'  text, no need to
-%             put more information there anyway. 
+%             put more information there anyway. Added in the actual SC timeline figure in the top, as a mini version. Added citelabel support. 
 
 
 % Initial settings and macros
@@ -78,6 +79,7 @@
   %\newdateformat{monthyeardate}{\monthname[\THEMONTH] \THEYEAR}
   \newdateformat{monthyeardatetext}{\monthname[\THEMONTH] \THEDAY, \THEYEAR}
 
+\hypersetup{colorlinks=true,linkcolor=Black!90,citecolor=figurecolor1,urlcolor=figurecolor1}
 
 
 % Colors and other settings -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
@@ -386,7 +388,7 @@
     \immediate\write\@auxout{\string\SCsetcount{\SC@f}{\the\csname c@SCn@\SC@f\endcsname}}}}
 
   % The key=value interface for one data point 
-  \def\SC@keylist{family,marker,material,detail,plotlabel,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,notes,status,todo}
+  \def\SC@keylist{family,marker,material,detail,plotlabel,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,citelabel,notes,status,todo}
   \newcommand\SC@defkey[1]{\define@key{SCpt}{#1}{\global\@namedef{SC@#1}{##1}}}
   \@for\SC@k:=\SC@keylist\do{\expandafter\SC@defkey\expandafter{\SC@k}}
   \newcommand\SC@resetkeys{%
@@ -423,9 +425,12 @@
     \SC@authors
     \ifx\SC@title\@empty\else, ``\textit{\SC@title}''\fi
     \ifx\SC@journal\@empty\else, \SC@journal\fi.%
-    \par{DOI:~% 
+    \par
+    \ifx\SC@citelabel\@empty\else{Citation label:~{\ttfamily\color{figurecolor1}{\SC@citelabel}}, }\fi%
+    {DOI:~% 
       \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
-      \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}}
+      \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}%
+    }
   
   % notes cell
   \newcommand\SC@notescell{\SC@notes}
@@ -669,6 +674,7 @@
     crit      = {resistive},%
     authors   = {H. Kamerlingh Onnes},%
     journal   = {Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911)},%
+    citelabel = {},%
     notes     = {Month set to April for plotting: experiment 8 April 1911, first communication late April 1911; the three Leiden Communications span April--November 1911.},%
     status    = {check},%
     todo      = {check the original papers for the $T_{\mathrm{c}}$ value}%
@@ -683,6 +689,7 @@
     crit      = {modern accepted value (1913 report: $\approx$6~K)},%
     authors   = {H. Kamerlingh Onnes},%
     journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
+    citelabel = {},%
     notes     = {Accepted value per van Delft \& Kes, Physics Today 63(9), 38 (2010).},%
     status    = {ok}%
   }
@@ -696,6 +703,7 @@
     crit      = {modern accepted value (1930 value not re-verified)},%
     authors   = {W. Meissner and H. Franz},%
     journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
+    citelabel = {},%
     doi       = {10.1007/BF01339224},%
     status    = {check},%
     todo      = {find a source for the modern accepted value; note the original value for history}%
@@ -709,6 +717,7 @@
     crit      = {as reported},%
     authors   = {G. Aschermann, E. Friedrich, E. Justi, and J. Kramer},%
     journal   = {Physikalische Zeitschrift 42, 349--360 (1941)},%
+    citelabel = {},%
     doi       = {10.1007/978-3-642-99713-6_57},%
     notes     = {No month found, so plotted at the year only. The DOI belongs to the article as a book chapter, published later.},%
     status    = {check},%
@@ -726,6 +735,7 @@
     authors   = {G. F. Hardy and J. K. Hulm},%
     title     = {Superconducting Silicides and Germanides},%
     journal   = {Physical Review 89, 884--885 (1953)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRev.89.884},%
     notes     = {Value confirmed against the original paper.},%
     status    = {ok}%
@@ -742,6 +752,7 @@
     authors   = {B. T. Matthias, T. H. Geballe, S. Geller, and E. Corenzwit},%
     title     = {Superconductivity of \ce{Nb_3Sn}},%
     journal   = {Physical Review 95, 1435--1436 (1954)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRev.95.1435},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -758,6 +769,7 @@
     authors   = {J. R. Gavaler},%
     title     = {Superconductivity in Nb--Ge Films above 22~K},%
     journal   = {Applied Physics Letters 23, 480--482 (1973)},%
+    citelabel = {},%
     doi       = {10.1063/1.1654966},%
     notes     = {A 23.2~K onset was reported in 1974: Testardi et al., Solid State Commun. 15, 1 (1974).},%
     status    = {check},%
@@ -775,6 +787,7 @@
     authors   = {R. J. Cava et al.},%
     title     = {Superconductivity near 30~K without copper: the \ce{Ba_{0.6}K_{0.4}BiO_3} perovskite},%
     journal   = {Nature 332, 814--816 (1988)},%
+    citelabel = {},%
     doi       = {10.1038/332814a0},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -790,6 +803,7 @@
     authors   = {R. J. Cava et al.},%
     title     = {Superconductivity at 23~K in yttrium palladium boride carbide},%
     journal   = {Nature 367, 146--148 (1994)},%
+    citelabel = {},%
     doi       = {10.1038/367146a0},%
     notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by Sun et al., Physica C 230, 435 (1994).},%
     status    = {check},%
@@ -806,6 +820,7 @@
     authors   = {J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu},%
     title     = {Superconductivity at 39~K in magnesium diboride},%
     journal   = {Nature 410, 63--64 (2001)},%
+    citelabel = {},%
     doi       = {10.1038/35065039},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -822,6 +837,7 @@
     authors   = {K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya},%
     title     = {Superconductivity in compressed lithium at 20~K},%
     journal   = {Nature 419, 597--599 (2002)},%
+    citelabel = {},%
     doi       = {10.1038/nature01098},%
     notes     = {Onset of the resistance drop at 30~GPa ($\approx$7~K). Lower values from other groups: 9--16~K at 23--80~GPa (Struzhkin et al., Science 298, 1213 (2002)); $\approx$14~K at 30~GPa in a helium medium (Deemyad \& Schilling, PRL 91, 167001 (2003)).},%
     status    = {check},%
@@ -844,6 +860,7 @@
     authors   = {A. P. Drozdov, M. I. Eremets, I. A. Troyan, V. Ksenofontov, and S. I. Shylin},%
     title     = {Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system},%
     journal   = {Nature 525, 73--76 (2015)},%
+    citelabel = {},%
     doi       = {10.1038/nature14964},%
     notes     = {The pressure of $\approx$155~GPa is taken from the preprint source data (Fig. 4, arXiv:1506.08190).},%
     status    = {check},%
@@ -861,6 +878,7 @@
     authors   = {M. Somayazulu et al.},%
     title     = {Evidence for Superconductivity above 260~K in Lanthanum Superhydride at Megabar Pressures},%
     journal   = {Physical Review Letters 122, 027001 (2019)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.122.027001},%
     notes     = {Plotted: Somayazulu et al. (first publication; higher $T_{\mathrm{c}}$ and pressure). Alternative used by EdwardT95: Drozdov et al., Nature 569, 528 (2019), DOI 10.1038/s41586-019-1201-8, published 22 May 2019: $\approx$250~K at $\approx$170~GPa.},%
     status    = {check},%
@@ -879,6 +897,7 @@
     authors   = {Y. Kong et al.},%
     title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
     journal   = {Nature Communications 12, 5075 (2021)},%
+    citelabel = {},%
     doi       = {10.1038/s41467-021-25372-2},%
     notes     = {Same paper as \ce{YH_9}. Abstract value; the main-text maximum is 224~K at 166~GPa (also reported by Troyan et al., Adv. Mater. 33, 2006832 (2021)). The preprint value (227~K at 237~GPa) is intentionally not used.},%
     status    = {check},%
@@ -897,6 +916,7 @@
     authors   = {Y. Kong et al.},%
     title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
     journal   = {Nature Communications 12, 5075 (2021)},%
+    citelabel = {},%
     doi       = {10.1038/s41467-021-25372-2},%
     notes     = {Same paper as \ce{YH_6}.},%
     status    = {check},%
@@ -918,6 +938,7 @@
     authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
     title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
     journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.43.1892},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -934,6 +955,7 @@
     authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
     title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
     journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.50.1595},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -950,6 +972,7 @@
     authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
     title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
     journal   = {Physical Review Letters 52, 679--682 (1984)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.52.679},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -965,6 +988,7 @@
     authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
     title     = {Heavy-Fermion Superconductivity at $T_{\mathrm{c}}$ = 2~K in the Antiferromagnet \ce{UPd_2Al_3}},%
     journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
+    citelabel = {},%
     doi       = {10.1007/BF01453750},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -981,6 +1005,7 @@
     authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
     title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3~K},%
     journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
+    citelabel = {},%
     doi       = {10.1088/0953-8984/13/17/103},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -996,6 +1021,7 @@
     authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
     title     = {Plutonium-based superconductivity with a transition temperature above 18~K},%
     journal   = {Nature 420, 297--299 (2002)},%
+    citelabel = {},%
     doi       = {10.1038/nature01212},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1012,6 +1038,7 @@
     authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
     title     = {Advances in the preparation and characterization of transuranium systems},%
     journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
+    citelabel = {},%
     doi       = {10.1088/0953-8984/15/28/369},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1033,6 +1060,7 @@
     authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
     title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
     journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
+    citelabel = {},%
     doi       = {10.1051/jphyslet:0198000410409500},%
     notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12~kbar = 1.2~GPa.},%
     status    = {check},%
@@ -1049,6 +1077,7 @@
     authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
     title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $T_{\mathrm{c}}$ = 11.6~K, resistive onset = 12.5~K)},%
     journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
+    citelabel = {},%
     doi       = {10.1021/ic00339a004},%
     notes     = {Value verified against the original paper.},%
     status    = {decide},%
@@ -1065,6 +1094,7 @@
     authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
     title     = {Superconductivity in alkali-metal-doped picene},%
     journal   = {Nature 464, 76--78 (2010)},%
+    citelabel = {},%
     doi       = {10.1038/nature08859},%
     notes     = {REPRODUCTION IN QUESTION: Ruff et al., PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403; Heguri et al., PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502.},%
     status    = {decide},%
@@ -1086,6 +1116,7 @@
     authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
     title     = {Superconductivity at 18~K in potassium-doped \ce{C_{60}}},%
     journal   = {Nature 350, 600--601 (1991)},%
+    citelabel = {},%
     doi       = {10.1038/350600a0},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1103,6 +1134,7 @@
     authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
     title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
     journal   = {Nature 352, 222--223 (1991)},%
+    citelabel = {},%
     doi       = {10.1038/352222a0},%
     notes     = {Diamagnetic shielding $>$60\%.},%
     status    = {check},%
@@ -1122,6 +1154,7 @@
     authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
     title     = {Bulk superconductivity at 38~K in a molecular system},%
     journal   = {Nature Materials 7, 367--371 (2008)},%
+    citelabel = {},%
     doi       = {10.1038/nmat2179},%
     notes     = {A15 structure (body-centred-cubic packing). The earlier 40~K trace report (Palstra et al., Solid State Commun. 93, 327 (1995)) is deliberately omitted, superseded by this bulk measurement.},%
     status    = {check},%
@@ -1143,6 +1176,7 @@
     authors   = {J. G. Bednorz and K. A. M\"uller},%
     title     = {Possible high $T_{\mathrm{c}}$ superconductivity in the Ba--La--Cu--O system},%
     journal   = {Zeitschrift f\"ur Physik B 64, 189--193 (1986)},%
+    citelabel = {},%
     doi       = {10.1007/BF01303701},%
     notes     = {Received 17 April 1986; published June 1986.},%
     status    = {check},%
@@ -1161,6 +1195,7 @@
     authors   = {R. J. Cava et al.},%
     title     = {Bulk superconductivity at 36~K in \ce{La_{1.8}Sr_{0.2}CuO_4}},%
     journal   = {Physical Review Letters 58, 408--410 (1987)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.58.408},%
     notes     = {Note 5 of the paper discusses the transition width (1.4~K).},%
     status    = {check},%
@@ -1178,6 +1213,7 @@
     authors   = {M. K. Wu et al.},%
     title     = {Superconductivity at 93~K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure},%
     journal   = {Physical Review Letters 58, 908--910 (1987)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.58.908},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1194,6 +1230,7 @@
     authors   = {H. Maeda, Y. Tanaka, M. Fukutomi, and T. Asano},%
     title     = {A New High-$T_{\mathrm{c}}$ Oxide Superconductor without a Rare Earth Element},%
     journal   = {Japanese Journal of Applied Physics 27, L209--L210 (1988)},%
+    citelabel = {},%
     doi       = {10.1143/JJAP.27.L209},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1211,6 +1248,7 @@
     authors   = {S. S. P. Parkin et al.},%
     title     = {Bulk Superconductivity at 125~K in \ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
     journal   = {Physical Review Letters 60, 2539--2542 (1988)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.60.2539},%
     notes     = {Earlier report: Sheng \& Hermann, Nature 332, 138 (1988): 120~K onset, March 1988.},%
     status    = {check},%
@@ -1228,6 +1266,7 @@
     authors   = {A. Schilling, M. Cantoni, J. D. Guo, and H. R. Ott},%
     title     = {Superconductivity above 130~K in the Hg-Ba-Ca-Cu-O system},%
     journal   = {Nature 363, 56--58 (1993)},%
+    citelabel = {},%
     doi       = {10.1038/363056a0},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1246,6 +1285,7 @@
     authors   = {L. Gao et al.},%
     title     = {Superconductivity up to 164~K in HgBa$_2$Ca$_{m-1}$Cu$_m$O$_{2m+2+\delta}$ ($m$ = 1, 2, 3) under quasihydrostatic pressures},%
     journal   = {Physical Review B 50, 4260(R)--4263(R) (1994)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevB.50.4260},%
     notes     = {``A record high temperature of 164~K was reached in Hg 1:2:2:3 at 31~GPa'' (p. 4263); the onset is defined in the Fig. 2 inset.},%
     status    = {check},%
@@ -1264,6 +1304,7 @@
     authors   = {G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu},%
     title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{8+$\delta$}} by T1 substitution},%
     journal   = {Physics Letters A 192, 122--124 (1994)},%
+    citelabel = {},%
     doi       = {10.1016/0375-9601(94)91026-X},%
     notes     = {Zero-resistance value used for consistency with Parkin et al. (TlBaCaCuO). Values as given by the same group in Dai et al., Physica C 243, 201 (1995), p. 202; 134~K: Liu et al., Physica C 246, 203 (1995).},%
     status    = {check},%
@@ -1286,6 +1327,7 @@
     authors   = {M. Kociak, A. Yu. Kasumov, S. Gu\'eron, B. Reulet, I. I. Khodos, Yu. B. Gorbatov, V. T. Volkov, L. Vaccarini, and H. Bouchiat},%
     title     = {Superconductivity in ropes of single-walled carbon nanotubes},%
     journal   = {Physical Review Letters 86, 2416--2419 (2001)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.86.2416},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1303,6 +1345,7 @@
     authors   = {E. A. Ekimov, V. A. Sidorov, E. D. Bauer, N. N. Mel'nik, N. J. Curro, J. D. Thompson, and S. M. Stishov},%
     title     = {Superconductivity in diamond},%
     journal   = {Nature 428, 542--545 (2004)},%
+    citelabel = {},%
     doi       = {10.1038/nature02449},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1319,6 +1362,7 @@
     authors   = {N. Emery, C. H\'erold, M. d'Astuto, V. Garcia, Ch. Bellin, J. F. Mar\^ech\'e, P. Lagrange, and G. Loupias},%
     title     = {Superconductivity of Bulk \ce{CaC_6}},%
     journal   = {Physical Review Letters 95, 087003 (2005)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.95.087003},%
     notes     = {Graphite intercalation compound (GIC), previously plotted among the organic superconductors; EdwardT95 suggested a separate category or merging with the carbon allotropes (done). Also reported by Weller et al. (see \ce{YbC_6}).},%
     status    = {check},%
@@ -1336,6 +1380,7 @@
     authors   = {T. E. Weller, M. Ellerby, S. S. Saxena, R. P. Smith, and N. T. Skipper},%
     title     = {Superconductivity in the intercalated graphite compounds \ce{C_6Yb} and \ce{C_6Ca}},%
     journal   = {Nature Physics 1, 39--41 (2005)},%
+    citelabel = {},%
     doi       = {10.1038/nphys0010},%
     notes     = {Graphite intercalation compound (GIC); see \ce{CaC_6}. The same paper also reports \ce{CaC_6} ($\approx$11.5~K).},%
     status    = {check},%
@@ -1355,6 +1400,7 @@
     authors   = {I. Takesue, J. Haruyama, N. Kobayashi, S. Chiashi, S. Maruyama, T. Sugai, and H. Shinohara},%
     title     = {Superconductivity in Entirely End-Bonded Multiwalled Carbon Nanotubes},%
     journal   = {Physical Review Letters 96, 057001 (2006)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.96.057001},%
     notes     = {REPRODUCTION IN QUESTION: no independent reproduction found; negative test: Sun et al., APS March Meeting 2007, abstract D31.00010.},%
     status    = {decide},%
@@ -1376,6 +1422,7 @@
     authors   = {Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono},%
     title     = {Iron-Based Layered Superconductor: LaOFeP},%
     journal   = {Journal of the American Chemical Society 128, 10012--10013 (2006)},%
+    citelabel = {},%
     doi       = {10.1021/ja063355c},%
     notes     = {Received 19 June 2006. Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
     status    = {check},%
@@ -1394,6 +1441,7 @@
     authors   = {Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono},%
     title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $T_{\mathrm{c}}$ = 26~K},%
     journal   = {Journal of the American Chemical Society 130, 3296--3297 (2008)},%
+    citelabel = {},%
     doi       = {10.1021/ja800073m},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1412,6 +1460,7 @@
     authors   = {Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao},%
     title     = {Superconductivity at 55~K in Iron-Based F-Doped Layered Quaternary Compound \ce{SmFeAsO_{1-x}F_x}},%
     journal   = {Chinese Physics Letters 25, 2215--2216 (2008)},%
+    citelabel = {},%
     doi       = {10.1088/0256-307X/25/6/080},%
     notes     = {Received 24 April 2008; ``Published'' date 31 May 2008 on the journal page.},%
     status    = {check},%
@@ -1430,6 +1479,7 @@
     authors   = {F.-C. Hsu, J.-Y. Luo, K.-W. Yeh, T.-K. Chen, T.-W. Huang, P. M. Wu, Y.-C. Lee, Y.-L. Huang, Y.-Y. Chu, D.-C. Yan, and M.-K. Wu},%
     title     = {Superconductivity in the PbO-type structure $\alpha$-FeSe},%
     journal   = {Proceedings of the National Academy of Sciences 105, 14262--14264 (2008)},%
+    citelabel = {},%
     doi       = {10.1073/pnas.0807325105},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1447,6 +1497,7 @@
     authors   = {G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen},%
     title     = {Superconductivity at 56~K in samarium-doped SrFeAsF},%
     journal   = {Journal of Physics: Condensed Matter 21, 142203 (2009)},%
+    citelabel = {},%
     doi       = {10.1088/0953-8984/21/14/142203},%
     notes     = {Sm-doped SrFeAsF. The date is the online publication date.},%
     status    = {check},%
@@ -1465,6 +1516,7 @@
     authors   = {S. He et al.},%
     title     = {Phase diagram and electronic indication of high-temperature superconductivity at 65~K in single-layer FeSe films},%
     journal   = {Nature Materials 12, 605--610 (2013)},%
+    citelabel = {},%
     doi       = {10.1038/nmat3648},%
     notes     = {Transport onset $>$50~K in an earlier study: Wang et al., Chin. Phys. Lett. 29, 037402 (2012). Spectroscopic value, not a transport $T_{\mathrm{c}}$.},%
     status    = {check},%
@@ -1484,6 +1536,7 @@
     authors   = {J.-F. Ge, Z.-L. Liu, C. Liu, C.-L. Gao, D. Qian, Q.-K. Xue, Y. Liu, and J.-F. Jia},%
     title     = {Superconductivity above 100~K in single-layer FeSe films on doped SrTiO$_3$},%
     journal   = {Nature Materials 14, 285--289 (2015)},%
+    citelabel = {},%
     doi       = {10.1038/nmat4153},%
     notes     = {REPRODUCTION IN QUESTION: an independent in-situ study found only a $\approx$40~K onset (Pedersen et al., PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel et al., Symmetry 12, 1402 (2020)).},%
     status    = {check},%
@@ -1503,6 +1556,7 @@
     authors   = {X.-C. Wang, J. Yu, B.-B. Ruan, B.-J. Pan, Q.-G. Mu, T. Liu, K. Zhao, G.-F. Chen, and Z.-A. Ren},%
     title     = {Revisiting the Electron-Doped SmFeAsO: Enhanced Superconductivity up to 58.6~K by Th and F Codoping},%
     journal   = {Chinese Physics Letters 34, 077401 (2017)},%
+    citelabel = {},%
     doi       = {10.1088/0256-307X/34/7/077401},%
     notes     = {Day (14 July) from EdwardT95's table; the figure file only has ``July 2017''.},%
     status    = {check},%
@@ -1524,6 +1578,7 @@
     authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
     title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
     journal   = {Physical Review Letters 125, 247002 (2020)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevLett.125.247002},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
@@ -1540,6 +1595,7 @@
     authors   = {B. R. Ortiz et al.},%
     title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
     journal   = {Physical Review Materials 5, 034801 (2021)},%
+    citelabel = {},%
     doi       = {10.1103/PhysRevMaterials.5.034801},%
     notes     = {Structural discovery: Ortiz et al., Phys. Rev. Materials 3, 094407 (2019). \ce{RbV_3Sb_5} ($\approx$0.92~K; Yin et al., Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021) is not plotted in the current figure (it is commented out in the code; EdwardT95's table does not include it either).},%
     status    = {check},%
@@ -1562,6 +1618,7 @@
     authors   = {D. Li, K. Lee, B. Y. Wang, M. Osada, S. Crossley, H. R. Lee, Y. Cui, Y. Hikita, and H. Y. Hwang},%
     title     = {Superconductivity in an infinite-layer nickelate},%
     journal   = {Nature 572, 624--627 (2019)},%
+    citelabel = {},%
     doi       = {10.1038/s41586-019-1496-5},%
     notes     = {Plotted: 15~K (upper end), consistent with EdwardT95's table. Earlier versions used 11~K (midpoint).},%
     status    = {check},%
@@ -1581,6 +1638,7 @@
     authors   = {N. N. Wang, M. W. Yang, Z. Yang, K. Y. Chen, H. Zhang, Q. H. Zhang, Z. H. Zhu, Y. Uwatoko, L. Gu, X. L. Dong, J. P. Sun, K. J. Jin, and J.-G. Cheng},%
     title     = {Pressure-induced monotonic enhancement of $T_{\mathrm{c}}$ to over 30~K in superconducting \ce{Pr_{0.82}Sr_{0.18}NiO_2} thin films},%
     journal   = {Nature Communications 13, 4367 (2022)},%
+    citelabel = {},%
     doi       = {10.1038/s41467-022-32065-x},%
     notes     = {Onset rises monotonically from $\approx$17~K at ambient pressure to $\approx$31~K at 12.1~GPa, without saturating.},%
     status    = {check},%
@@ -1599,6 +1657,7 @@
     authors   = {H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang},%
     title     = {Signatures of superconductivity near 80~K in a nickelate under high pressure},%
     journal   = {Nature 621, 493--498 (2023)},%
+    citelabel = {},%
     doi       = {10.1038/s41586-023-06408-7},%
     notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1). Preprint: arXiv:2305.09586, ``Superconductivity near 80 Kelvin in single crystals of \ce{La_3Ni_2O_7} under pressure''.},%
     status    = {check},%
@@ -1618,6 +1677,7 @@
     authors   = {Y. Zhu, D. Peng, E. Zhang et al.},%
     title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{10-\delta}} single crystals},%
     journal   = {Nature 631, 531--536 (2024)},%
+    citelabel = {},%
     doi       = {10.1038/s41586-024-07553-3},%
     notes     = {30.1~K at 69.0~GPa per arXiv:2311.07353v3 and Extended Data Fig. 5.},%
     status    = {ok}%
@@ -1635,6 +1695,7 @@
     authors   = {Y. Liu, E. K. Ko, Y. Tarn et al.},%
     title     = {Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films},%
     journal   = {Nature Materials 24, 1221--1227 (2025)},%
+    citelabel = {},%
     doi       = {10.1038/s41563-025-02258-y},%
     notes     = {Replaces the earlier 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou et al., Nature 640, 641 (2025), DOI 10.1038/s41586-025-08755-z; online 17 February 2025), which was plotted in earlier versions.},%
     status    = {ok}%
@@ -1655,6 +1716,7 @@
     authors   = {Y. Li et al.},%
     title     = {Signatures of superconductivity above 90~K in a nickelate under high pressure},%
     journal   = {Nature 649, 871--876 (2026)},%
+    citelabel = {},%
     doi       = {10.1038/s41586-025-09954-4},%
     notes     = {Plotted: 92~K onset with zero resistance at 73~K (main text; EdwardT95's table value). A 96~K onset without zero resistance is reported at 21.6--29.6~GPa (Extended Data Fig. 10) and was plotted in an earlier version.},%
     status    = {check},%
@@ -1673,6 +1735,7 @@
     authors   = {G. Zhou et al.},%
     title     = {Superconductivity onset above 60~K in ambient-pressure nickelate films},%
     journal   = {National Science Review 13, nwag151 (2026)},%
+    citelabel = {},%
     doi       = {10.1093/nsr/nwag151},%
     notes     = {Fig. 1c. The $\approx$37~K zero resistance quoted in the abstract belongs to a second film (S2, onset 56~K). Preprint: arXiv:2512.04708. Added following EdwardT95's suggestion.},%
     status    = {check},%
@@ -1694,6 +1757,7 @@
     authors   = {Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg},%
     title     = {Superconductivity in a layered perovskite without copper},%
     journal   = {Nature 372, 532--534 (1994)},%
+    citelabel = {},%
     doi       = {10.1038/372532a0},%
     notes     = {Cleaner crystals later reached 1.5~K (Mackenzie et al., PRL 80, 161 (1998)); not plotted.},%
     status    = {ok}%
