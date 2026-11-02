@@ -454,7 +454,7 @@
 %\colorlet{pressureoutlinecolor}{Black}% not used anyway
 
 % circle
-\newcommand\SCdotcircle[3][standard]{%
+\providecommand\SCdotcircle[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \pscircle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW](0,0){3.5pt}%
     \pscircle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75](0,0){3.5pt}%
@@ -468,7 +468,7 @@
 }
 
 % triangle (pointing down)
-\newcommand\SCdottriangledown[3][standard]{%
+\providecommand\SCdottriangledown[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,gangle=180,unit=1mm](0,0.97)(2.860,2.475)%
     \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0.97)(2.860,2.475)%
@@ -481,7 +481,7 @@
 }
 
 % triangle (pointing up)
-\newcommand\SCdottriangleup[3][standard]{%
+\providecommand\SCdottriangleup[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \pstriangle[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid,unit=1mm](0,-0.97)(2.860,2.475)%
     \pstriangle[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=2pt 1pt,opacity=0.75,strokeopacity=0.3,unit=1mm](0,-0.97)(2.860,2.475)%
@@ -494,7 +494,7 @@
 }
 
 % square
-\newcommand\SCdotsquare[3][standard]{%
+\providecommand\SCdotsquare[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \psframe[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,unit=1mm](-0.97,-0.97)(0.97,0.97)%
     \psframe[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=dashed,dash=1.6pt 0.9pt,opacity=0.5,strokeopacity=0.5,unit=1mm](-0.97,-0.97)(0.97,0.97)%
@@ -507,7 +507,7 @@
 }
 
 % diamond
-\newcommand\SCdotdiamond[3][standard]{%
+\providecommand\SCdotdiamond[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{% original size was (1.222,1.876)
     \psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,gangle=180,unit=1mm](0,0)(1.1,1.7)%
     \psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,gangle=180,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(1.1,1.7)%
@@ -520,7 +520,7 @@
 }
 
 % rotated diamond
-\newcommand\SCdotdiamondrotated[3][standard]{%
+\providecommand\SCdotdiamondrotated[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \rput{60}(0,0){\psdiamond[linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linestyle=solid,linewidth=\fullLW,unit=1mm](0,0)(0.978,1.876)}%
     \rput{60}(0,0){\psdiamond[linecolor=#2,fillstyle=solid,fillcolor=#3!80!White,linestyle=dashed,dash=2pt 1pt,linewidth=\fullLW,opacity=0.75,strokeopacity=0.75,unit=1mm](0,0)(0.978,1.876)}%
@@ -533,7 +533,7 @@
 }
 
 % five-pointed star
-\newcommand\SCdotfivestar[3][standard]{%
+\providecommand\SCdotfivestar[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \rput{0} (0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
     \rput{72}(0,0){\PstPolygon[unit=0.15,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5,PolyIntermediatePoint=0.5]}%
@@ -551,7 +551,7 @@
 }
 
 % six-pointed star
-\newcommand\SCdotsixstar[3][standard]{%
+\providecommand\SCdotsixstar[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \rput{0} (0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
     \rput{60}(0,0){\PstPolygon[unit=0.13,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6,PolyIntermediatePoint=0.6]}%
@@ -569,7 +569,7 @@
 }
 
 % pentagon
-\newcommand\SCdotpentagon[3][standard]{%
+\providecommand\SCdotpentagon[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \rput{40} (0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
     \rput{112}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=5]}%
@@ -587,7 +587,7 @@
 }
 
 % hexagon
-\newcommand\SCdothexagon[3][standard]{%
+\providecommand\SCdothexagon[3][standard]{%
   \ifthenelse{\equal{#1}{inquestion}}{%
     \rput{10}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
     \rput{70}(0,0){\PstPolygon[unit=0.11,linecolor=#3!80!White,fillstyle=solid,fillcolor=#3!80!White,linewidth=\fullLW,linestyle=solid, linejoin=1,PolyNbSides=6]}%
