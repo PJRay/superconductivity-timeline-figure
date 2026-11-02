@@ -41,6 +41,8 @@ This file is a separate standalone file called `Superconductivity_Timeline_table
 This file creates a table that contains all the information for each data point in the main figure. 
 For now, the data in here is kept up to date with the latest version of the figure, manually. 
 
+The compiled PDF of this document is also kept up to date in this repository, for an easy overview.
+
 ### LaTeX background files
 The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
 They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
