@@ -54,7 +54,8 @@
 % 2026-11-02  Layout revision: 
 %             Changed main header to be dark background and light text. Edited spacing of secondary lines in most cells. Made bold-header text again, but
 %             now fixed math-mode items to look right (manually making them slanted, and keeping them in text mode). Made spacing of top table nicer. 
-%             Made spacing of both main and following header lines better, and centered in heigh looking. 
+%             Made spacing of both main and following header lines better, and centered in heigh looking. Removed the 'plotted at ...'  text, no need to
+%             put more information there anyway. 
 
 
 % Initial settings and macros
@@ -71,8 +72,15 @@
 % used to define set-width centered columns in the top description column
 \newcolumntype{K}[1]{>{\centering\arraybackslash}p{#1}}
 
+% to format \today in the way I want it
+\usepackage{datetime}
+  %\newdateformat{yyyymmdddate}{\THEYEAR-\twodigit{\THEMONTH}-\twodigit{\THEDAY}}
+  %\newdateformat{monthyeardate}{\monthname[\THEMONTH] \THEYEAR}
+  \newdateformat{monthyeardatetext}{\monthname[\THEMONTH] \THEDAY, \THEYEAR}
 
-% Colors -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
+
+
+% Colors and other settings -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 %<COLORDEFS>
   \def\SCtimelineBCSCOLOR{figurecolor1}
@@ -113,14 +121,27 @@
   \def\SCtimelineSrRuOCOLORnr{9}
   \def\SCtimelineStandardGridColor{Black!30!White}
 %</COLORDEFS>
+%<OTHERDEFS>
+  \def\inclusiontype{standalone} %if standalone, the bounding box will actually encompass everything - otherwise it'll be smaller to visually center the figure on a page
+  \def\languagesetting{english}
+  \def\smallersizenumber{2}
+  \def\smallestsizenumber{3}
+  \def\showlegendsetting{yes} %if "yes", a legend will be included
+  \def\shownoteboxsetting{yes} %if "yes", a note box will be included
+  \def\showscalemarkerssetting{yes} %if "yes", little arrows with labels will indicate the unit changes of the axes
+  \def\ShowPressureValues{true}  %if not set, or set to true, show the full pressure values - otherwise just indicate with *
+  \def\FillBackground{true} %if "true", the full background of the axes will be filled with white
+  \def\FillBackgroundGreys{true} %if "true", the different cut areas will be additionally filled with transparent grey areas
+%</OTHERDEFS>
 
 % colors used only in this table
-\colorlet{SCzebra}{White!96!Black}           % shading of every other row
+\colorlet{SCzebra}{White!96!Black}              % shading of every other row
 \colorlet{SCstatusok}{figurecolor4light!50}     % status chips
 \colorlet{SCstatuscheck}{figurecolor3light!50}  %  -
 \colorlet{SCstatusdecide}{figurecolor8light!50} %  -
-\colorlet{tableheadercolor}{Black!90}        % main header row background
-\colorlet{tableheadertextcolor}{White}       %  -
+\colorlet{tableheadercolor}{Black!90}           % main header row background
+\colorlet{tableheadertextcolor}{White}          %  -
+\colorlet{minipageCOLOR}{Black!3}               % color in the background of the top minipages
 
 
 % Data point markers -- COPIED from SCtimeline_2026version6.tex ("Define data point types" block)
@@ -489,7 +510,7 @@
 \setlength{\headwidth}{\textwidth}
 %\fancyhead[L]{\SCfooter ~~Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}
 %\fancyhead[R]{\SCfooter Page~\thepage\ of \pageref{lastpage}~~}
-\fancyhead[L]{\raisebox{\dimexpr \headheight-\baselineskip}{\SCfooter ~~Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}}
+\fancyhead[L]{\raisebox{\dimexpr \headheight-\baselineskip}{\SCfooter ~~Superconductivity timeline: data point overview}}
 \fancyhead[R]{\raisebox{\dimexpr \headheight-\baselineskip}{\SCfooter Page \thepage~of \pageref{lastpage}~~}}
 
 % first print out a nice headline, just on the first page
@@ -501,63 +522,117 @@
 %\vspace{-1.5ex}
 
 % now print out some information about the content of the main table
-\noindent
-\begin{center}
-  % an overview of the important columns in the main table, with descriptions of how to read them
-  \begin{minipage}[t]{0.37\textwidth}  
-    \scriptsize\setlength{\parindent}{0pt}\setlength{\parskip}{0.8ex}
-    {\bfseries\footnotesize Content~{\color{Black!90}\rule[0pt]{38.6em}{0.5pt}}}
-    \par\vspace{1ex}
-    {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
-    every data point of the figure, with the information behind it. Last compiled \today.}
-    \par\vspace{5ex}
-    
-    \scriptsize\setlength{\parindent}{0pt}\setlength{\parskip}{0.8ex}
-    {\bfseries\footnotesize How to read the table~{\color{Black!90}\rule[0pt]{31.9em}{0.5pt}}}
-    \par\vspace{1ex}
-    \textbf{Date and position.} 
-      The year is that of the first journal publication of the cited report, counting the advance online publication of an accepted paper. 
-      The table gives the full date where it is known, and under it the decimal year at which the dot is plotted: \emph{year} + (\emph{month} $-$ \textonehalf)/12, as in the figure code.
-    \par\vspace{0.4ex}
-    %\textbf{$T_{\mathrm{c}}$ and pressure.} 
-    \textbf{{\slshape T}\textsubscript{c} and pressure.} 
-      The value plotted, with the criterion of the cited paper (onset, zero resistance, \dots); unlike criteria are not interchangeable. 
-      The criteria are partly adapted from \href{https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg#Data}{EdwardT95's table on Wikimedia Commons}. 
-    \par\vspace{0.4ex}
-    \textbf{Markers.} 
-      \emph{standard} = filled with a dark outline; 
-      \emph{pressure} = filled and no outline: measured under the applied pressure given;
-      \emph{in question} = pale fill with dashed outline: the result has not been independently reproduced and published work questions it.
-    \par\vspace{0.4ex}
-    \textbf{Status.} 
-      \colorbox{SCstatusok}{\tiny\ding{51}~verified} the value was confirmed against the original paper;
-      \colorbox{SCstatuscheck}{\tiny to check} not yet verified by a human; 
-      \colorbox{SCstatusdecide}{\tiny decide} an open decision still not made.
-    %\par\vspace{0.4ex}
-    %\textbf{References.} 
-    %  Issue numbers are left out on purpose. 
-  \end{minipage}
-  \hspace{15mm}
-  % a table with families, markers, and counts summed up
-  \begin{minipage}[t]{0.35\textwidth}
-    {\bfseries\footnotesize Marker key~{\color{Black!90}\rule[0pt]{36em}{0.5pt}}}\par\vspace{0.6ex}
-    \renewcommand{\arraystretch}{0.7}\setlength{\tabcolsep}{1.6pt}
-    \begin{tabular}{@{} l @{\hspace{2mm}} l K{12.5mm} K{12.5mm} K{12.5mm} @{\hspace{2.2mm}} r @{}} % note, using K{} instead of c to have a set width, but still centered, column
-      \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
-      \SCkeyrow{bcs}
-      \SCkeyrow{hyd}
-      \SCkeyrow{hf}
-      \SCkeyrow{org}
-      \SCkeyrow{ful}
-      \SCkeyrow{cup}
-      \SCkeyrow{carb}
-      \SCkeyrow{iron}
-      \SCkeyrow{kag}
-      \SCkeyrow{ni}
-      \SCkeyrow{ru}
-    \end{tabular}
-  \end{minipage}
-\end{center}
+\noindent%
+\mbox{%
+  \centering
+  %\begin{center}
+    \hspace{0.5mm}
+    % the actual figure, in a mini version
+    \colorbox{minipageCOLOR}{%
+      \begin{minipage}[b][64mm][t]{0.2\textwidth}%
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex} % 
+      
+        { \bfseries\footnotesize%
+          Figure~{\color{Black!90}\rule[0pt]{19.7em}{0.5pt}}%
+        }%
+        \par\vspace{1ex}
+        Companion to {\ttfamily SCtimeline\_2026version6}, which results in the following, with all of the  
+          %{\ttfamily\textbackslash showlegendsetting}, 
+          %{\ttfamily\textbackslash shownoteboxsetting}, 
+          %{\ttfamily\textbackslash showscalemarkerssetting}, 
+          %{\ttfamily\textbackslash ShowPressureValues}, 
+          %{\ttfamily\textbackslash FillBackground}, and 
+          %{\ttfamily\textbackslash FillBackgroundGreys}
+          individual setting macros 
+        set to {\ttfamily yes} or {\ttfamily true}, to turn on all the individual figure elements. 
+        \par\vspace{1.6ex}
+        
+        \hspace{-0.9em}%
+        \scalebox{0.35}{\input{SCtimeline_2026version6.tex}}%
+        \par\vspace{0.6ex}
+        
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex} % 
+        This reference data table document was last compiled on \monthyeardatetext{\today}.
+        
+      \end{minipage}%
+    }%
+    \hspace{4mm}
+    %
+    % an overview of the important columns in the main table, with descriptions of how to read them
+    \colorbox{minipageCOLOR}{%
+      \begin{minipage}[b][63.5mm][t]{0.37\textwidth}  
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex}%
+        { \bfseries\footnotesize%
+          Content~{\color{Black!90}\rule[0pt]{38.6em}{0.5pt}}%
+        }%
+        \par\vspace{1ex}
+        { \scriptsize%
+          Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+          every data point of the figure, with the information behind it. %
+        }%
+        \par\vspace{5ex}
+        
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex}%
+        { \bfseries\footnotesize%
+          How to read the table~{\color{Black!90}\rule[0pt]{31.9em}{0.5pt}}%
+        }%
+        \par\vspace{1ex}
+        \textbf{Date and position.} 
+          The year is that of the first journal publication of the cited report, counting the advance online publication of an accepted paper. 
+          The table gives the full date where it is known, and under it the decimal year at which the dot is plotted: \emph{year} + (\emph{month} $-$ \textonehalf)/12, as in the figure code.
+        \par\vspace{0.4ex}
+        %\textbf{$T_{\mathrm{c}}$ and pressure.} 
+        \textbf{{\slshape T}\textsubscript{c} and pressure.} 
+          The value plotted, with the criterion of the cited paper (onset, zero resistance, \dots); unlike criteria are not interchangeable. 
+          The criteria are partly adapted from \href{https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg\#Data}{EdwardT95's table} on Wikimedia Commons. 
+        \par\vspace{0.4ex}
+        \textbf{Markers.} 
+          \emph{standard} = filled with a dark outline; 
+          \emph{pressure} = filled and no outline: measured under the applied pressure given;
+          \emph{in question} = pale fill with dashed outline: the result has not been independently reproduced and published work questions it.
+        \par\vspace{0.4ex}
+        \textbf{Status.} 
+          \colorbox{SCstatusok}{\tiny\ding{51}~verified} the value was confirmed against the original paper;
+          \colorbox{SCstatuscheck}{\tiny to check} not yet verified by a human; 
+          \colorbox{SCstatusdecide}{\tiny decide} an open decision still not made.
+        %\par\vspace{0.4ex}
+        %\textbf{References.} 
+        %  Issue numbers are left out on purpose. 
+      \end{minipage}%
+    }%
+    \hspace{4mm}
+    %
+    % a table with families, markers, and counts summed up
+    \colorbox{minipageCOLOR}{%
+      \begin{minipage}[b][63.5mm][t]{0.363\textwidth}
+        {\bfseries\footnotesize Marker key~{\color{Black!90}\rule[0pt]{36em}{0.5pt}}}\par\vspace{0.6ex}
+        \renewcommand{\arraystretch}{0.7}\setlength{\tabcolsep}{1.6pt}
+        \begin{tabular}{@{} l @{\hspace{2mm}} l K{12.5mm} K{12.5mm} K{12.5mm} @{\hspace{2.2mm}} r @{}} % note, using K{} instead of c to have a set width, but still centered, column
+          \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
+          \SCkeyrow{bcs}
+          \SCkeyrow{hyd}
+          \SCkeyrow{hf}
+          \SCkeyrow{org}
+          \SCkeyrow{ful}
+          \SCkeyrow{cup}
+          \SCkeyrow{carb}
+          \SCkeyrow{iron}
+          \SCkeyrow{kag}
+          \SCkeyrow{ni}
+          \SCkeyrow{ru}
+        \end{tabular}
+      \end{minipage}%
+    }
+  %\end{center}%
+}
 
 \vspace{3.5ex}
 
