@@ -56,6 +56,21 @@ Uploads your local commits to the connected GitHub repository. Use this after co
 
 
 
+8. CHECK IF CHANGES HAVE BEEN DONE ON GITHUB
+--------------------------------------------
+If the Github files are more up to date that the local directory, you can check if by running
+  git fetch
+
+It will say something like
+  Your branch is behind 'origin/main' by 2 commits,
+  and can be fast-forwarded.
+if your files are not up to date. Then you can run
+  git pull
+to get the up to date files down!
+
+
+
+
 
 A TYPICAL WORKFLOW AFTER EDITING YOUR LATEX FILES
 -------------------------------------------------
@@ -93,3 +108,9 @@ IMPORTANT NOTES
 - Files and folders excluded by .gitignore stay on your computer; they are simply not included in Git commits unless explicitly forced.
 - A commit records changes locally; 'git push' uploads commits to GitHub.
 - Do not use 'git push' before your first commit and remote setup are complete.
+
+
+
+
+
+
