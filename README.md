@@ -19,11 +19,6 @@ Example of the figure, here generated with the colors that were used in my Maste
 <img src="Superconductivity_Timeline_figure_example.png" width="100%" alt="Timeline of superconductivity">
 
 
-## Overview
-
-TODO: Describe the purpose and scope of the figure.
-
-
 ## Files
 
 ### Main standalone LaTeX file
@@ -62,18 +57,4 @@ Compile the standalone files (`Superconductivity_Timeline_figure.tex` and `Super
 
 You can use the suggested conversion commands listed in the `how_to_crop_and_convert_PDF_with_figure.txt` file to get other file format versions of the figure output, after that.
 
-
-## Version history
-
-TODO: Summarise the major revisions of the timeline.
-
-
-## References and acknowledgements
-
-TODO: Add relevant references and acknowledgements.
-
-
-## Licence
-
-TODO: Specify the licence for the source code and figure.
 
