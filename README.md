@@ -33,6 +33,7 @@ This file calls the LaTeX background files, and the version of the figure file t
 ### Figure version files
 Each of the individual files named like `SCtimeline_YYYYversionN.tex` are significant versions of the figure. 
 They are kept in history as different files, since I have used the major versions in different places, and hence want to be able to reproduce the older versions once in a while. 
+Older versions of these are placed in the `older_versions` folder, to not clog up the main folder.
 
 The main up to date and newest version will always be the last year and number version of the file. 
 While writing this, that file is `SCtimeline_2026version6.tex`. 
