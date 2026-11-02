@@ -66,7 +66,7 @@
 \RequirePackage{xfp}      % \fpeval, used for the plotted decimal year (already available in recent LaTeX kernels)
 
 % Landscape A4 with small margins.  Must be \geometry (in the preamble): the option `landscape' is not available in \newgeometry.
-\geometry{landscape,left=8mm,right=8mm,top=8mm,bottom=16mm,headheight=14pt,headsep=0pt,footskip=8mm}
+\geometry{landscape,left=8mm,right=8mm,top=10mm,bottom=8mm,headheight=6mm,headsep=0pt,footskip=8mm}
 
 % used to define set-width centered columns in the top description column
 \newcolumntype{K}[1]{>{\centering\arraybackslash}p{#1}}
@@ -387,7 +387,7 @@
     \ifx\SC@month\@empty\SC@year\else\fpeval{round(\SC@year+(\SC@month-0.5)/12,2)}\fi}
   \newcommand\SC@datecell{%
     \footnotesize\SC@fmtdate
-    \par{\tiny\color{Black!65!White}plotted at \SC@plotx}%
+    %\par{\tiny\color{Black!65!White}plotted at \SC@plotx}%
     \ifx\SC@datenote\@empty\else\par{\tiny\color{Black!65!White}\SC@datenote}\fi}
   
   \newcommand\SC@tccell{%
@@ -448,7 +448,7 @@
   % the header row to repeat on each page
   \newcommand\SCheaderrow{%
     \rowcolor{tableheadercolor}%
-    \SChh{\vspace{1.5ex}Marker} & 
+    \SChh{\vspace{1.5ex}~~Marker} & 
     \SChh{\vspace{1.5ex}Material} & 
     \SChh{\vspace{1.5ex}Published} & 
     %\SChh{$T_{\mathrm{c}}$ / pressure} & 
@@ -472,7 +472,7 @@
 \makeatother
 
 % Look of Header and footer of every page 
-\newcommand\SCfooter{\tiny\color{Black!60!White}}
+\newcommand\SCfooter{\tiny\color{Black!90}}
 
 
 \begin{document}
@@ -482,44 +482,38 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\SCfooter Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}
-\fancyfoot[R]{\SCfooter\thepage}
+% fancyhdr fixes \headwidth (the width of the box that holds the header and footer) the first time the fancy page style is
+% used, and the class does that while the page is still portrait.  With the landscape \geometry above, the footer box was
+% therefore narrower than the text block: left-aligned on odd pages, but pushed to the right on even pages (twoside),
+% which made the left footer start right of the centre and the right footer sit near the middle on odd pages.
+\setlength{\headwidth}{\textwidth}
+%\fancyhead[L]{\SCfooter ~~Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}
+%\fancyhead[R]{\SCfooter Page~\thepage\ of \pageref{lastpage}~~}
+\fancyhead[L]{\raisebox{\dimexpr \headheight-\baselineskip}{\SCfooter ~~Superconductivity timeline: data point overview \quad (companion to SCtimeline\_2026version6)}}
+\fancyhead[R]{\raisebox{\dimexpr \headheight-\baselineskip}{\SCfooter Page \thepage~of \pageref{lastpage}~~}}
 
 % first print out a nice headline, just on the first page
-\begin{center}
-  {\sffamily\bfseries\Large\color{Black!90} Superconductivity timeline: data point overview}\\[0.8ex]
-  {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
-   every data point of the figure, with the information behind it. Compiled \today.}
-\end{center}
-\vspace{-1.5ex}
+%\begin{center}
+%  {\sffamily\bfseries\Large\color{Black!90} Superconductivity timeline: data point overview}\\[0.8ex]
+%  {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+%   every data point of the figure, with the information behind it. Compiled \today.}
+%\end{center}
+%\vspace{-1.5ex}
 
 % now print out some information about the content of the main table
 \noindent
 \begin{center}
-  % a table with families, markers, and counts summed up
-  \begin{minipage}[t]{0.35\textwidth}
-    {\bfseries\footnotesize Marker key~{\color{Black!90}\rule[0pt]{36em}{0.5pt}}}\par\vspace{0.6ex}
-    \renewcommand{\arraystretch}{0.7}\setlength{\tabcolsep}{1.6pt}
-    \begin{tabular}{@{} l @{\hspace{2mm}} l K{12.5mm} K{12.5mm} K{12.5mm} @{\hspace{2.2mm}} r @{}} % note, using K{} instead of c to have a set width, but still centered, column
-      \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
-      \SCkeyrow{bcs}
-      \SCkeyrow{hyd}
-      \SCkeyrow{hf}
-      \SCkeyrow{org}
-      \SCkeyrow{ful}
-      \SCkeyrow{cup}
-      \SCkeyrow{carb}
-      \SCkeyrow{iron}
-      \SCkeyrow{kag}
-      \SCkeyrow{ni}
-      \SCkeyrow{ru}
-    \end{tabular}
-  \end{minipage}
-  \hspace{20mm}
   % an overview of the important columns in the main table, with descriptions of how to read them
-  \begin{minipage}[t]{0.30\textwidth}  
+  \begin{minipage}[t]{0.37\textwidth}  
     \scriptsize\setlength{\parindent}{0pt}\setlength{\parskip}{0.8ex}
-    {\bfseries\footnotesize How to read the table~{\color{Black!90}\rule[0pt]{23.5em}{0.5pt}}}
+    {\bfseries\footnotesize Content~{\color{Black!90}\rule[0pt]{38.6em}{0.5pt}}}
+    \par\vspace{1ex}
+    {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+    every data point of the figure, with the information behind it. Last compiled \today.}
+    \par\vspace{5ex}
+    
+    \scriptsize\setlength{\parindent}{0pt}\setlength{\parskip}{0.8ex}
+    {\bfseries\footnotesize How to read the table~{\color{Black!90}\rule[0pt]{31.9em}{0.5pt}}}
     \par\vspace{1ex}
     \textbf{Date and position.} 
       The year is that of the first journal publication of the cited report, counting the advance online publication of an accepted paper. 
@@ -543,9 +537,29 @@
     %\textbf{References.} 
     %  Issue numbers are left out on purpose. 
   \end{minipage}
+  \hspace{15mm}
+  % a table with families, markers, and counts summed up
+  \begin{minipage}[t]{0.35\textwidth}
+    {\bfseries\footnotesize Marker key~{\color{Black!90}\rule[0pt]{36em}{0.5pt}}}\par\vspace{0.6ex}
+    \renewcommand{\arraystretch}{0.7}\setlength{\tabcolsep}{1.6pt}
+    \begin{tabular}{@{} l @{\hspace{2mm}} l K{12.5mm} K{12.5mm} K{12.5mm} @{\hspace{2.2mm}} r @{}} % note, using K{} instead of c to have a set width, but still centered, column
+      \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
+      \SCkeyrow{bcs}
+      \SCkeyrow{hyd}
+      \SCkeyrow{hf}
+      \SCkeyrow{org}
+      \SCkeyrow{ful}
+      \SCkeyrow{cup}
+      \SCkeyrow{carb}
+      \SCkeyrow{iron}
+      \SCkeyrow{kag}
+      \SCkeyrow{ni}
+      \SCkeyrow{ru}
+    \end{tabular}
+  \end{minipage}
 \end{center}
 
-\vspace{1.5ex}
+\vspace{3.5ex}
 
 
 % now put in the actual full table, using all the commands defined in the preamble above!
@@ -558,7 +572,7 @@
 \setlength{\tabcolsep}{2.2pt}
 \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}
 
-\begin{longtable}{@{}>{\SCcolC}p{13mm} >{\SCcolL}p{26mm} >{\SCcolL}p{19mm} >{\SCcolL}p{14mm} >{\SCcolL}p{31mm} >{\SCcolL}p{90mm} >{\SCcolL}p{52mm} >{\SCcolC}p{22mm}@{}}
+\begin{longtable}{@{}>{\SCcolL}p{11mm} >{\SCcolL}p{28mm} >{\SCcolL}p{19mm} >{\SCcolL}p{14mm} >{\SCcolL}p{31mm} >{\SCcolL}p{90mm} >{\SCcolL}p{52mm} >{\SCcolC}p{22mm}@{}}
   \SCheaderrow
   \endfirsthead
   \SCheaderrow
@@ -1616,5 +1630,7 @@
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 %\vspace{1.5ex}
 %{\scriptsize Total: \arabic{SCtotal} data points in 11 material families.}
+
+\label{lastpage}
 
 \end{document}
