@@ -30,7 +30,6 @@
 %   marker                        std | pressure | inq         (which \superconductordot variant the figure uses)
 %   material                      Formula, as typeset in the Material column (use \ce{...})
 %   detail              optional  Second line under the material (e.g. the full chemical formula)
-%   plotlabel           optional  The label as written in the figure, if different from the material
 %   year, month, day              Publication date; month and day are optional (month empty => plotted at the year)
 %   datenote            optional  Short note under the date (e.g. "advance online")
 %   Tc, pressure                  Tc in K exactly as plotted; pressure in GPa (leave out for ambient)
@@ -388,7 +387,7 @@
     \immediate\write\@auxout{\string\SCsetcount{\SC@f}{\the\csname c@SCn@\SC@f\endcsname}}}}
 
   % The key=value interface for one data point 
-  \def\SC@keylist{family,marker,material,detail,plotlabel,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,citelabel,notes,status,todo}
+  \def\SC@keylist{family,marker,material,detail,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,citelabel,notes,status,todo}
   \newcommand\SC@defkey[1]{\define@key{SCpt}{#1}{\global\@namedef{SC@#1}{##1}}}
   \@for\SC@k:=\SC@keylist\do{\expandafter\SC@defkey\expandafter{\SC@k}}
   \newcommand\SC@resetkeys{%
@@ -400,8 +399,7 @@
   
   \newcommand\SC@materialcell{%
     {\footnotesize\SC@material}%
-    \ifx\SC@detail\@empty\else\par{\tiny\color{Black!70!White}\vspace{-2ex}\SC@detail}\fi
-    \ifx\SC@plotlabel\@empty\else\par{\tiny\color{Black!65!White}\vspace{-2ex}label in figure: \SC@plotlabel}\fi}
+    \ifx\SC@detail\@empty\else\par{\tiny\color{Black!70!White}\vspace{-2ex}\SC@detail}\fi}
   
   \newcommand\SC@fmtdate{\mbox{\SC@year
     \ifx\SC@month\@empty\else-\two@digits{\SC@month}%
@@ -532,49 +530,16 @@
   \centering
   %\begin{center}
     \hspace{0mm}
-    % the actual figure, in a mini version
-    \colorbox{minipageCOLOR}{%
-      \begin{minipage}[b][64mm][t]{0.2\textwidth}%
-        \scriptsize%
-        \setlength{\parindent}{0pt}%
-        \setlength{\parskip}{0.8ex} % 
-      
-        { \bfseries\footnotesize%
-          Figure~{\color{Black!90}\rule[0pt]{19.7em}{0.5pt}}%
-        }%
-        \par\vspace{1ex}
-        Companion to {\ttfamily SCtimeline\_2026version6}, which results in the following, with all of the  
-          %{\ttfamily\textbackslash showlegendsetting}, 
-          %{\ttfamily\textbackslash shownoteboxsetting}, 
-          %{\ttfamily\textbackslash showscalemarkerssetting}, 
-          %{\ttfamily\textbackslash ShowPressureValues}, 
-          %{\ttfamily\textbackslash FillBackground}, and 
-          %{\ttfamily\textbackslash FillBackgroundGreys}
-          individual setting macros 
-        set to {\ttfamily yes} or {\ttfamily true}, to turn on all the individual figure elements. 
-        \par\vspace{1.6ex}
-        
-        \hspace{-0.9em}%
-        \scalebox{0.35}{\input{SCtimeline_2026version6.tex}}%
-        \par\vspace{0.6ex}
-        
-        \scriptsize%
-        \setlength{\parindent}{0pt}%
-        \setlength{\parskip}{0.8ex} % 
-        This reference data table document was last compiled on \monthyeardatetext{\today}.
-        
-      \end{minipage}%
-    }%
-    \hspace{4.5mm}
-    %
     % an overview of the important columns in the main table, with descriptions of how to read them
     \colorbox{minipageCOLOR}{%
       \begin{minipage}[b][63.5mm][t]{0.37\textwidth}  
         \scriptsize%
         \setlength{\parindent}{0pt}%
         \setlength{\parskip}{0.8ex}%
-        { \bfseries\footnotesize%
-          Content~{\color{Black!90}\rule[0pt]{38.6em}{0.5pt}}%
+        { \bfseries\footnotesize\color{Black!90}%
+          \rule[0pt]{1em}{0.4pt} %
+          Content
+          \hrulefill
         }%
         \par\vspace{1ex}
         { \scriptsize%
@@ -586,8 +551,10 @@
         \scriptsize%
         \setlength{\parindent}{0pt}%
         \setlength{\parskip}{0.8ex}%
-        { \bfseries\footnotesize%
-          How to read the table~{\color{Black!90}\rule[0pt]{31.9em}{0.5pt}}%
+        { \bfseries\footnotesize\color{Black!90}%
+          \rule[0pt]{1em}{0.4pt} %
+          How to read the table
+          \hrulefill
         }%
         \par\vspace{1ex}
         \textbf{Date and position.} 
@@ -615,10 +582,52 @@
     }%
     \hspace{4.5mm}
     %
+    % the actual figure, in a mini version
+    \colorbox{minipageCOLOR}{%
+      \begin{minipage}[b][63.5mm][t]{0.2\textwidth}%
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex} % 
+      
+        { \bfseries\footnotesize\color{Black!90}%
+          \rule[0pt]{1em}{0.4pt} %
+          Figure example
+          \hrulefill
+        }%
+        \par\vspace{1ex}
+        Companion to {\ttfamily SCtimeline\_2026version6}, which results in the following, with all of the  
+          %{\ttfamily\textbackslash showlegendsetting}, 
+          %{\ttfamily\textbackslash shownoteboxsetting}, 
+          %{\ttfamily\textbackslash showscalemarkerssetting}, 
+          %{\ttfamily\textbackslash ShowPressureValues}, 
+          %{\ttfamily\textbackslash FillBackground}, and 
+          %{\ttfamily\textbackslash FillBackgroundGreys}
+          individual setting macros 
+        set to {\ttfamily yes} or {\ttfamily true}, to turn on all the individual figure elements. 
+        \par\vspace{1.6ex}
+        
+        \hspace{-0.9em}%
+        \scalebox{0.35}{\input{SCtimeline_2026version6.tex}}%
+        \par\vspace{0.6ex}
+        
+        \scriptsize%
+        \setlength{\parindent}{0pt}%
+        \setlength{\parskip}{0.8ex} % 
+        This reference data table document was last compiled on \monthyeardatetext{\today}.
+        
+      \end{minipage}%
+    }%
+    \hspace{4.5mm}
+    %
     % a table with families, markers, and counts summed up
     \colorbox{minipageCOLOR}{%
       \begin{minipage}[b][63.5mm][t]{0.363\textwidth}
-        {\bfseries\footnotesize Marker key~{\color{Black!90}\rule[0pt]{36em}{0.5pt}}}\par\vspace{0.6ex}
+        { \bfseries\footnotesize\color{Black!90}%
+          \rule[0pt]{1em}{0.4pt} %
+          Marker key and quick overview
+          \hrulefill
+        }%
+        \par\vspace{0.6ex}
         \renewcommand{\arraystretch}{0.7}\setlength{\tabcolsep}{1.6pt}
         \begin{tabular}{@{} l @{\hspace{2mm}} l K{12.5mm} K{12.5mm} K{12.5mm} @{\hspace{2.2mm}} r @{}} % note, using K{} instead of c to have a set width, but still centered, column
           \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
@@ -686,7 +695,7 @@
     year      = {1913},%
     month     = {5},%
     Tc        = {7.2},%
-    crit      = {modern accepted value (1913 report: $\approx$6~K)},%
+    crit      = {using modern accepted value (1913 report: $\approx$6~K)},%
     authors   = {H. Kamerlingh Onnes},%
     journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
     citelabel = {},%
@@ -700,11 +709,11 @@
     year      = {1930},%
     month     = {7},%
     Tc        = {9.25},%
-    crit      = {modern accepted value (1930 report: 8.18--8.74~K)},%
+    crit      = {using modern accepted value (1930 report: 8.18--8.74~K)},%
     authors   = {W. Meissner and H. Franz},%
     journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
     title     = {Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium},%
-    citelabel = {Meissner1930, Finnemore1966},%
+    citelabel = {Meissner1930},%
     doi       = {10.1007/BF01339224},%
     notes     = {Accepted value per D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966).},%  D. K. Finnemore, T. F. Stromberg, and C. A. Swenson, citelabel Finnemore1966
     status    = {ok}%
@@ -725,7 +734,7 @@
     doi       = {10.1007/978-3-642-99713-6_57},%
     notes     = {The DOI belongs to the article as a book chapter, published later.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper; find a month}%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
   }
   \SCpoint{%
     family    = {bcs},%
@@ -1130,12 +1139,12 @@
     family    = {ful},%
     marker    = {std},%
     material  = {\ce{RbCs_2C_{60}}},%
-    detail    = {nominal \ce{Cs_xRb_yC_{60}}, $x$=2, $y$=1},%
+    detail    = {\ce{Cs_$x$Rb_$y$C_{60}} with $x=2$ and $y=1$},%
     year      = {1991},%
     month     = {7},%
     day       = {18},%
     Tc        = {33},%
-    crit      = {as reported (nominal Cs$_2$Rb feed composition)},%
+    crit      = {as reported (Cs$_2$Rb feed composition)},%
     authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
     title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
     journal   = {Nature 352, 222--223 (1991)},%
@@ -1173,7 +1182,7 @@
     family    = {cup},%
     marker    = {std},%
     material  = {LaBaCuO},%
-    detail    = {Ba$_x$La$_{5-x}$Cu$_5$O$_{5(3-y)}$},%
+    detail    = {La$_{5-x}$Ba$_x$Cu$_5$O$_{5(3-y)}$},%
     year      = {1986},%
     month     = {6},%
     Tc        = {30},%
@@ -1244,7 +1253,7 @@
     family    = {cup},%
     marker    = {std},%
     material  = {TlBaCaCuO},%
-    detail    = {\ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
+    detail    = {\ce{Tl_2Ca_2Ba_2Cu_3O_{$x$}}},%
     year      = {1988},%
     month     = {6},%
     day       = {13},%
@@ -1300,14 +1309,14 @@
     family    = {cup},%
     marker    = {std},%
     material  = {HgTlBaCaCuO},%
-    detail    = {\ce{Hg_{0.8}Tl_{0.2}Ba_2Ca_2Cu_3O_{8+\delta}}},%
+    detail    = {\ce{Hg_{0.8}Tl_{0.2}Ba_2Ca_2Cu_3O_{$8+\delta$}}},%
     year      = {1994},%
     month     = {8},%
     day       = {29},%
     Tc        = {138},%
     crit      = {zero resistance (resistive onset 145~K)},%
     authors   = {G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu},%
-    title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{8+$\delta$}} by T1 substitution},%
+    title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{$8+\delta$}} by T1 substitution},%
     journal   = {Physics Letters A 192, 122--124 (1994)},%
     citelabel = {},%
     doi       = {10.1016/0375-9601(94)91026-X},%
@@ -1322,8 +1331,8 @@
   \SCpoint{%
     family    = {carb},%
     marker    = {std},%
-    material  = {Carbon nanotube ropes},%
-    plotlabel = {rope-CNT},%
+    material  = {rope-CNT},%
+    detail    = {Carbon nanotube ropes},%
     year      = {2001},%
     month     = {3},%
     day       = {12},%
@@ -1340,8 +1349,8 @@
   \SCpoint{%
     family    = {carb},%
     marker    = {std},%
-    material  = {Boron-doped diamond},%
-    plotlabel = {B-doped diamond},%
+    material  = {B-doped diamond},%
+    detail    = {Boron-doped diamond},%
     year      = {2004},%
     month     = {4},%
     day       = {1},%
@@ -1394,9 +1403,8 @@
   \SCpoint{%
     family    = {carb},%
     marker    = {inq},%
-    material  = {Multiwalled carbon nanotubes},%
-    detail    = {entirely end-bonded},%
-    plotlabel = {MW-CNT},%
+    material  = {MW-CNT},%
+    detail    = {Multiwalled carbon nanotubes, entirely end-bonded},%
     year      = {2006},%
     month     = {2},%
     day       = {10},%
@@ -1436,8 +1444,8 @@
   \SCpoint{%
     family    = {iron},%
     marker    = {std},%
-    material  = {\ce{La[O_{1-x}F_x]FeAs}},%
-    plotlabel = {LaOFFeAs},%
+    material  = {LaOFFeAs},%
+    detail    = {\ce{La[O_{$1-x$}F_{$x$}]FeAs}},%
     year      = {2008},%
     month     = {2},%
     day       = {23},%
@@ -1454,8 +1462,8 @@
   \SCpoint{%
     family    = {iron},%
     marker    = {std},%
-    material  = {\ce{SmFeAsO_{1-x}F_x}},%
-    plotlabel = {SmOFeAs:F},%
+    material  = {SmOFeAs:F},%
+    detail    = {\ce{SmFeAsO_{$1-x$}F_{$x$}}},%
     year      = {2008},%
     month     = {5},%
     day       = {31},%
@@ -1492,8 +1500,8 @@
   \SCpoint{%
     family    = {iron},%
     marker    = {std},%
-    material  = {\ce{Sr_{1-x}Sm_xFeAsF}},%
-    plotlabel = {Sr/Sm-FeAsF},%
+    material  = {Sr/Sm-FeAsF},%
+    detail    = {\ce{Sr_{$1-x$}Sm_{$x$}FeAsF}},%
     year      = {2009},%
     month     = {3},%
     day       = {9},%
@@ -1511,8 +1519,8 @@
   \SCpoint{%
     family    = {iron},%
     marker    = {std},%
-    material  = {FeSe/SrTiO$_3$, 1~UC},%
-    plotlabel = {FeSe monolayer},%
+    material  = {FeSe monolayer},%
+    detail    = {FeSe/SrTiO$_3$, 1~UC},%
     year      = {2013},%
     month     = {5},%
     day       = {26},%
@@ -1530,8 +1538,8 @@
   \SCpoint{%
     family    = {iron},%
     marker    = {inq},%
-    material  = {FeSe/SrTiO$_3$ film},%
-    plotlabel = {FeSe film},%
+    material  = {FeSe film},%
+    detail    = {FeSe film on SrTiO$_3$ film},%
     year      = {2014},%
     month     = {11},%
     day       = {24},%
@@ -1551,8 +1559,7 @@
     family    = {iron},%
     marker    = {std},%
     material  = {\ce{SmFeAsO}:Th,F},%
-    detail    = {nominal \ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
-    plotlabel = {SmOFeAs:Th,F},%
+    detail    = {\ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
     year      = {2017},%
     month     = {7},%
     day       = {14},%
@@ -1613,8 +1620,8 @@
   \SCpoint{%
     family    = {ni},%
     marker    = {std},%
-    material  = {\ce{Nd_{0.8}Sr_{0.2}NiO_2} film},%
-    plotlabel = {NdSrNiO film},%
+    material  = {NdSrNiO film},%
+    detail    = {\ce{Nd_{0.8}Sr_{0.2}NiO_2}},%
     year      = {2019},%
     month     = {8},%
     day       = {28},%
@@ -1632,8 +1639,8 @@
   \SCpoint{%
     family    = {ni},%
     marker    = {pressure},%
-    material  = {\ce{Pr_{0.82}Sr_{0.18}NiO_2} film},%
-    plotlabel = {PrSrNiO film},%
+    material  = {PrSrNiO film},%
+    detail    = {\ce{Pr_{0.82}Sr_{0.18}NiO_2}},%
     year      = {2022},%
     month     = {7},%
     day       = {28},%
@@ -1659,20 +1666,21 @@
     Tc        = {80},%
     pressure  = {18.5},%
     crit      = {resistive onset (maximum)},%
-    authors   = {H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang},%
+    %authors   = {H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang},%
+    authors   = {H. Sun \etal},%
     title     = {Signatures of superconductivity near 80~K in a nickelate under high pressure},%
     journal   = {Nature 621, 493--498 (2023)},%
-    citelabel = {},%
+    citelabel = {Sun2023},%
     doi       = {10.1038/s41586-023-06408-7},%
-    notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1). Preprint: arXiv:2305.09586, ``Superconductivity near 80 Kelvin in single crystals of \ce{La_3Ni_2O_7} under pressure''.},%
+    notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1).},%
     status    = {check},%
     todo      = {check $T_{\mathrm{c}}$ and the pressure}%
   }
   \SCpoint{%
     family    = {ni},%
     marker    = {pressure},%
-    material  = {\ce{La_4Ni_3O_{10-\delta}}},%
-    plotlabel = {La4Ni3O10},%
+    material  = {\ce{La_4Ni_3O_{10}}},%
+    detail    = {\ce{La_4Ni_3O_{$10-\delta$}}},%
     year      = {2024},%
     month     = {7},%
     day       = {17},%
@@ -1680,7 +1688,7 @@
     pressure  = {69},%
     crit      = {resistive onset, deviation from the linear normal state (sample S2, KBr medium)},%
     authors   = {Y. Zhu, D. Peng, E. Zhang \etal},%
-    title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{10-\delta}} single crystals},%
+    title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{$10-\delta$}} single crystals},%
     journal   = {Nature 631, 531--536 (2024)},%
     citelabel = {},%
     doi       = {10.1038/s41586-024-07553-3},%
@@ -1691,7 +1699,6 @@
     family    = {ni},%
     marker    = {std},%
     material  = {\ce{La_2PrNi_2O_7} film},%
-    plotlabel = {La2PrNi2O7 film},%
     year      = {2025},%
     month     = {5},%
     day       = {29},%
@@ -1708,9 +1715,8 @@
   \SCpoint{%
     family    = {ni},%
     marker    = {pressure},%
-    material  = {\ce{La_2SmNi_2O_7}},%
-    detail    = {measured: \ce{La_{1.57}Sm_{1.43}Ni_2O_7}},%
-    plotlabel = {LaSmNiO},%
+    material  = {LaSmNiO},%
+    detail    = {\ce{La_2SmNi_2O_{$7-\delta$}}},%
     year      = {2025},%
     month     = {12},%
     day       = {2},%
@@ -1721,11 +1727,10 @@
     authors   = {Y. Li \etal},%
     title     = {Signatures of superconductivity above 90~K in a nickelate under high pressure},%
     journal   = {Nature 649, 871--876 (2026)},%
-    citelabel = {},%
+    citelabel = {Li2026},%
     doi       = {10.1038/s41586-025-09954-4},%
-    notes     = {Plotted: 92~K onset with zero resistance at 73~K (main text; EdwardT95's table value). A 96~K onset without zero resistance is reported at 21.6--29.6~GPa (Extended Data Fig. 10) and was plotted in an earlier version.},%
-    status    = {check},%
-    todo      = {verify against the paper (92~K vs 96~K choice; pressure)}%
+    notes     = {Plotted: 92~K onset with zero resistance at 73~K. A 96~K onset without zero resistance was also reported at 21.6--29.6~GPa (Extended Data Fig. 10).},%
+    status    = {ok}%
   }
   \SCpoint{%
     family    = {ni},%
@@ -1734,17 +1739,16 @@
     year      = {2026},%
     month     = {3},%
     day       = {10},%
-    datenote  = {online (day from EdwardT95)},%
+    datenote  = {advance access publication online},%
     Tc        = {63},%
     crit      = {resistive onset, deviation from a linear fit (sample S1; its zero resistance $\approx$30~K)},%
     authors   = {G. Zhou \etal},%
     title     = {Superconductivity onset above 60~K in ambient-pressure nickelate films},%
     journal   = {National Science Review 13, nwag151 (2026)},%
-    citelabel = {},%
+    citelabel = {Zhou2026},%
     doi       = {10.1093/nsr/nwag151},%
-    notes     = {Fig. 1c. The $\approx$37~K zero resistance quoted in the abstract belongs to a second film (S2, onset 56~K). Preprint: arXiv:2512.04708. Added following EdwardT95's suggestion.},%
-    status    = {check},%
-    todo      = {verify against the paper; confirm the publication date}%
+    notes     = {Fig. 1c. The $\approx$37~K zero resistance quoted in the abstract belongs to a second film (S2, onset 56~K).},%
+    status    = {ok}%
   }
 % 
 % Strontium ruthenate   (1 points)
@@ -1759,10 +1763,11 @@
     day       = {8},%
     Tc        = {0.93},%
     crit      = {as reported},%
-    authors   = {Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg},%
+    %authors   = {Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg},%
+    authors   = {Y. Maeno \etal},%
     title     = {Superconductivity in a layered perovskite without copper},%
     journal   = {Nature 372, 532--534 (1994)},%
-    citelabel = {},%
+    citelabel = {Maeno1994},%
     doi       = {10.1038/372532a0},%
     notes     = {Cleaner crystals later reached 1.5~K (Mackenzie \etal, PRL 80, 161 (1998)); not plotted.},%
     status    = {ok}%
