@@ -61,7 +61,7 @@
 % Initial settings and macros
 % =======================================================================================================================================================
 
-\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,OldScience]{PJRthesis}
+\documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,OldScience]{PJRthesis}  %use preprint/final to show/hide reference and citation keys
 \input{macros.tex}
 
 \RequirePackage{xfp}      % \fpeval, used for the plotted decimal year (already available in recent LaTeX kernels)
@@ -88,6 +88,25 @@
 
 % function to write a DOI link in a consistent way in comments and notes (matches how biblatex and my own output puts it)
 \newcommand{\DOIlink}[1]{{\scshape doi}:~{\ttfamily\href{https://doi.org/#1}{#1}}}
+
+% a command to do a \fullcite, although without the title (used in the Notes cells for extra added literature)
+\DeclareCiteCommand{\fullcitewithouttitle}
+  {\usebibmacro{prenote}}
+  {\usedriver
+     {\clearfield{title}%
+      \clearfield{doi}%
+      \clearfield{subtitle}%
+      \clearfield{pages}%
+      \clearfield{titleaddon}}
+     {\thefield{entrytype}}}
+  {\multicitedelim}
+  {\usebibmacro{postnote}}
+
+% temporarily color fullcites green, so I can see which ones are actually working, and which I still need to automate
+\let\oldfullcite\fullcite%
+\renewcommand{\fullcite}[1]{{\color{ForestGreen}\oldfullcite{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
+\let\oldfullcitewithouttitle\fullcitewithouttitle%
+\renewcommand{\fullcitewithouttitle}[1]{{\color{LimeGreen}\oldfullcitewithouttitle{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
 
 
 % Colors and other settings -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
@@ -498,7 +517,7 @@
     \SChh{{\slshape T}\textsubscript{c} and pressure} & 
     %\SChh{$T_{\mathrm{c}}$ criterion} &
     \SChh{\vspace{1.5ex}{\slshape T}\textsubscript{c} criterion} &
-    \SChh{\vspace{1.5ex}Reference (authors, title, journal) and DOI} & 
+    \SChh{\vspace{1.5ex}Reference} & 
     \SChh{\vspace{1.5ex}Notes} & 
     \SChh{\vspace{1.5ex}Status} \\}
 
@@ -718,7 +737,7 @@
     authors   = {H. Kamerlingh Onnes},%
     journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
     citelabel = {},%
-    notes     = {Accepted value per van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010).},%
+    notes     = {Accepted value per \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
     status    = {ok}%
   }
   \SCpoint{%
@@ -729,12 +748,13 @@
     month     = {7},%
     Tc        = {9.25},%
     crit      = {using modern accepted value (1930 report: 8.18--8.74~K)},%
-    authors   = {W. Meissner and H. Franz},%
-    journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
-    title     = {Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium},%
+    %authors   = {W. Meissner and H. Franz},%
+    %journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
+    %title     = {Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Meissner1930},%
     doi       = {10.1007/BF01339224},%
-    notes     = {Accepted value per D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966).},%  D. K. Finnemore, T. F. Stromberg, and C. A. Swenson, citelabel Finnemore1966
+    notes     = {Accepted value per \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}.},%  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
     status    = {ok}%
   }
   \SCpoint{%
@@ -838,9 +858,9 @@
     journal   = {Nature 367, 146--148 (1994)},%
     citelabel = {},%
     doi       = {10.1038/367146a0},%
-    notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by Sun \etal, Physica C 230, 435 (1994).},%
+    notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by \cite{Sun1994}~\fullcitewithouttitle{Sun1994}.},%   Sun \etal, Physica C 230, 435 (1994)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper and the Sun1994 paper, too}%
   }
   \SCpoint{%
     family    = {bcs},%
@@ -1686,9 +1706,10 @@
     pressure  = {18.5},%
     crit      = {resistive onset (maximum)},%
     %authors   = {H. Sun, M. Huo, X. Hu, J. Li, Z. Liu, Y. Han, L. Tang, Z. Mao, P. Yang, B. Wang, J. Cheng, D.-X. Yao, G.-M. Zhang, and M. Wang},%
-    authors   = {H. Sun \etal},%
-    title     = {Signatures of superconductivity near 80~K in a nickelate under high pressure},%
-    journal   = {Nature 621, 493--498 (2023)},%
+    %authors   = {H. Sun \etal},%
+    %title     = {Signatures of superconductivity near 80~K in a nickelate under high pressure},%
+    %journal   = {Nature 621, 493--498 (2023)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Sun2023},%
     doi       = {10.1038/s41586-023-06408-7},%
     notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1).},%
@@ -1706,9 +1727,10 @@
     Tc        = {30.1},%
     pressure  = {69},%
     crit      = {resistive onset, deviation from the linear normal state (sample S2, KBr medium)},%
-    authors   = {Y. Zhu, D. Peng, E. Zhang \etal},%
-    title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{$10-\delta$}} single crystals},%
-    journal   = {Nature 631, 531--536 (2024)},%
+    %authors   = {Y. Zhu, D. Peng, E. Zhang \etal},%
+    %title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{$10-\delta$}} single crystals},%
+    %journal   = {Nature 631, 531--536 (2024)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Zhu2024},%
     doi       = {10.1038/s41586-024-07553-3},%
     notes     = {30.1~K at 69.0~GPa per arXiv:2311.07353v3 and Extended Data Fig. 5.},%
@@ -1725,9 +1747,10 @@
     Tc        = {48},%
     crit      = {onset (zero resistance above 30~K)},%
     %authors   = {Y. Liu, E. K. Ko, Y. Tarn \etal},%
-    authors   = {Y. Liu \etal},%
-    title     = {Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films},%
-    journal   = {Nature Materials 24, 1221--1227 (2025)},%
+    %authors   = {Y. Liu \etal},%
+    %title     = {Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films},%
+    %journal   = {Nature Materials 24, 1221--1227 (2025)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Lui2025},%
     doi       = {10.1038/s41563-025-02258-y},%
     notes     = {Replaces the earlier 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou \etal, Nature 640, 641 (2025), \DOIlink{10.1038/s41586-025-08755-z}; online 17 February 2025), which was plotted in earlier versions.},%
@@ -1745,9 +1768,10 @@
     Tc        = {92},%
     pressure  = {21.6},%
     crit      = {onset (zero resistance 73~K)},%
-    authors   = {Y. Li \etal},%
-    title     = {Signatures of superconductivity above 90~K in a nickelate under high pressure},%
-    journal   = {Nature 649, 871--876 (2026)},%
+    %authors   = {Y. Li \etal},%
+    %title     = {Signatures of superconductivity above 90~K in a nickelate under high pressure},%
+    %journal   = {Nature 649, 871--876 (2026)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Li2026},%
     doi       = {10.1038/s41586-025-09954-4},%
     notes     = {Plotted: 92~K onset with zero resistance at 73~K. A 96~K onset without zero resistance was also reported at 21.6--29.6~GPa (Extended Data Fig. 10).},%
@@ -1763,9 +1787,10 @@
     datenote  = {advance access publication online},%
     Tc        = {63},%
     crit      = {resistive onset, deviation from a linear fit (sample S1; its zero resistance $\approx$30~K)},%
-    authors   = {G. Zhou \etal},%
-    title     = {Superconductivity onset above 60~K in ambient-pressure nickelate films},%
-    journal   = {National Science Review 13, nwag151 (2026)},%
+    %authors   = {G. Zhou \etal},%
+    %title     = {Superconductivity onset above 60~K in ambient-pressure nickelate films},%
+    %journal   = {National Science Review 13, nwag151 (2026)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Zhou2026},%
     doi       = {10.1093/nsr/nwag151},%
     notes     = {Fig. 1c. The $\approx$37~K zero resistance quoted in the abstract belongs to a second film (S2, onset 56~K).},%
@@ -1785,9 +1810,10 @@
     Tc        = {0.93},%
     crit      = {as reported},%
     %authors   = {Y. Maeno, H. Hashimoto, K. Yoshida, S. Nishizaki, T. Fujita, J. G. Bednorz, and F. Lichtenberg},%
-    authors   = {Y. Maeno \etal},%
-    title     = {Superconductivity in a layered perovskite without copper},%
-    journal   = {Nature 372, 532--534 (1994)},%
+    %authors   = {Y. Maeno \etal},%
+    %title     = {Superconductivity in a layered perovskite without copper},%
+    %journal   = {Nature 372, 532--534 (1994)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Maeno1994},%
     doi       = {10.1038/372532a0},%
     notes     = {Cleaner crystals later reached 1.5~K (Mackenzie \etal, PRL 80, 161 (1998)); not plotted.},%
