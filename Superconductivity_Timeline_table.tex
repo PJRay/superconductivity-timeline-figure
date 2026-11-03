@@ -78,7 +78,16 @@
   %\newdateformat{monthyeardate}{\monthname[\THEMONTH] \THEYEAR}
   \newdateformat{monthyeardatetext}{\monthname[\THEMONTH] \THEDAY, \THEYEAR}
 
+% setup colors of links printed in the document
 \hypersetup{colorlinks=true,linkcolor=Black!90,citecolor=figurecolor1,urlcolor=figurecolor1}
+
+% set up automated bibliography referencing from BibTeX .bib file archive (using biblatex!)
+\addbibresource{SCtimeline_refs.bib}
+%\PassOptionsToPackage{backend=bibtex,natbib=true,defernumbers=true,doi=false,urldate=long,giveninits=true,sorting=none,style=numeric-comp,maxbibnames=3,maxcitenames=1,block=ragged}{biblatex}   % standard options from PJRthesis.cls
+\ExecuteBibliographyOptions{doi=true,maxbibnames=3,maxcitenames=3,block=ragged}  % changed options for this document
+
+% function to write a DOI link in a consistent way in comments and notes (matches how biblatex and my own output puts it)
+\newcommand{\DOIlink}[1]{{\scshape doi}:~{\ttfamily\href{https://doi.org/#1}{#1}}}
 
 
 % Colors and other settings -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
@@ -419,13 +428,23 @@
   
   % reference cell, including formatting of DOI number
   \def\SC@dohref#1{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+  \newcommand\SC@refcellSIMPLE{%
+    \SC@authors
+    \ifx\SC@journal\@empty\else{\color{red}, \SC@journal}\fi
+    \ifx\SC@title\@empty\else, ``\textit{\SC@title}''\fi.%
+    \par
+    \ifx\SC@citelabel\@empty\else{\cite{\SC@citelabel}~\fullcite{\SC@citelabel}. }\fi%
+    {{\scshape doi}:~% 
+      \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
+      \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}%
+    }
   \newcommand\SC@refcell{%
     \SC@authors
-    \ifx\SC@title\@empty\else, ``\textit{\SC@title}''\fi
-    \ifx\SC@journal\@empty\else, \SC@journal\fi.%
+    \ifx\SC@journal\@empty\else{\color{red}, \SC@journal}\fi
+    \ifx\SC@citelabel\@empty{\ifx\SC@title\@empty\else, ``\textit{\SC@title}''\fi.}\else{}\fi  %only print the title if the citelabel hasn't been set! this is for now just to double check with content!
     \par
-    \ifx\SC@citelabel\@empty\else{Citation label:~{\ttfamily\color{figurecolor1}{\SC@citelabel}}, }\fi%
-    {DOI:~% 
+    \ifx\SC@citelabel\@empty\else{\cite{\SC@citelabel}~\fullcite{\SC@citelabel}. }\fi%
+    {{\scshape doi}:~% 
       \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
       \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}%
     }
@@ -1690,10 +1709,11 @@
     authors   = {Y. Zhu, D. Peng, E. Zhang \etal},%
     title     = {Superconductivity in pressurized trilayer \ce{La_4Ni_3O_{$10-\delta$}} single crystals},%
     journal   = {Nature 631, 531--536 (2024)},%
-    citelabel = {},%
+    citelabel = {Zhu2024},%
     doi       = {10.1038/s41586-024-07553-3},%
     notes     = {30.1~K at 69.0~GPa per arXiv:2311.07353v3 and Extended Data Fig. 5.},%
-    status    = {ok}%
+    status    = {check},%
+    todo      = {remove the arxiv thing, if everything else is from a main paper}
   }
   \SCpoint{%
     family    = {ni},%
@@ -1704,12 +1724,13 @@
     day       = {29},%
     Tc        = {48},%
     crit      = {onset (zero resistance above 30~K)},%
-    authors   = {Y. Liu, E. K. Ko, Y. Tarn \etal},%
+    %authors   = {Y. Liu, E. K. Ko, Y. Tarn \etal},%
+    authors   = {Y. Liu \etal},%
     title     = {Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films},%
     journal   = {Nature Materials 24, 1221--1227 (2025)},%
-    citelabel = {},%
+    citelabel = {Lui2025},%
     doi       = {10.1038/s41563-025-02258-y},%
-    notes     = {Replaces the earlier 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou \etal, Nature 640, 641 (2025), DOI 10.1038/s41586-025-08755-z; online 17 February 2025), which was plotted in earlier versions.},%
+    notes     = {Replaces the earlier 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou \etal, Nature 640, 641 (2025), \DOIlink{10.1038/s41586-025-08755-z}; online 17 February 2025), which was plotted in earlier versions.},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -1776,9 +1797,40 @@
 \end{longtable}
 \endgroup
 
+
+
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 %\vspace{1.5ex}
 %{\scriptsize Total: \arabic{SCtotal} data points in 11 material families.}
+
+
+
+
+% Add in a box with all of the references in one place
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+\vspace{3ex}
+
+\hspace{-5.05mm}
+\colorbox{minipageCOLOR}{%
+  \begin{minipage}[t]{0.9835\textwidth}
+    \scriptsize%
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0.8ex}%
+    { \bfseries\footnotesize\color{Black!90}%
+      \rule[0pt]{1em}{0.4pt} %
+      All references
+      \hrulefill
+    }%
+    \par\vspace{-1ex}
+    { \begingroup
+      \renewcommand\bibfont{\scriptsize}%
+        \renewcommand{\section}[2]{}%
+        \printbibliography[heading=subbibliography,label={bibliography},title={empty title because of the renewcommand!},prenote={},postnote={}]
+      \endgroup
+    }
+  \end{minipage}
+}
+
 
 \label{lastpage}
 
