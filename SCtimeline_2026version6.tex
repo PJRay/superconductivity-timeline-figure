@@ -176,13 +176,12 @@
 %     * Also defined and used \xmax, \xmaxHALF, \ymax, and \ymaxHALF to place axis ends and labels with better consistency in a more future proof way
 %     * Also fixed the horizontal grid line marking the unit cut to have slightly better spacing of the grid dashes
 %   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion
-%   - 
+%   - Moving all info about the data from comments in this file, to a full overview table in the separate file called Superconductivity_Timeline_table.tex
 %   
 %   
 % THINGS THAT SHOULD STILL BE FIXED
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 % - Danish translations of the legend and note box have not been done yet - PJR will do if it becomes relevant again in the future
-% - Edward added a few more points, double check with his figure!!
 %     
 % - Edward also wrote (shortened to only show things that haven't already been fixed):
 %   Made a remake: [https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg]. 
@@ -942,7 +941,6 @@
 
 % Draw actual points now
 % =======================================================================================================================================================
-
 % References and discussions, and everything about these points, are listed in the large data table in Superconductivity_Timeline_table.tex!
 
 
@@ -966,60 +964,31 @@
 % Nb:  Published July 1930.  Tc = 9.25 K is the modern accepted value (original 1930 paper reported 8.18--8.74~K).
 \SCrput{\SCyearmonth{1930}{7}}{9.25}{\superconductordot}[-45][5pt]{\textlabel{Nb}}
 
-% NbN: 
-% G. Aschermann, E. Friedrich, E. Justi, and J. Kramer, Physikalische Zeitschrift 42, 349–360 (1941). DOI: 10.1007/978-3-642-99713-6_57 (though that is the article as a chapter, published later)
-% Published 1941, calling it November: 'Timeline Context: The authors first presented and demonstrated their historic discovery of niobium nitride (NbN) superconductivity at the VDE Berlin meeting on 12 February 1941, and again at the Berliner Physikalische Gesellschaft on 18 July 1941. The formal paper was then compiled and released in the late autumn (November) issue of the journal.'
-% Tc = 16 K as reported (original paper value not re-verified by PJR yet!).
-% Status: double check the original paper to confirm the Tc value, and maybe find a month of the original paper
+% NbN:  Published November 1941.  Tc = 16 K as reported (original paper value not re-verified by PJR yet!).
+% Note about the publishing date: The authors first presented and demonstrated their discovery of niobium nitride (NbN) superconductivity at the VDE Berlin meeting on 12 February 1941, and again at the Berliner Physikalische Gesellschaft on 18 July 1941; the formal paper was then compiled and released in the late autumn (November) issue of the journal
 \SCrput{\SCyearmonth{1941}{11}}{16}{\superconductordot}[210][5pt]{\textlabel{NbN}}
 
-% V3Si: 
-% G. F. Hardy and J. K. Hulm, "Superconducting Silicides and Germanides", Physical Review 89, 884–885 (1953). DOI: 10.1103/PhysRev.89.884
-% Published 15 February 1953. 
-% Tc = 17.1 K as reported (PJR confirmed with original paper).
-% Status: ✔
+% V3Si:  Published 15 February 1953.  Tc = 17.1 K as reported (PJR confirmed with original paper).
 \SCrput{\SCyearmonth{1953}{2}}{17.1}{\superconductordot}[-45][5pt]{\textlabel{\ce{V_3Si}}}
 
-% Nb3Sn: 
-% B. T. Matthias, T. H. Geballe, S. Geller, and E. Corenzwit, "Superconductivity of Nb3Sn", Physical Review 95, 1435–1436 (1954). DOI: 10.1103/PhysRev.95.1435.
-% Published 15 September 1954. 
-% Tc = 18.1 K as reported (original paper value not re-verified by PJR yet!).
-% Status: double check the original paper to confirm the Tc value
+% Nb3Sn:  Published 15 September 1954.  Tc = 18.1 K as reported (original paper value not re-verified by PJR yet!).
 \SCrput{\SCyearmonth{1954}{9}}{18.1}{\superconductordot}[120][5pt]{\textlabel{\ce{Nb_3Sn}}}
 
-% Nb3Ge: 
-% J. R. Gavaler, "Superconductivity in Nb–Ge Films above 22 K", Applied Physics Letters 23:8, 480–482 (1973). DOI: 10.1063/1.1654966.
-% Published 15 October 1973. 
-% Tc up to 22.3 K resistively (original paper value not re-verified by PJR yet!). Note: a 23.2 K onset was reported by Testardi et al., Solid State Commun. 15, 1 (1974).
-% Status: double check the original paper to confirm the Tc value
+% Nb3Ge:  Published 15 October 1973.  Tc up to 22.3 K resistively (original paper value not re-verified by PJR yet!). 
+% Note: a 23.2 K onset was reported by Testardi et al., Solid State Commun. 15, 1 (1974).
 \SCrput{\SCyearmonth{1973}{10}}{22.3}{\superconductordot}[90][5pt]{\textlabel{\ce{Nb_3Ge}}}
 
-% BKBO: 
-% R. J. Cava et al., "Superconductivity near 30 K without copper: the Ba0.6K0.4BiO3 perovskite", Nature 332, 814–816 (1988). DOI: 10.1038/332814a0.
-% Published 21 April 1988. 
-% Tc = 29.8 K by magnetic onset criterion (original paper value not re-verified by PJR yet!).
-% Status: double check the original paper to confirm the Tc value
+% BKBO:  Published 21 April 1988.  Tc = 29.8 K by magnetic onset criterion (original paper value not re-verified by PJR yet!).
 \SCrput{\SCyearmonth{1988}{4}}{29.8}{\superconductordot}[-90][5pt]{\textlabel{BKBO}}
 
-% YPd2B2C: 
-% R. J. Cava et al., "Superconductivity at 23 K in yttrium palladium boride carbide", Nature 367, 146–148 (1994). DOI: 10.1038/367146a0. 
-% Published 13 January 1994. 
-% Tc = 23 K onset in a multiphase bulk sample (original paper value not re-verified by PJR yet!). Superconducting phase identified as \ce{YPd_2B_2C} by Sun et al., Physica C 230, 435 (1994).
-% Status: double check the original paper to confirm the Tc value
+% YPd2B2C:  Published 13 January 1994.  Tc = 23 K onset in a multiphase bulk sample (original paper value not re-verified by PJR yet!). 
+% Note: Superconducting phase identified as \ce{YPd_2B_2C} by Sun et al., Physica C 230, 435 (1994).
 \SCrput{\SCyearmonth{1994}{1}}{23}{\superconductordot}[80][5pt]{\textlabel{\ce{YPd_2B_2C}}}
 
-% MgB2: 
-% J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu, "Superconductivity at 39 K in magnesium diboride", Nature 410, 63–64 (2001). DOI: 10.1038/35065039. 
-% Published March 2001. 
-% Tc = 39 K by resistive and magnetic measurements (original paper value not re-verified by PJR yet!).
-% Status: double check the original paper to confirm the Tc value
+% MgB2:  Published March 2001.  Tc = 39 K by resistive and magnetic measurements (original paper value not re-verified by PJR yet!).
 \SCrput{\SCyearmonth{2001}{3}}{39}{\superconductordot}[90][5pt]{\textlabel{\ce{MgB_2}}}
 
-% Li under pressure: 
-% K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya, "Superconductivity in compressed lithium at 20 K", Nature 419, 597–599 (2002). DOI: 10.1038/nature01098. 
-% Published 10 October 2002.
-% Tc = 20 K at 48 GPa (reported maximum; onset of resistance drop at 30 GPa, ~7 K) (original paper value not re-verified by PJR yet!).
-% Status: double check the original paper to confirm the Tc value and the pressure value
+% Li under pressure:  Published 10 October 2002. Tc = 20 K at 48 GPa (reported maximum; onset of resistance drop at 30 GPa, ~7 K) (original paper value not re-verified by PJR yet!).
 \SCrput{\SCyearmonth{2002}{10}}{20}{\superconductordotPRESSURE}[45][5pt]{\textlabel{Li\pressure{48~GPa}}}
 
 
@@ -1490,9 +1459,7 @@
 \SCrput{\SCyearmonth{2025}{5}}{48}{\superconductordot}[-145][5pt]{\textlabel{\ce{La_2PrNi_2O_7} film}}
 
 
-% Add another one suggested by Edward:
-% (La,Pr)₃Ni₂O₇ film 	
-% 2026-03-10 	63 	ambient 	Nickelate 	established 	resistive onset, deviation from linear fit (sample S1; its zero resistance ~30 K) 	Zhou et al., "Superconductivity onset above 60 K in ambient-pressure nickelate films", Natl. Sci. Rev. 13, nwag151 (2026), Fig. 1c; the abstract's ~37 K zero resistance is a second film (S2, onset 56 K) 	10.1093/nsr/nwag151
+% (La,Pr)₃Ni₂O₇ film: 	
 %\SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)NiO film}}
 \SCrput{\SCyearmonth{2026}{3}}{63}{\superconductordot}[180][5pt]{\textlabel{(La,Pr)$_3$Ni$_2$O$_7$ film}}
 
