@@ -53,6 +53,7 @@ They are called from the main file, and could probably be replaced with shorter,
 The other few files in this directory contain different guides and notes that I use in this project. 
 The file `how_to_crop_and_convert_PDF_with_figure.txt` contains commands that I typically use to convert the PDF produced by LaTeX, into different file formats for sharing (for example an SVG version that I can put on WikiMedia Commons). 
 The file `git_workflow_cheat_sheet.txt` contains simple copy/paste commands for myself to put into a Bash terminal, to keep this Github repository up to date. 
+The file `CleanUp.bat` is a Windows batch file that cleans up files created during LaTeX compile, both auxilliary files and output files (other than PDF).
 
 
 ## Compilation
