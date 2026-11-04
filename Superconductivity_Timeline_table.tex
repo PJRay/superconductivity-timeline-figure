@@ -34,8 +34,10 @@
 %   datenote            optional  Short note under the date (e.g. "advance online")
 %   Tc, pressure                  Tc in K exactly as plotted; pressure in GPa (leave out for ambient)
 %   crit                          Tc criterion (onset, zero resistance, ...)
+%   critalt             optional  Tc info about original value, if a modern accepted value was used instead
 %   authors, title, journal, doi  The reference (no issue numbers: sources disagree on several of them)
 %   citelabel           optional  The label you have for the article locally (for example in Mendeley or in a .bib file)
+%   refnote             optional  Any notes to add after the reference content.
 %   notes                         Alternative values, disputes, other references
 %   status                        ok (verified) | check (still to verify) | decide (open decision);   todo = what is left to do
 %
@@ -51,11 +53,12 @@
 %             the symbol; titles in quotation marks; tighter marker key and a paragraph-wise "How to read" block; the family rows now end at the same 
 %             right edge as the header and status cells; tighter line spacing under Published, Tc / pressure, Material and Status (the table is set with 
 %             \linespread{1}: the class's 1.2 inflated the array struts).
-% 2026-11-02  Layout revision: 
+% 2026-11-02  Layout and content revision: 
 %             Changed main header to be dark background and light text. Edited spacing of secondary lines in most cells. Made bold-header text again, but
 %             now fixed math-mode items to look right (manually making them slanted, and keeping them in text mode). Made spacing of top table nicer. 
 %             Made spacing of both main and following header lines better, and centered in heigh looking. Removed the 'plotted at ...'  text, no need to
-%             put more information there anyway. Added in the actual SC timeline figure in the top, as a mini version. Added citelabel support. 
+%             put more information there anyway. Added in the actual SC timeline figure in the top, as a mini version. Added citelabel support. Added
+%             datenote and critalt keyword inputs. 
 
 
 % Initial settings and macros
@@ -89,18 +92,57 @@
 % function to write a DOI link in a consistent way in comments and notes (matches how biblatex and my own output puts it)
 \newcommand{\DOIlink}[1]{{\scshape doi}:~{\ttfamily\href{https://doi.org/#1}{#1}}}
 
-% a command to do a \fullcite, although without the title (used in the Notes cells for extra added literature)
+% a command to do a \fullcite (based on the definition from macros.tex, although without the title (used in the Notes cells for extra added literature)
+%\DeclareCiteCommand{\fullcitewithouttitle}
+  %{\usebibmacro{prenote}}
+  %{\usedriver
+     %{\clearfield{title}%
+      %\clearfield{doi}%
+      %\clearfield{subtitle}%
+      %\clearfield{pages}%
+      %\clearfield{issue}%
+      %\clearfield{titleaddon}}
+     %{\thefield{entrytype}}}
+  %{\multicitedelim}
+  %{\usebibmacro{postnote}}
 \DeclareCiteCommand{\fullcitewithouttitle}
   {\usebibmacro{prenote}}
-  {\usedriver
-     {\clearfield{title}%
-      \clearfield{doi}%
-      \clearfield{subtitle}%
-      \clearfield{pages}%
-      \clearfield{titleaddon}}
-     {\thefield{entrytype}}}
+  {\clearfield{title}% 
+   \clearfield{url}%
+   \clearfield{doi}% 
+   \clearfield{pages}% 
+   \clearfield{issue}%
+   \clearfield{number}%
+   \clearfield{pagetotal}%
+   \clearfield{edition}%
+   \clearfield{isbn}%
+   \clearlist{isbn}%
+   \clearlist{editor}%
+   \clearname{editor}%
+   \clearlist{editora}%
+   \clearlist{editorb}%
+   \clearlist{editorc}%
+   \clearfield{editortype}%
+   \clearfield{editoratype}%
+   \clearfield{editorbtype}%
+   \clearfield{editorctype}%
+   \clearfield{urldate}%
+   \clearfield{city}%
+   \clearlist{location}%
+   \clearfield{address}%
+   \ifkeyword{master_thesis}{}{\clearlist{institution}}% 
+   \ifkeyword{master_report}{}{\clearlist{institution}}% 
+   \clearfield{labelyear}%
+   \clearfield{urldate}%
+   \clearfield{urlyear}%
+   \clearfield{urlmonth}%
+   \usedriver
+     {\DeclareNameAlias{sortname}{default}}
+     {\thefield{entrytype}}
+  }
   {\multicitedelim}
   {\usebibmacro{postnote}}
+
 
 % temporarily color fullcites green, so I can see which ones are actually working, and which I still need to automate
 \let\oldfullcite\fullcite%
@@ -415,7 +457,7 @@
     \immediate\write\@auxout{\string\SCsetcount{\SC@f}{\the\csname c@SCn@\SC@f\endcsname}}}}
 
   % The key=value interface for one data point 
-  \def\SC@keylist{family,marker,material,detail,year,month,day,datenote,Tc,pressure,crit,authors,title,journal,doi,citelabel,notes,status,todo}
+  \def\SC@keylist{family,marker,material,detail,year,month,day,datenote,Tc,pressure,crit,critalt,authors,title,journal,doi,citelabel,refnote,notes,status,todo}
   \newcommand\SC@defkey[1]{\define@key{SCpt}{#1}{\global\@namedef{SC@#1}{##1}}}
   \@for\SC@k:=\SC@keylist\do{\expandafter\SC@defkey\expandafter{\SC@k}}
   \newcommand\SC@resetkeys{%
@@ -443,7 +485,10 @@
     {\footnotesize\SC@Tc~K}\par
     \ifx\SC@pressure\@empty \vspace{-1ex}ambient\else \vspace{-1ex}@~\SC@pressure~GPa\fi}
   
-  \newcommand\SC@critcell{\SC@crit}
+  \newcommand\SC@critcell{%
+    \SC@crit%
+    \ifx\SC@critalt\@empty\else{\par(\SC@critalt)}\fi
+  }
   
   % reference cell, including formatting of DOI number
   \def\SC@dohref#1{\href{https://doi.org/#1}{\nolinkurl{#1}}}
@@ -466,6 +511,7 @@
     {{\scshape doi}:~% 
       \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
       \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}%
+    \ifx\SC@refnote\@empty\else{ (\SC@refnote)}\fi%
     }
   
   % notes cell
@@ -597,6 +643,7 @@
         \par\vspace{1ex}
         \textbf{Date and position.} 
           The year is that of the first journal publication of the cited report, counting the advance online publication of an accepted paper. 
+          The printed issue date is given below the main date, in case that is later.
           The table gives the full date where it is known, and under it the decimal year at which the dot is plotted: \emph{year} + (\emph{month} $-$ \textonehalf)/12, as in the figure code.
         \par\vspace{0.4ex}
         %\textbf{$T_{\mathrm{c}}$ and pressure.} 
@@ -671,14 +718,14 @@
           \SCh{Family} & \SCh{Marker shape} & \SCh{standard} & \SCh{pressure} & \SCh{in question} & \SCh{{\slshape{n}}}\\[0.3ex]
           \SCkeyrow{bcs}
           \SCkeyrow{hyd}
+          \SCkeyrow{cup}
+          \SCkeyrow{iron}
           \SCkeyrow{hf}
           \SCkeyrow{org}
           \SCkeyrow{ful}
-          \SCkeyrow{cup}
           \SCkeyrow{carb}
-          \SCkeyrow{iron}
-          \SCkeyrow{kag}
           \SCkeyrow{ni}
+          \SCkeyrow{kag}
           \SCkeyrow{ru}
         \end{tabular}
       \end{minipage}%
@@ -708,7 +755,8 @@
   \endfoot
   \endlastfoot
 
-% BCS SCs   (11 points)
+
+% BCS SCs 
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
   \SCfamilyheader{bcs}
   \SCpoint{%
@@ -733,28 +781,30 @@
     year      = {1913},%
     month     = {5},%
     Tc        = {7.2},%
-    crit      = {using modern accepted value (1913 report: $\approx$6~K)},%
+    crit      = {using modern accepted value},%
+    critalt   = {1913 report: $\approx$6~K},%
     authors   = {H. Kamerlingh Onnes},%
     journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
     citelabel = {},%
-    notes     = {Accepted value per \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
+    notes     = {Accepted value from \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
     status    = {ok}%
   }
   \SCpoint{%
     family    = {bcs},%
     marker    = {std},%
     material  = {Nb},%
-    year      = {1930},%
+    year      = {1930},%    Published: July 1930 (from journal website)
     month     = {7},%
     Tc        = {9.25},%
-    crit      = {using modern accepted value (1930 report: 8.18--8.74~K)},%
+    crit      = {using modern accepted value},%
+    critalt   = {1930 report: 8.18--8.74~K},%
     %authors   = {W. Meissner and H. Franz},%
     %journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
     %title     = {Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium},%
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Meissner1930},%
     doi       = {10.1007/BF01339224},%
-    notes     = {Accepted value per \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}.},%  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
+    notes     = {Accepted value from \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}.},%  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
     status    = {ok}%
   }
   \SCpoint{%
@@ -762,18 +812,36 @@
     marker    = {std},%
     material  = {NbN},%
     year      = {1941},%
-    month     = {11},%
-    Tc        = {16},%
-    crit      = {as reported},%
+    month     = {11},%        
+    % I cannot find an original print of the paper, and I have no access to the full reprint book version, so cannot find a more precise date than this! 
+    % The authors first presented and demonstrated their discovery of niobium nitride (NbN) superconductivity at the VDE Berlin meeting on 12 February 1941, and again at the Berliner Physikalische Gesellschaft on 18 July 1941; the formal paper was then compiled and released in the late autumn (November) issue of the journal
+    Tc        = {15.25},%
+    % Tc originally measured by Aschermann1941 to be 14.7 K (this actual value was found mentioned in NASAbookPhysicsInPerspective for that original reference), later corrected by Horn1947 to be 15.25 K (also mentioned in NASAbookPhysicsInPerspective)
+    % Note that some of these papers use Cb (columbium) instead of the modern Nb, so CbN = modern NbN (niobium nitride).
+    crit      = {using modern accepted resistive onset value},%
+    critalt   = {1941 report: 14.5~K},%
     %authors   = {G. Aschermann, E. Friedrich, E. Justi, and J. Kramer},%
-    authors   = {G. Aschermann \etal},%
-    title     = {Supraleitfähige Verbindungen mit extrem hohen Sprungtemperaturen (NbH und NbN)},%
-    journal   = {Physikalische Zeitschrift 42, 349--360 (1941)},%
-    citelabel = {},%
+    %title     = {Supraleitfähige Verbindungen mit extrem hohen Sprungtemperaturen (NbH und NbN)},%
+    %journal   = {Physikalische Zeitschrift 42, 349--360 (1941)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Aschermann1941},%
     doi       = {10.1007/978-3-642-99713-6_57},%
-    notes     = {The DOI belongs to the article as a book chapter, published later.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    refnote   = {the DOI belongs to the article published slightly later in a collection},%
+    notes     = {Accepted value from \cite{Horn1947}~\fullcitewithouttitle{Horn1947}.},%
+    status    = {ok}%
+  }
+  \SCpoint{%
+    family    = {bcs},%
+    marker    = {std},%
+    material  = {MoN},%
+    year      = {1951},%   Published 15 April 1951 (from journal page)
+    month     = {4},%
+    day       = {15},%
+    Tc        = {12},%
+    crit      = {as reported},%
+    doi       = {10.1103/PhysRev.82.273},%
+    citelabel = {Hulm1951},%
+    status    = {ok}
   }
   \SCpoint{%
     family    = {bcs},%
@@ -789,7 +857,6 @@
     journal   = {Physical Review 89, 884--885 (1953)},%
     citelabel = {},%
     doi       = {10.1103/PhysRev.89.884},%
-    notes     = {Value confirmed against the original paper.},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -897,7 +964,9 @@
     todo      = {check $T_{\mathrm{c}}$ and the pressure}%
   }
 %
-% Superhydride BCS SCs   (4 points)
+% 
+% 
+% Superhydride BCS SCs
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
   \SCfamilyheader{hyd}
   \SCpoint{%
@@ -976,245 +1045,9 @@
     todo      = {check $T_{\mathrm{c}}$ and the pressure}%
   }
 % 
-% Heavy fermion SCs   (7 points)
-% -------------------------------------------------------------------------------------------------------------------------------------------------------
-  \SCfamilyheader{hf}
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{CeCu_2Si_2}},%
-    year      = {1979},%
-    month     = {12},%
-    day       = {17},%
-    Tc        = {0.6},%
-    crit      = {as reported},%
-    authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
-    title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
-    journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
-    citelabel = {},%
-    doi       = {10.1103/PhysRevLett.43.1892},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{UBe_{13}}},%
-    year      = {1983},%
-    month     = {5},%
-    day       = {16},%
-    Tc        = {0.9},%
-    crit      = {as reported},%
-    authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
-    title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
-    journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
-    citelabel = {},%
-    doi       = {10.1103/PhysRevLett.50.1595},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{UPt_3}},%
-    year      = {1984},%
-    month     = {2},%
-    day       = {20},%
-    Tc        = {0.5},%
-    crit      = {as reported},%
-    authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
-    title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
-    journal   = {Physical Review Letters 52, 679--682 (1984)},%
-    citelabel = {},%
-    doi       = {10.1103/PhysRevLett.52.679},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{UPd_2Al_3}},%
-    year      = {1991},%
-    month     = {2},%
-    Tc        = {2.0},%
-    crit      = {as reported},%
-    authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
-    title     = {Heavy-Fermion Superconductivity at $T_{\mathrm{c}}$ = 2~K in the Antiferromagnet \ce{UPd_2Al_3}},%
-    journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
-    citelabel = {},%
-    doi       = {10.1007/BF01453750},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{CeCoIn_5}},%
-    year      = {2001},%
-    month     = {4},%
-    day       = {10},%
-    Tc        = {2.3},%
-    crit      = {as reported},%
-    authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
-    title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3~K},%
-    journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
-    citelabel = {},%
-    doi       = {10.1088/0953-8984/13/17/103},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{PuCoGa_5}},%
-    year      = {2002},%
-    month     = {11},%
-    Tc        = {18.5},%
-    crit      = {as reported},%
-    authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
-    title     = {Plutonium-based superconductivity with a transition temperature above 18~K},%
-    journal   = {Nature 420, 297--299 (2002)},%
-    citelabel = {},%
-    doi       = {10.1038/nature01212},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {hf},%
-    marker    = {std},%
-    material  = {\ce{PuRhGa_5}},%
-    year      = {2003},%
-    month     = {7},%
-    day       = {4},%
-    Tc        = {8.7},%
-    crit      = {as reported},%
-    authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
-    title     = {Advances in the preparation and characterization of transuranium systems},%
-    journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
-    citelabel = {},%
-    doi       = {10.1088/0953-8984/15/28/369},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
 % 
-% Organic SCs   (3 points)
-% -------------------------------------------------------------------------------------------------------------------------------------------------------
-  \SCfamilyheader{org}
-  \SCpoint{%
-    family    = {org},%
-    marker    = {pressure},%
-    material  = {\ce{(TMTSF)_2PF_6}},%
-    year      = {1980},%
-    month     = {2},%
-    datenote  = {month inferred (issue 4 of 24); no exact date found},%
-    Tc        = {0.9},%
-    pressure  = {1.2},%
-    crit      = {as reported (12~kbar)},%
-    authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
-    title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
-    journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
-    citelabel = {},%
-    doi       = {10.1051/jphyslet:0198000410409500},%
-    notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12~kbar = 1.2~GPa.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
-  }
-  \SCpoint{%
-    family    = {org},%
-    marker    = {std},%
-    material  = {\ce{\kappa-(ET)_2}\allowbreak\ce{Cu[N(CN)_2]Br}},%
-    year      = {1990},%
-    month     = {7},%
-    Tc        = {11.6},%
-    crit      = {inductive onset (resistive onset 12.5~K)},%
-    authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
-    title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $T_{\mathrm{c}}$ = 11.6~K, resistive onset = 12.5~K)},%
-    journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
-    citelabel = {},%
-    doi       = {10.1021/ic00339a004},%
-    notes     = {Value verified against the original paper.},%
-    status    = {decide},%
-    todo      = {is there a shorter way to write the compound label?}%
-  }
-  \SCpoint{%
-    family    = {org},%
-    marker    = {inq},%
-    material  = {\ce{K_{3.3}}picene},%
-    year      = {2010},%
-    month     = {3},%
-    Tc        = {18},%
-    crit      = {as reported (18~K phase; a $\approx$7~K phase is also reported)},%
-    authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
-    title     = {Superconductivity in alkali-metal-doped picene},%
-    journal   = {Nature 464, 76--78 (2010)},%
-    citelabel = {},%
-    doi       = {10.1038/nature08859},%
-    notes     = {REPRODUCTION IN QUESTION: Ruff \etal, PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403; Heguri \etal, PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502.},%
-    status    = {decide},%
-    todo      = {keep or remove (reproduction in question)?}%
-  }
 % 
-% Fullerene SCs   (3 points)
-% -------------------------------------------------------------------------------------------------------------------------------------------------------
-  \SCfamilyheader{ful}
-  \SCpoint{%
-    family    = {ful},%
-    marker    = {std},%
-    material  = {\ce{K_3C_{60}}},%
-    year      = {1991},%
-    month     = {4},%
-    day       = {18},%
-    Tc        = {18},%
-    crit      = {Meissner-effect onset (microwave and bulk)},%
-    authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
-    title     = {Superconductivity at 18~K in potassium-doped \ce{C_{60}}},%
-    journal   = {Nature 350, 600--601 (1991)},%
-    citelabel = {},%
-    doi       = {10.1038/350600a0},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {ful},%
-    marker    = {std},%
-    material  = {\ce{RbCs_2C_{60}}},%
-    detail    = {\ce{Cs_$x$Rb_$y$C_{60}} with $x=2$ and $y=1$},%
-    year      = {1991},%
-    month     = {7},%
-    day       = {18},%
-    Tc        = {33},%
-    crit      = {as reported (Cs$_2$Rb feed composition)},%
-    authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
-    title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
-    journal   = {Nature 352, 222--223 (1991)},%
-    citelabel = {},%
-    doi       = {10.1038/352222a0},%
-    notes     = {Diamagnetic shielding $>$60\%.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {ful},%
-    marker    = {pressure},%
-    material  = {\ce{Cs_3C_{60}}},%
-    year      = {2008},%
-    month     = {4},%
-    day       = {20},%
-    datenote  = {advance online; print issue May 2008},%
-    Tc        = {38},%
-    pressure  = {0.7},%
-    crit      = {bulk; maximum of $T_{\mathrm{c}}$(P) at $\approx$7~kbar},%
-    authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
-    title     = {Bulk superconductivity at 38~K in a molecular system},%
-    journal   = {Nature Materials 7, 367--371 (2008)},%
-    citelabel = {},%
-    doi       = {10.1038/nmat2179},%
-    notes     = {A15 structure (body-centred-cubic packing). The earlier 40~K trace report (Palstra \etal, Solid State Commun. 93, 327 (1995)) is deliberately omitted, superseded by this bulk measurement.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-% 
-% Cuprate SCs   (8 points)
+% Cuprate SCs 
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
   \SCfamilyheader{cup}
   \SCpoint{%
@@ -1364,7 +1197,418 @@
     todo      = {check $T_{\mathrm{c}}$ in the original paper}%
   }
 % 
-% Carbon allotrope SCs   (5 points)
+% 
+% 
+% Iron-based SCs
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{iron}
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {LaOFeP},%
+    year      = {2006},%
+    month     = {7},%     Received: May 15, 2006  Published Online: July 15, 2006  Published in Issue: August 09, 2006 (from journal page)
+    day       = {15},%   
+    datenote  = {advance online; print 2006-08-09},%
+    Tc        = {4},%
+    crit      = {as reported ($\approx$4~K)},%
+    %authors   = {Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono},%
+    %title     = {Iron-Based Layered Superconductor: LaOFeP},%
+    %journal   = {Journal of the American Chemical Society 128, 10012--10013 (2006)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {kamihara2006},%
+    doi       = {10.1021/ja063355c},%
+    notes     = {Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {LaOFFeAs},%
+    detail    = {\ce{La[O_{$1-x$}F_{$x$}]FeAs}},%
+    year      = {2008},% 
+    month     = {2},%          Received: January 09, 2008  Published Online: February 23, 2008  Published in Issue: March 19, 2008 (from journal page)
+    day       = {23},%
+    datenote  = {advance online; print 2008-03-19},%
+    Tc        = {26},%
+    crit      = {as reported (title value)},%
+    %authors   = {Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono},%
+    %title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $T_{\mathrm{c}}$ = 26~K},%
+    %journal   = {Journal of the American Chemical Society 130, 3296--3297 (2008)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Kamihara2008},%
+    doi       = {10.1021/ja800073m},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {SmOFeAs:F},%
+    detail    = {\ce{SmFeAsO_{$1-x$}F_{$x$}}},%
+    year      = {2008},%
+    month     = {5},%            Received 24 April 2008, published on May 29 2008 according to https://cir.nii.ac.jp/crid/1361981468326129280
+    day       = {29},%
+    Tc        = {55},%
+    crit      = {resistive onset (Meissner onset 54.6~K)},%
+    %authors   = {Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao},%
+    %title     = {Superconductivity at 55~K in Iron-Based F-Doped Layered Quaternary Compound \ce{SmFeAsO_{1-x}F_x}},%
+    %journal   = {Chinese Physics Letters 25, 2215--2216 (2008)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ren2008},%
+    doi       = {10.1088/0256-307X/25/6/080},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {$\alpha$-FeSe},%
+    detail    = {PbO-type structure},%
+    year      = {2008},%
+    month     = {9},%
+    day       = {23},%
+    Tc        = {8},%
+    crit      = {zero resistance},%
+    %authors   = {F.-C. Hsu, J.-Y. Luo, K.-W. Yeh, T.-K. Chen, T.-W. Huang, P. M. Wu, Y.-C. Lee, Y.-L. Huang, Y.-Y. Chu, D.-C. Yan, and M.-K. Wu},%
+    %title     = {Superconductivity in the PbO-type structure $\alpha$-FeSe},%
+    %journal   = {Proceedings of the National Academy of Sciences 105, 14262--14264 (2008)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Hsu2008},%
+    doi       = {10.1073/pnas.0807325105},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {SrSmFeAsF},%
+    detail    = {\ce{Sr_{$1-x$}Sm_{$x$}FeAsF}},%
+    year      = {2009},%
+    month     = {3},%   Received 18 November 2008, in final form 2 February 2009, Published 9 March 2009 (from PDF)
+    day       = {9},%
+    Tc        = {56},%
+    crit      = {as reported (resistivity and susceptibility)},%
+    %authors   = {G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen},%
+    %title     = {Superconductivity at 56~K in samarium-doped SrFeAsF},%
+    %journal   = {Journal of Physics: Condensed Matter 21, 142203 (2009)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Wu2009},%
+    doi       = {10.1088/0953-8984/21/14/142203},%
+    notes     = {Sm-doped SrFeAsF.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {FeSe monolayer},%
+    detail    = {FeSe/SrTiO$_3$, 1~UC},%
+    year      = {2013},%
+    month     = {5},%    Received: 22 November 2012  Accepted: 05 April 2013  Published: 26 May 2013  Issue date: July 2013 (info from journal page)
+    day       = {26},%   
+    datenote  = {advance online; journal issue 2013-07},%
+    Tc        = {65},%
+    crit      = {spectroscopic (ARPES), 65~$\pm$~5~K},%
+    %authors   = {S. He \etal},%
+    %title     = {Phase diagram and electronic indication of high-temperature superconductivity at 65~K in single-layer FeSe films},%
+    %journal   = {Nature Materials 12, 605--610 (2013)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {He2013},%
+    doi       = {10.1038/nmat3648},%
+    notes     = {Transport onset $>$50~K in an earlier study: Wang \etal, Chin. Phys. Lett. 29, 037402 (2012). Spectroscopic value, not a transport $T_{\mathrm{c}}$.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {inq},%
+    material  = {FeSe film},%
+    detail    = {FeSe film on SrTiO$_3$ film},%
+    year      = {2014},%
+    month     = {11},%   Received: 11 June 2014  Accepted: 30 October 2014  Published: 24 November 2014  Issue date: March 2015 (info from journal page)
+    day       = {24},%  
+    datenote  = {advance online; journal issue 2015-03},%
+    Tc        = {100},%
+    crit      = {in-situ four-probe transport (``above 100~K'')},%
+    %authors   = {J.-F. Ge, Z.-L. Liu, C. Liu, C.-L. Gao, D. Qian, Q.-K. Xue, Y. Liu, and J.-F. Jia},%
+    %title     = {Superconductivity above 100~K in single-layer FeSe films on doped SrTiO$_3$},%
+    %journal   = {Nature Materials 14, 285--289 (2015)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ge2015},%
+    doi       = {10.1038/nmat4153},%
+    notes     = {REPRODUCTION IN QUESTION: an independent in-situ study found only a $\approx$40~K onset (Pedersen \etal, PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel \etal, Symmetry 12, 1402 (2020)).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {iron},%
+    marker    = {std},%
+    material  = {\ce{SmFeAsO}:Th,F},%
+    detail    = {\ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
+    year      = {2017},%
+    month     = {7},%          Received 15 March 2017 (info from journal page)      Day (14 July) from EdwardT95's table; the figure file only has ``July 2017''
+    day       = {14},%
+    Tc        = {58.6},%
+    crit      = {resistive onset (magnetic onset $\approx$58.0~K)},%
+    %authors   = {X.-C. Wang, J. Yu, B.-B. Ruan, B.-J. Pan, Q.-G. Mu, T. Liu, K. Zhao, G.-F. Chen, and Z.-A. Ren},%
+    %title     = {Revisiting the Electron-Doped SmFeAsO: Enhanced Superconductivity up to 58.6~K by Th and F Codoping},%
+    %journal   = {Chinese Physics Letters 34, 077401 (2017)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Wang2017},%
+    doi       = {10.1088/0256-307X/34/7/077401},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% 
+% 
+% 
+% Heavy fermion SCs
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{hf}
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{CeCu_2Si_2}},%
+    year      = {1979},%
+    month     = {12},%
+    day       = {17},%
+    Tc        = {0.6},%
+    crit      = {as reported},%
+    authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
+    title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
+    journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
+    citelabel = {},%
+    doi       = {10.1103/PhysRevLett.43.1892},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UBe_{13}}},%
+    year      = {1983},%
+    month     = {5},%
+    day       = {16},%
+    Tc        = {0.9},%
+    crit      = {as reported},%
+    authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
+    title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
+    journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
+    citelabel = {},%
+    doi       = {10.1103/PhysRevLett.50.1595},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UPt_3}},%
+    year      = {1984},%
+    month     = {2},%
+    day       = {20},%
+    Tc        = {0.5},%
+    crit      = {as reported},%
+    authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
+    title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
+    journal   = {Physical Review Letters 52, 679--682 (1984)},%
+    citelabel = {},%
+    doi       = {10.1103/PhysRevLett.52.679},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{UPd_2Al_3}},%
+    year      = {1991},%
+    month     = {2},%
+    Tc        = {2.0},%
+    crit      = {as reported},%
+    authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
+    title     = {Heavy-Fermion Superconductivity at $T_{\mathrm{c}}$ = 2~K in the Antiferromagnet \ce{UPd_2Al_3}},%
+    journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
+    citelabel = {},%
+    doi       = {10.1007/BF01453750},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{CeCoIn_5}},%
+    year      = {2001},%
+    month     = {4},%
+    day       = {10},%
+    Tc        = {2.3},%
+    crit      = {as reported},%
+    authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
+    title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3~K},%
+    journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
+    citelabel = {},%
+    doi       = {10.1088/0953-8984/13/17/103},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{PuCoGa_5}},%
+    year      = {2002},%
+    month     = {11},%
+    Tc        = {18.5},%
+    crit      = {as reported},%
+    authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
+    title     = {Plutonium-based superconductivity with a transition temperature above 18~K},%
+    journal   = {Nature 420, 297--299 (2002)},%
+    citelabel = {},%
+    doi       = {10.1038/nature01212},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {hf},%
+    marker    = {std},%
+    material  = {\ce{PuRhGa_5}},%
+    year      = {2003},%
+    month     = {7},%
+    day       = {4},%
+    Tc        = {8.7},%
+    crit      = {as reported},%
+    authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
+    title     = {Advances in the preparation and characterization of transuranium systems},%
+    journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
+    citelabel = {},%
+    doi       = {10.1088/0953-8984/15/28/369},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% 
+% 
+% 
+% Organic SCs 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{org}
+  \SCpoint{%
+    family    = {org},%
+    marker    = {pressure},%
+    material  = {\ce{(TMTSF)_2PF_6}},%
+    year      = {1980},%
+    month     = {2},%
+    datenote  = {month inferred (issue 4 of 24); no exact date found},%
+    Tc        = {0.9},%
+    pressure  = {1.2},%
+    crit      = {as reported (12~kbar)},%
+    authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
+    title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
+    journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
+    citelabel = {},%
+    doi       = {10.1051/jphyslet:0198000410409500},%
+    notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12~kbar = 1.2~GPa.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+  }
+  \SCpoint{%
+    family    = {org},%
+    marker    = {std},%
+    material  = {\ce{\kappa-(ET)_2}\allowbreak\ce{Cu[N(CN)_2]Br}},%
+    year      = {1990},%
+    month     = {7},%
+    Tc        = {11.6},%
+    crit      = {inductive onset (resistive onset 12.5~K)},%
+    authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
+    title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $T_{\mathrm{c}}$ = 11.6~K, resistive onset = 12.5~K)},%
+    journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
+    citelabel = {},%
+    doi       = {10.1021/ic00339a004},%
+    notes     = {Value verified against the original paper.},%
+    status    = {decide},%
+    todo      = {is there a shorter way to write the compound label?}%
+  }
+  \SCpoint{%
+    family    = {org},%
+    marker    = {inq},%
+    material  = {\ce{K_{3.3}}picene},%
+    year      = {2010},%
+    month     = {3},%
+    Tc        = {18},%
+    crit      = {as reported (18~K phase; a $\approx$7~K phase is also reported)},%
+    authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
+    title     = {Superconductivity in alkali-metal-doped picene},%
+    journal   = {Nature 464, 76--78 (2010)},%
+    citelabel = {},%
+    doi       = {10.1038/nature08859},%
+    notes     = {REPRODUCTION IN QUESTION: Ruff \etal, PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403; Heguri \etal, PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502.},%
+    status    = {decide},%
+    todo      = {keep or remove (reproduction in question)?}%
+  }
+% 
+% 
+% 
+% Fullerene SCs 
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{ful}
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {std},%
+    material  = {\ce{K_3C_{60}}},%
+    year      = {1991},%
+    month     = {4},%
+    day       = {18},%
+    Tc        = {18},%
+    crit      = {Meissner-effect onset (microwave and bulk)},%
+    authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
+    title     = {Superconductivity at 18~K in potassium-doped \ce{C_{60}}},%
+    journal   = {Nature 350, 600--601 (1991)},%
+    citelabel = {},%
+    doi       = {10.1038/350600a0},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {std},%
+    material  = {\ce{RbCs_2C_{60}}},%
+    detail    = {\ce{Cs_$x$Rb_$y$C_{60}} with $x=2$ and $y=1$},%
+    year      = {1991},%
+    month     = {7},%
+    day       = {18},%
+    Tc        = {33},%
+    crit      = {as reported (Cs$_2$Rb feed composition)},%
+    authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
+    title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
+    journal   = {Nature 352, 222--223 (1991)},%
+    citelabel = {},%
+    doi       = {10.1038/352222a0},%
+    notes     = {Diamagnetic shielding $>$60\%.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {ful},%
+    marker    = {pressure},%
+    material  = {\ce{Cs_3C_{60}}},%
+    year      = {2008},%
+    month     = {4},%
+    day       = {20},%
+    datenote  = {advance online; print issue May 2008},%
+    Tc        = {38},%
+    pressure  = {0.7},%
+    crit      = {bulk; maximum of $T_{\mathrm{c}}$(P) at $\approx$7~kbar},%
+    authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
+    title     = {Bulk superconductivity at 38~K in a molecular system},%
+    journal   = {Nature Materials 7, 367--371 (2008)},%
+    citelabel = {},%
+    doi       = {10.1038/nmat2179},%
+    notes     = {A15 structure (body-centred-cubic packing). The earlier 40~K trace report (Palstra \etal, Solid State Commun. 93, 327 (1995)) is deliberately omitted, superseded by this bulk measurement.},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% 
+% 
+% 
+% Carbon allotrope SCs 
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
   \SCfamilyheader{carb}
   \SCpoint{%
@@ -1459,199 +1703,7 @@
     todo      = {check $T_{\mathrm{c}}$; maybe skip, since reproduction is in question?}%
   }
 % 
-% Iron-based SCs   (8 points)
-% -------------------------------------------------------------------------------------------------------------------------------------------------------
-  \SCfamilyheader{iron}
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {LaOFeP},%
-    year      = {2006},%
-    month     = {7},%
-    day       = {15},%
-    Tc        = {4},%
-    crit      = {as reported ($\approx$4~K)},%
-    authors   = {Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono},%
-    title     = {Iron-Based Layered Superconductor: LaOFeP},%
-    journal   = {Journal of the American Chemical Society 128, 10012--10013 (2006)},%
-    citelabel = {},%
-    doi       = {10.1021/ja063355c},%
-    notes     = {Received 19 June 2006. Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {LaOFFeAs},%
-    detail    = {\ce{La[O_{$1-x$}F_{$x$}]FeAs}},%
-    year      = {2008},%
-    month     = {2},%
-    day       = {23},%
-    Tc        = {26},%
-    crit      = {as reported (title value)},%
-    authors   = {Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono},%
-    title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $T_{\mathrm{c}}$ = 26~K},%
-    journal   = {Journal of the American Chemical Society 130, 3296--3297 (2008)},%
-    citelabel = {},%
-    doi       = {10.1021/ja800073m},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {SmOFeAs:F},%
-    detail    = {\ce{SmFeAsO_{$1-x$}F_{$x$}}},%
-    year      = {2008},%
-    month     = {5},%
-    day       = {31},%
-    datenote  = {EdwardT95: 29 May},%
-    Tc        = {55},%
-    crit      = {resistive onset (Meissner onset 54.6~K)},%
-    authors   = {Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao},%
-    title     = {Superconductivity at 55~K in Iron-Based F-Doped Layered Quaternary Compound \ce{SmFeAsO_{1-x}F_x}},%
-    journal   = {Chinese Physics Letters 25, 2215--2216 (2008)},%
-    citelabel = {},%
-    doi       = {10.1088/0256-307X/25/6/080},%
-    notes     = {Received 24 April 2008; ``Published'' date 31 May 2008 on the journal page.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {$\alpha$-FeSe},%
-    detail    = {PbO-type structure},%
-    year      = {2008},%
-    month     = {9},%
-    day       = {5},%
-    Tc        = {8},%
-    crit      = {zero resistance},%
-    authors   = {F.-C. Hsu, J.-Y. Luo, K.-W. Yeh, T.-K. Chen, T.-W. Huang, P. M. Wu, Y.-C. Lee, Y.-L. Huang, Y.-Y. Chu, D.-C. Yan, and M.-K. Wu},%
-    title     = {Superconductivity in the PbO-type structure $\alpha$-FeSe},%
-    journal   = {Proceedings of the National Academy of Sciences 105, 14262--14264 (2008)},%
-    citelabel = {},%
-    doi       = {10.1073/pnas.0807325105},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {Sr/Sm-FeAsF},%
-    detail    = {\ce{Sr_{$1-x$}Sm_{$x$}FeAsF}},%
-    year      = {2009},%
-    month     = {3},%
-    day       = {9},%
-    Tc        = {56},%
-    crit      = {as reported (resistivity and susceptibility)},%
-    authors   = {G. Wu, Y. L. Xie, H. Chen, M. Zhong, R. H. Liu, B. C. Shi, Q. J. Li, X. F. Wang, T. Wu, Y. J. Yan, J. J. Ying, and X. H. Chen},%
-    title     = {Superconductivity at 56~K in samarium-doped SrFeAsF},%
-    journal   = {Journal of Physics: Condensed Matter 21, 142203 (2009)},%
-    citelabel = {},%
-    doi       = {10.1088/0953-8984/21/14/142203},%
-    notes     = {Sm-doped SrFeAsF. The date is the online publication date.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$; is the label ``Sr/Sm-FeAsF'' an acceptable shorthand?}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {FeSe monolayer},%
-    detail    = {FeSe/SrTiO$_3$, 1~UC},%
-    year      = {2013},%
-    month     = {5},%
-    day       = {26},%
-    Tc        = {65},%
-    crit      = {spectroscopic (ARPES), 65~$\pm$~5~K},%
-    authors   = {S. He \etal},%
-    title     = {Phase diagram and electronic indication of high-temperature superconductivity at 65~K in single-layer FeSe films},%
-    journal   = {Nature Materials 12, 605--610 (2013)},%
-    citelabel = {},%
-    doi       = {10.1038/nmat3648},%
-    notes     = {Transport onset $>$50~K in an earlier study: Wang \etal, Chin. Phys. Lett. 29, 037402 (2012). Spectroscopic value, not a transport $T_{\mathrm{c}}$.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {inq},%
-    material  = {FeSe film},%
-    detail    = {FeSe film on SrTiO$_3$ film},%
-    year      = {2014},%
-    month     = {11},%
-    day       = {24},%
-    datenote  = {advance online; print January 2015},%
-    Tc        = {100},%
-    crit      = {in-situ four-probe transport (``above 100~K'')},%
-    authors   = {J.-F. Ge, Z.-L. Liu, C. Liu, C.-L. Gao, D. Qian, Q.-K. Xue, Y. Liu, and J.-F. Jia},%
-    title     = {Superconductivity above 100~K in single-layer FeSe films on doped SrTiO$_3$},%
-    journal   = {Nature Materials 14, 285--289 (2015)},%
-    citelabel = {},%
-    doi       = {10.1038/nmat4153},%
-    notes     = {REPRODUCTION IN QUESTION: an independent in-situ study found only a $\approx$40~K onset (Pedersen \etal, PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel \etal, Symmetry 12, 1402 (2020)).},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {iron},%
-    marker    = {std},%
-    material  = {\ce{SmFeAsO}:Th,F},%
-    detail    = {\ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
-    year      = {2017},%
-    month     = {7},%
-    day       = {14},%
-    Tc        = {58.6},%
-    crit      = {resistive onset (magnetic onset $\approx$58.0~K)},%
-    authors   = {X.-C. Wang, J. Yu, B.-B. Ruan, B.-J. Pan, Q.-G. Mu, T. Liu, K. Zhao, G.-F. Chen, and Z.-A. Ren},%
-    title     = {Revisiting the Electron-Doped SmFeAsO: Enhanced Superconductivity up to 58.6~K by Th and F Codoping},%
-    journal   = {Chinese Physics Letters 34, 077401 (2017)},%
-    citelabel = {},%
-    doi       = {10.1088/0256-307X/34/7/077401},%
-    notes     = {Day (14 July) from EdwardT95's table; the figure file only has ``July 2017''.},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
 % 
-% Kagome SCs   (2 points)
-% -------------------------------------------------------------------------------------------------------------------------------------------------------
-  \SCfamilyheader{kag}
-  \SCpoint{%
-    family    = {kag},%
-    marker    = {std},%
-    material  = {\ce{CsV_3Sb_5}},%
-    year      = {2020},%
-    month     = {12},%
-    day       = {10},%
-    Tc        = {2.5},%
-    crit      = {bulk (single crystals)},%
-    authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
-    title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
-    journal   = {Physical Review Letters 125, 247002 (2020)},%
-    citelabel = {},%
-    doi       = {10.1103/PhysRevLett.125.247002},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
-  \SCpoint{%
-    family    = {kag},%
-    marker    = {std},%
-    material  = {\ce{KV_3Sb_5}},%
-    year      = {2021},%
-    month     = {3},%
-    day       = {2},%
-    Tc        = {0.93},%
-    crit      = {as reported},%
-    authors   = {B. R. Ortiz \etal},%
-    title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
-    journal   = {Physical Review Materials 5, 034801 (2021)},%
-    citelabel = {},%
-    doi       = {10.1103/PhysRevMaterials.5.034801},%
-    notes     = {Structural discovery: Ortiz \etal, Phys. Rev. Materials 3, 094407 (2019). \ce{RbV_3Sb_5} ($\approx$0.92~K; Yin \etal, Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021) is not plotted in the current figure (it is commented out in the code; EdwardT95's table does not include it either).},%
-    status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
-  }
 % 
 % Nickel-based SCs   (7 points)
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1797,6 +1849,49 @@
     status    = {ok}%
   }
 % 
+% 
+% 
+% Kagome SCs  
+% -------------------------------------------------------------------------------------------------------------------------------------------------------
+  \SCfamilyheader{kag}
+  \SCpoint{%
+    family    = {kag},%
+    marker    = {std},%
+    material  = {\ce{CsV_3Sb_5}},%
+    year      = {2020},%
+    month     = {12},%
+    day       = {10},%
+    Tc        = {2.5},%
+    crit      = {bulk (single crystals)},%
+    authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
+    title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
+    journal   = {Physical Review Letters 125, 247002 (2020)},%
+    citelabel = {},%
+    doi       = {10.1103/PhysRevLett.125.247002},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+  \SCpoint{%
+    family    = {kag},%
+    marker    = {std},%
+    material  = {\ce{KV_3Sb_5}},%
+    year      = {2021},%
+    month     = {3},%
+    day       = {2},%
+    Tc        = {0.93},%
+    crit      = {as reported},%
+    authors   = {B. R. Ortiz \etal},%
+    title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
+    journal   = {Physical Review Materials 5, 034801 (2021)},%
+    citelabel = {},%
+    doi       = {10.1103/PhysRevMaterials.5.034801},%
+    notes     = {Structural discovery: Ortiz \etal, Phys. Rev. Materials 3, 094407 (2019). \ce{RbV_3Sb_5} ($\approx$0.92~K; Yin \etal, Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021) is not plotted in the current figure (it is commented out in the code; EdwardT95's table does not include it either).},%
+    status    = {check},%
+    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+  }
+% 
+% 
+% 
 % Strontium ruthenate   (1 points)
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
   \SCfamilyheader{ru}
@@ -1816,7 +1911,7 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Maeno1994},%
     doi       = {10.1038/372532a0},%
-    notes     = {Cleaner crystals later reached 1.5~K (Mackenzie \etal, PRL 80, 161 (1998)); not plotted.},%
+    notes     = {Cleaner crystals later reached 1.5~K by \cite{Mackenzie1998}~\fullcitewithouttitle{Mackenzie1998}; not plotted.},%  Mackenzie \etal, PRL 80, 161 (1998), value confirmed by PJR
     status    = {ok}%
   }
 
@@ -1848,12 +1943,13 @@
       \hrulefill
     }%
     \par\vspace{-1ex}
-    { \begingroup
+    {\begingroup
       \renewcommand\bibfont{\scriptsize}%
-        \renewcommand{\section}[2]{}%
+      \renewcommand{\section}[2]{}%
+      \begin{multicols}{2}
         \printbibliography[heading=subbibliography,label={bibliography},title={empty title because of the renewcommand!},prenote={},postnote={}]
-      \endgroup
-    }
+      \end{multicols}
+    \endgroup}
   \end{minipage}
 }
 
