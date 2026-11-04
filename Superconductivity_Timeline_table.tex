@@ -212,7 +212,7 @@
 \colorlet{SCstatusdecide}{figurecolor8light!50} %  -
 \colorlet{tableheadercolor}{Black!90}           % main header row background
 \colorlet{tableheadertextcolor}{White}          %  -
-\colorlet{minipageCOLOR}{Black!3}               % color in the background of the top minipages
+\colorlet{minipageCOLOR}{White}                 % color in the background of the top minipages (a nice light grey used previously: Black!3)
 
 
 % Data point markers -- COPIED from SCtimeline_2026version6.tex ("Define data point types" block)
@@ -648,7 +648,7 @@
         \par\vspace{0.4ex}
         %\textbf{$T_{\mathrm{c}}$ and pressure.} 
         \textbf{{\slshape T}\textsubscript{c} and pressure.} 
-          The value plotted, with the criterion of the cited paper (onset, zero resistance, \dots); unlike criteria are not interchangeable. 
+          The plotted value, with the criterion of the cited paper (onset, zero resistance, \dots); unlike criteria are not interchangeable. 
           The criteria are partly adapted from \href{https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg\#Data}{EdwardT95's table} on Wikimedia Commons. 
         \par\vspace{0.4ex}
         \textbf{Markers.} 
@@ -1931,9 +1931,11 @@
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 \vspace{3ex}
 
-\hspace{-5.05mm}
-\colorbox{minipageCOLOR}{%
-  \begin{minipage}[t]{0.9835\textwidth}
+% dropping doing the background-colored minipage, since that won't let it auto-pagebreak
+%\hspace{-5.05mm}
+%\colorbox{minipageCOLOR}{%
+  %\begin{minipage}[t]{0.9835\textwidth}
+  {
     \scriptsize%
     \setlength{\parindent}{0pt}%
     \setlength{\parskip}{0.8ex}%
@@ -1950,8 +1952,9 @@
         \printbibliography[heading=subbibliography,label={bibliography},title={empty title because of the renewcommand!},prenote={},postnote={}]
       \end{multicols}
     \endgroup}
-  \end{minipage}
-}
+  }
+  %\end{minipage}
+%}
 
 
 \label{lastpage}
