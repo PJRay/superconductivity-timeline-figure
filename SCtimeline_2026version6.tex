@@ -314,7 +314,7 @@
   \fpeval{(#1) <= 50 ? (#1)*2.5 : 125 + ((#1) - 50)*0.5}%
 }
 
-% Convert integer year + month (1--12) to a decimal year at mid-month.
+% Convert integer year + month (1 to 12) to a decimal year at mid-month.
 \newcommand{\SCyearmonth}[2]{%
   \fpeval{(#1) + ((#2) - 0.5)/12}%
 }
@@ -961,13 +961,13 @@
 % Pb:  Published May 1913.  Tc = 7.2 K is the modern accepted value (original 1913 report gave approximately 6 K).
 \SCrput{\SCyearmonth{1913}{5}}{7.2}{\superconductordot}[90][5pt]{\textlabel{Pb}}
 
-% Nb:  Published July 1930.  Tc = 9.25 K is the modern accepted value (original 1930 paper reported 8.18--8.74~K).
+% Nb:  Published July 1930.  Tc = 9.25 K is the modern accepted value [Finnemore1966] (original 1930 paper reported 8.18--8.74~K [Meissner1930]).
 \SCrput{\SCyearmonth{1930}{7}}{9.25}{\superconductordot}[-45][5pt]{\textlabel{Nb}}
 
-% NbN:  Published November 1941.  Tc = 16 K as reported (original paper value not re-verified by PJR yet!).
-\SCrput{\SCyearmonth{1941}{11}}{16}{\superconductordot}[210][5pt]{\textlabel{NbN}}
+% NbN:  Published November 1941.  Tc = 15.25 K is slightly newer accepted value [Horn1947] (original 1941 paper reported 14.7~K [Aschermann1941]).
+\SCrput{\SCyearmonth{1941}{11}}{15.25}{\superconductordot}[180][5pt]{\textlabel{NbN}}
 
-% MoN:  Published 15 April 1951.  Tc = 12 K.
+% MoN:  Published 15 April 1951.  Tc = 12 K [Hulm1951].
 \SCrput{\SCyearmonth{1951}{4}}{12}{\superconductordot}[-45][5pt]{\textlabel{MoN}}
 
 % V3Si:  Published 15 February 1953.  Tc = 17.1 K as reported (PJR confirmed with original paper).
