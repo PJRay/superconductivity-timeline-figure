@@ -444,7 +444,7 @@
     \immediate\write\@auxout{\string\SCsetcount{\SC@f}{\the\csname c@SCn@\SC@f\endcsname}}}}
 
   % The key=value interface for one data point 
-  \def\SC@keylist{family,marker,material,detail,year,month,day,datenote,Tc,pressure,crit,critalt,authors,title,journal,doi,citelabel,refnote,notes,status,todo}
+  \def\SC@keylist{family,marker,material,detail,year,month,day,datenote,Tc,pressure,crit,critalt,authors,title,journal,doi,citelabel,refnote,notes,shortnote,status,todo}
   \newcommand\SC@defkey[1]{\define@key{SCpt}{#1}{\global\@namedef{SC@#1}{##1}}}
   \@for\SC@k:=\SC@keylist\do{\expandafter\SC@defkey\expandafter{\SC@k}}
   \newcommand\SC@resetkeys{%
@@ -760,6 +760,7 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Onnes1911Leiden120b},%
     notes     = {Month set to April for plotting: experiment 1911-04-08, first communication late April 1911; the three Leiden Communications span April--December 1911 \cite{Onnes1911Leiden120b,Onnes1911Leiden122b,Onnes1911Leiden124c}.},%
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -776,6 +777,7 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Onnes1913KNAW16IIp673},%
     notes     = {Accepted value from \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -794,6 +796,7 @@
     citelabel = {Meissner1930},%
     doi       = {10.1007/BF01339224},%
     notes     = {Accepted value from \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}.},%  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -817,6 +820,7 @@
     doi       = {10.1007/978-3-642-99713-6_57},%
     refnote   = {the DOI belongs to the article published slightly later in a collection},%
     notes     = {Accepted value from \cite{Horn1947}~\fullcitewithouttitle{Horn1947}.},%
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -883,6 +887,7 @@
     citelabel = {Gavaler1973},%
     doi       = {10.1063/1.1654966},%
     notes     = {A 23.2~K onset was reported by \cite{Testardi1974}~\fullcitewithouttitle{Testardi1974}.},%    Testardi et al., Solid State Commun. 15, 1 (1974).
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -921,6 +926,7 @@
     citelabel = {Cava1994},%
     doi       = {10.1038/367146a0},%
     notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by \cite{Sun1994YPdBC}~\fullcitewithouttitle{Sun1994YPdBC}.},%   Sun \etal, Physica C 230, 435 (1994)
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper and the Sun \etal\ paper, too}%
   }
@@ -962,6 +968,7 @@
                  Lower values from other groups: %
                  9--16~K at 23--80~GPa by \cite{Struzhkin2002}~\fullcitewithouttitle{Struzhkin2002} and %   Struzhkin \etal, Science 298, 1213 (2002)
                  $\approx$14~K at 30~GPa in a helium medium by \cite{Deemyad2003}~\fullcitewithouttitle{Deemyad2003}.},%  Deemyad \& Schilling, PRL 91, 167001 (2003)
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1011,6 +1018,7 @@
                  %Alternative used by EdwardT95: Drozdov \etal, Nature 569, 528 (2019), DOI 10.1038/s41586-019-1201-8, published 22 May 2019: $\approx$250~K at $\approx$170~GPa.
                  Alternative point could be $\approx$250~K at $\approx$170~GPa, published 2019-05-22 by \cite{Drozdov2019}~\fullcitewithouttitle{Drozdov2019}.
                 },%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1032,6 +1040,7 @@
     doi       = {10.1038/s41467-021-25372-2},%
     notes     = {Same paper as \ce{YH_9}. Abstract value; the main-text maximum is 224~K at 166~GPa (also reported by \cite{Troyan2021}~\fullcitewithouttitle{Troyan2021}). %  Troyan \etal, Adv. Mater. 33, 2006832 (2021)
                  The preprint value (227~K at 237~GPa) is intentionally not used.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1052,6 +1061,7 @@
     citelabel = {Kong2021},%
     doi       = {10.1038/s41467-021-25372-2},%
     notes     = {Same paper as \ce{YH_6}.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1097,6 +1107,7 @@
     citelabel = {Cava1987},%
     doi       = {10.1103/PhysRevLett.58.408},%
     %notes     = {Note 5 of the paper discusses the transition width (1.4~K).},%
+    %shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1155,6 +1166,7 @@
     doi       = {10.1103/PhysRevLett.60.2539},%
     %                                                       Received: 09 February 1988  Accepted: 26 February 1988  Issue date: 10 March 1988 (from journal page for Sheng1988later)
     notes     = {Superconductivity with an onset at 120~K and zero resistance above 100~K in the Tl-Ca/Ba-Cu-O system was reported earlier by \cite{Sheng1988later}~\fullcitewithouttitle{Sheng1988later}.},%   Sheng \& Hermann, Nature 332, 138 (1988): 120~K onset, March 1988
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1194,6 +1206,7 @@
     citelabel = {Gao1994},%
     doi       = {10.1103/PhysRevB.50.4260},%
     notes     = {``A record high temperature of 164~K was reached in Hg 1:2:2:3 at 31~GPa'' (p. 4263); the onset is defined in the Fig. 2 inset.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1217,6 +1230,7 @@
                  Values as given by the same group in \cite{Dai1995}~\fullcitewithouttitle{Dai1995}; % Dai \etal, Physica C 243, 201 (1995), p. 202
                  134~K by \cite{Liu1995}~\fullcitewithouttitle{Liu1995}.% Liu \etal, Physica C 246, 203 (1995).%
                 },%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1243,6 +1257,7 @@
     citelabel = {kamihara2006},%
     doi       = {10.1021/ja063355c},%
     notes     = {Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1322,6 +1337,7 @@
     citelabel = {Wu2009},%
     doi       = {10.1088/0953-8984/21/14/142203},%
     notes     = {Sm-doped SrFeAsF.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$}%
   }
@@ -1344,6 +1360,7 @@
     doi       = {10.1038/nmat3648},%
     notes     = {Spectroscopic value, not a transport $\Tc$.
                  Transport onset $>$50~K in an earlier study by \cite{Wang2012}~\fullcitewithouttitle{Wang2012}. },% Wang \etal, Chin. Phys. Lett. 29, 037402 (2012)
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1367,6 +1384,7 @@
     notes     = {REPRODUCTION IN QUESTION: 
                  an independent in-situ study found only a $\approx$40~K onset (\cite{Pedersen2020}~\fullcitewithouttitle{Pedersen2020}); %  Pedersen \etal, PRL 124, 227002 (2020)
                  not reproduced in ex-situ measurements (\cite{Kreisel2020}~\fullcitewithouttitle{Kreisel2020}).},%  Kreisel \etal, Symmetry 12, 1402 (2020)
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1545,6 +1563,7 @@
     citelabel = {Bechgaard1980},%
     doi       = {10.1051/jphyslet:0198000410409500},%
     notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12~kbar = 1.2~GPa.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1563,7 +1582,6 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Kini1990},%
     doi       = {10.1021/ic00339a004},%
-    %notes     = {},%
     status    = {decide},%
     todo      = {is there a shorter way to write the compound label?}%
   }
@@ -1585,6 +1603,7 @@
     notes     = {REPRODUCTION IN QUESTION: 
                  \cite{Ruff2013}~\fullcitewithouttitle{Ruff2013} and   %Ruff \etal, PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403
                  \cite{Heguri2015}~\fullcitewithouttitle{Heguri2015}.},%  Heguri \etal, PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502
+    shortnote = {},%
     status    = {decide},%
     todo      = {keep or remove (reproduction in question)?}%
   }
@@ -1629,6 +1648,7 @@
     citelabel = {Tanigaki1991},%
     doi       = {10.1038/352222a0},%
     notes     = {Diamagnetic shielding $>$60\%.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1651,6 +1671,7 @@
     doi       = {10.1038/nmat2179},%
     notes     = {%A15 structure (body-centred-cubic packing). 
                  The earlier 40~K trace report (by \cite{Palstra1995}~\fullcitewithouttitle{Palstra1995}) is deliberately omitted, superseded by this bulk measurement.},%   Palstra \etal, Solid State Commun. 93, 327 (1995)
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1715,6 +1736,7 @@
     doi       = {10.1103/PhysRevLett.95.087003},%
     notes     = {Graphite intercalation compound (GIC). \par%, previously plotted among the organic superconductors; EdwardT95 suggested a separate category or merging with the carbon allotropes (done). 
                  Also reported by Weller \etal\ (see \ce{YbC_6}).},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1736,6 +1758,7 @@
     doi       = {10.1038/nphys0010},%
     notes     = {Graphite intercalation compound (GIC). \par
                  This paper also reports on \ce{CaC_6}, with $\approx$11.5~K.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1759,6 +1782,7 @@
                  negative test by \cite{Sun2007meetingabstract}~\fullcitewithouttitle{Sun2007meetingabstract},  %  Y. Sun, S. Chen, J.Y. Huang, Z.F. Ren, J.I. Oh, M.J. Naughton, M. Vaziri, APS March Meeting 2007, abstract D31.00010
                  though results are further discussed in \cite{Murata2008}~\fullcitewithouttitle{Murata2008}.},
                 % found the abstract from session D31 (Novel Properties in Nanomaterials) in the meeting: https://meetings-archive.aps.org/mar/2007/d31/10/ 
+    shortnote = {},%
     status    = {decide},%
     todo      = {check $\Tc$; maybe skip, since reproduction is in question?}%
   }
@@ -1786,6 +1810,7 @@
     citelabel = {Li2019},%
     doi       = {10.1038/s41586-019-1496-5},%
     notes     = {Plotted: 15~K (upper end), consistent with EdwardT95's table. Earlier versions used 11~K (midpoint).},%
+    shortnote = {},%
     status    = {check},%
     todo      = {verify against the original paper (9--15~K range; 15~K plotted)}%
   }
@@ -1807,6 +1832,7 @@
     citelabel = {Wang2022},%
     doi       = {10.1038/s41467-022-32065-x},%
     notes     = {Onset rises monotonically from $\approx$17~K at ambient pressure to $\approx$31~K at 12.1~GPa, without saturating.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1828,6 +1854,7 @@
     citelabel = {Sun2023},%
     doi       = {10.1038/s41586-023-06408-7},%
     notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1).},%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ and the pressure}%
   }
@@ -1849,6 +1876,7 @@
     citelabel = {Zhu2024},%
     doi       = {10.1038/s41586-024-07553-3},%
     notes     = {30.1~K at 69.0~GPa per arXiv:2311.07353v3 and Extended Data Fig. 5.},%
+    shortnote = {},%
     status    = {check},%
     todo      = {remove the arxiv thing, if everything else is from a main paper}
   }
@@ -1870,6 +1898,7 @@
     doi       = {10.1038/s41563-025-02258-y},%
     notes     = {Replaces the 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films by \cite{Zhou2025}~\fullcitewithouttitle{Zhou2025}, %  Zhou \etal, Nature 640, 641 (2025), \DOIlink{10.1038/s41586-025-08755-z}; online 17 February 2025)%
                  which was plotted in earlier versions.},%
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -1891,6 +1920,7 @@
     citelabel = {Li2026},%
     doi       = {10.1038/s41586-025-09954-4},%
     notes     = {Plotted: 92~K onset with zero resistance at 73~K. A 96~K onset without zero resistance was also reported at 21.6--29.6~GPa (Extended Data Fig. 10).},%
+    shortnote = {},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -1910,6 +1940,7 @@
     citelabel = {Zhou2026},%
     doi       = {10.1093/nsr/nwag151},%
     notes     = {Fig. 1c. The $\approx$37~K zero resistance quoted in the abstract belongs to a second film (S2, onset 56~K).},%
+    shortnote = {},%
     status    = {ok}%
   }
 % 
@@ -1955,6 +1986,7 @@
                  \ce{RbV_3Sb_5} ($\approx$0.92~K reported by \cite{Yin2021}~\fullcitewithouttitle{Yin2021}) is not plotted in the current figure.%   Yin \etal, Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021
                  %(it is commented out in the code; EdwardT95's table does not include it either).
                 },%
+    shortnote = {},%
     status    = {check},%
     todo      = {check $\Tc$ in the original paper}%
   }
@@ -1981,6 +2013,7 @@
     citelabel = {Maeno1994},%
     doi       = {10.1038/372532a0},%
     notes     = {Cleaner crystals later reached 1.5~K by \cite{Mackenzie1998}~\fullcitewithouttitle{Mackenzie1998}; not plotted.},%  Mackenzie \etal, PRL 80, 161 (1998), value confirmed by PJR
+    shortnote = {},%
     status    = {ok}%
   }
 
