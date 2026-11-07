@@ -92,19 +92,7 @@
 % function to write a DOI link in a consistent way in comments and notes (matches how biblatex and my own output puts it)
 \newcommand{\DOIlink}[1]{{\scshape doi}:~{\ttfamily\href{https://doi.org/#1}{#1}}}
 
-% a command to do a \fullcite (based on the definition from macros.tex, although without the title (used in the Notes cells for extra added literature)
-%\DeclareCiteCommand{\fullcitewithouttitle}
-  %{\usebibmacro{prenote}}
-  %{\usedriver
-     %{\clearfield{title}%
-      %\clearfield{doi}%
-      %\clearfield{subtitle}%
-      %\clearfield{pages}%
-      %\clearfield{issue}%
-      %\clearfield{titleaddon}}
-     %{\thefield{entrytype}}}
-  %{\multicitedelim}
-  %{\usebibmacro{postnote}}
+% a command to do a \fullcite, based on the definition from macros.tex, although without the title (used in the Notes cells for extra added literature)
 \DeclareCiteCommand{\fullcitewithouttitle}
   {\usebibmacro{prenote}}
   {\clearfield{title}% 
@@ -143,12 +131,11 @@
   {\multicitedelim}
   {\usebibmacro{postnote}}
 
-
 % temporarily color fullcites green, so I can see which ones are actually working, and which I still need to automate
-\let\oldfullcite\fullcite%
-\renewcommand{\fullcite}[1]{{\color{ForestGreen}\oldfullcite{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
-\let\oldfullcitewithouttitle\fullcitewithouttitle%
-\renewcommand{\fullcitewithouttitle}[1]{{\color{LimeGreen}\oldfullcitewithouttitle{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
+%\let\oldfullcite\fullcite%
+%\renewcommand{\fullcite}[1]{{\color{ForestGreen}\oldfullcite{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
+%\let\oldfullcitewithouttitle\fullcitewithouttitle%
+%\renewcommand{\fullcitewithouttitle}[1]{{\color{LimeGreen}\oldfullcitewithouttitle{#1}\unskip\unskip}\unskip\unskip}% unskips hide some spaces that otherwise appear (a bit hacky)
 
 
 % Colors and other settings -- COPIED from SCtimeline_2026version6.tex / Superconductivity_Timeline_figure.tex (the <COLORDEFS> block)
@@ -508,9 +495,8 @@
     \ifx\SC@citelabel\@empty{\ifx\SC@title\@empty\else, ``\textit{\SC@title}''\fi.}\else{}\fi  %only print the title if the citelabel hasn't been set! this is for now just to double check with content!
     \par
     \ifx\SC@citelabel\@empty\else{\cite{\SC@citelabel}~\fullcite{\SC@citelabel}. }\fi%
-    {{\scshape doi}:~% 
-      \ifx\SC@doi\@empty{\color{Black!55!White}none found}%
-      \else\expandafter\SC@dohref\expandafter{\SC@doi}\fi}%
+    { \ifx\SC@doi\@empty%
+      \else{{\scshape doi}:~\expandafter\SC@dohref\expandafter{\SC@doi}}\fi}%
     \ifx\SC@refnote\@empty\else{ (\SC@refnote)}\fi%
     }
   
@@ -545,7 +531,9 @@
     \multicolumn{8}{@{}l@{}}{\setcounter{SCrow}{0}%  restart the zebra shading (\setcounter must not come before \multicolumn)
       \strut\SCmarker{#1}{std}\hspace{1.5mm}%
       {\footnotesize\@nameuse{SCfam@name@#1}}\hspace{2.5mm}%
-      {\scriptsize\color{Black!70!White}(\@nameuse{SCfam@shape@#1} marker; \SCcountof{#1} data point\ifthenelse{\equal{\SCcountof{#1}}{1}}{}{s}\downstrut)}}\\*}
+      {\scriptsize\color{Black!70!White}(\@nameuse{SCfam@shape@#1} marker; \SCcountof{#1} data point\ifthenelse{\equal{\SCcountof{#1}}{1}}{}{s}\downstrut)}}
+    %\\*}
+    \\*\noalign{\penalty10000}}  %discourage breaking the page between a family header and the next row
 
   % standard header lines
   \newcommand\SCh[1]{{\scriptsize\bfseries #1}}
@@ -559,9 +547,9 @@
     \SChh{\vspace{1.5ex}~~Marker} & 
     \SChh{\vspace{1.5ex}Material} & 
     \SChh{\vspace{1.5ex}Published} & 
-    %\SChh{$T_{\mathrm{c}}$ / pressure} & 
+    %\SChh{$\Tc$ / pressure} & 
     \SChh{{\slshape T}\textsubscript{c} and pressure} & 
-    %\SChh{$T_{\mathrm{c}}$ criterion} &
+    %\SChh{$\Tc$ criterion} &
     \SChh{\vspace{1.5ex}{\slshape T}\textsubscript{c} criterion} &
     \SChh{\vspace{1.5ex}Reference} & 
     \SChh{\vspace{1.5ex}Notes} & 
@@ -603,7 +591,7 @@
 % first print out a nice headline, just on the first page
 %\begin{center}
 %  {\sffamily\bfseries\Large\color{Black!90} Superconductivity timeline: data point overview}\\[0.8ex]
-%  {\scriptsize Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+%  {\scriptsize Superconducting critical temperature $\Tc$ versus year of first peer-reviewed report, 1900--2026:
 %   every data point of the figure, with the information behind it. Compiled \today.}
 %\end{center}
 %\vspace{-1.5ex}
@@ -627,7 +615,7 @@
         }%
         \par\vspace{1ex}
         { \scriptsize%
-          Superconducting critical temperature $T_{\mathrm{c}}$ versus year of first peer-reviewed report, 1900--2026:
+          Superconducting critical temperature $\Tc$ versus year of first peer-reviewed report, 1900--2026:
           every data point of the figure, with the information behind it. %
         }%
         \par\vspace{5ex}
@@ -646,7 +634,7 @@
           The printed issue date is given below the main date, in case that is later.
           The table gives the full date where it is known, and under it the decimal year at which the dot is plotted: \emph{year} + (\emph{month} $-$ \textonehalf)/12, as in the figure code.
         \par\vspace{0.4ex}
-        %\textbf{$T_{\mathrm{c}}$ and pressure.} 
+        %\textbf{$\Tc$ and pressure.} 
         \textbf{{\slshape T}\textsubscript{c} and pressure.} 
           The plotted value, with the criterion of the cited paper (onset, zero resistance, \dots); unlike criteria are not interchangeable. 
           The criteria are partly adapted from \href{https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg\#Data}{EdwardT95's table} on Wikimedia Commons. 
@@ -765,14 +753,14 @@
     material  = {Hg},%
     year      = {1911},%
     month     = {4},%
-    Tc        = {4.2},%
+    Tc        = {4.19},%
     crit      = {resistive},%
-    authors   = {H. Kamerlingh Onnes},%
-    journal   = {Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911)},%
-    citelabel = {},%
-    notes     = {Month set to April for plotting: experiment 8 April 1911, first communication late April 1911; the three Leiden Communications span April--November 1911.},%
-    status    = {check},%
-    todo      = {check the original papers for the $T_{\mathrm{c}}$ value}%
+    %authors   = {H. Kamerlingh Onnes},%
+    %journal   = {Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911)},%  Communications from the Physical Laboratory at the University of Leiden
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Onnes1911Leiden120b},%
+    notes     = {Month set to April for plotting: experiment 1911-04-08, first communication late April 1911; the three Leiden Communications span April--December 1911 \cite{Onnes1911Leiden120b,Onnes1911Leiden122b,Onnes1911Leiden124c}.},%
+    status    = {ok}%
   }
   \SCpoint{%
     family    = {bcs},%
@@ -783,9 +771,10 @@
     Tc        = {7.2},%
     crit      = {using modern accepted value},%
     critalt   = {1913 report: $\approx$6~K},%
-    authors   = {H. Kamerlingh Onnes},%
-    journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
-    citelabel = {},%
+    %authors   = {H. Kamerlingh Onnes},%
+    %journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Onnes1913KNAW16IIp673},%
     notes     = {Accepted value from \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
     status    = {ok}%
   }
@@ -848,14 +837,15 @@
     marker    = {std},%
     material  = {\ce{V_3Si}},%
     year      = {1953},%
-    month     = {2},%
+    month     = {2},%            Published 15 February 1953 (from journal page)
     day       = {15},%
     Tc        = {17.1},%
     crit      = {as reported},%
-    authors   = {G. F. Hardy and J. K. Hulm},%
-    title     = {Superconducting Silicides and Germanides},%
-    journal   = {Physical Review 89, 884--885 (1953)},%
-    citelabel = {},%
+    %authors   = {G. F. Hardy and J. K. Hulm},%
+    %title     = {Superconducting Silicides and Germanides},%
+    %journal   = {Physical Review 89, 884--885 (1953)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Hardy1953},%
     doi       = {10.1103/PhysRev.89.884},%
     status    = {ok}%
   }
@@ -864,36 +854,37 @@
     marker    = {std},%
     material  = {\ce{Nb_3Sn}},%
     year      = {1954},%
-    month     = {9},%
+    month     = {9},%               Published 15 September 1954 (from journal page)
     day       = {15},%
     Tc        = {18.1},%
     crit      = {as reported},%
     %authors   = {B. T. Matthias, T. H. Geballe, S. Geller, and E. Corenzwit},%
-    authors   = {B. T. Matthias \etal},%
-    title     = {Superconductivity of \ce{Nb_3Sn}},%
-    journal   = {Physical Review 95, 1435--1436 (1954)},%
-    citelabel = {},%
+    %title     = {Superconductivity of \ce{Nb_3Sn}},%
+    %journal   = {Physical Review 95, 1435--1436 (1954)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Matthias1954},%
     doi       = {10.1103/PhysRev.95.1435},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {bcs},%
     marker    = {std},%
-    material  = {\ce{Nb_3Ge}},%
-    year      = {1973},%
-    month     = {10},%
+    material  = {\ce{Nb_3Ge}},%  
+    year      = {1973},% 
+    month     = {10},%   Published October 15 1973 (from journal page)
     day       = {15},%
     Tc        = {22.3},%
     crit      = {resistive (films ``up to 22.3~K'')},%
-    authors   = {J. R. Gavaler},%
-    title     = {Superconductivity in Nb--Ge Films above 22~K},%
-    journal   = {Applied Physics Letters 23, 480--482 (1973)},%
-    citelabel = {},%
+    %authors   = {J. R. Gavaler},%
+    %title     = {Superconductivity in Nb--Ge Films above 22~K},%
+    %journal   = {Applied Physics Letters 23, 480--482 (1973)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Gavaler1973},%
     doi       = {10.1063/1.1654966},%
-    notes     = {A 23.2~K onset was reported in 1974: Testardi et al., Solid State Commun. 15, 1 (1974).},%
+    notes     = {A 23.2~K onset was reported by \cite{Testardi1974}~\fullcitewithouttitle{Testardi1974}.},%    Testardi et al., Solid State Commun. 15, 1 (1974).
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {bcs},%
@@ -901,67 +892,78 @@
     material  = {BKBO},%
     detail    = {\ce{Ba_{0.6}K_{0.4}BiO_3}},%
     year      = {1988},%
-    month     = {4},%
+    month     = {4},%             Published: 28 April 1988 (from journal page)
+    day       = {28},%
     Tc        = {29.8},%
     crit      = {magnetic onset},%
-    authors   = {R. J. Cava et al.},%
-    title     = {Superconductivity near 30~K without copper: the \ce{Ba_{0.6}K_{0.4}BiO_3} perovskite},%
-    journal   = {Nature 332, 814--816 (1988)},%
-    citelabel = {},%
+    %authors   = {R. J. Cava et al.},%
+    %title     = {Superconductivity near 30~K without copper: the \ce{Ba_{0.6}K_{0.4}BiO_3} perovskite},%
+    %journal   = {Nature 332, 814--816 (1988)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Cava1988},%
     doi       = {10.1038/332814a0},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {bcs},%
     marker    = {std},%
     material  = {\ce{YPd_2B_2C}},%
     year      = {1994},%
-    month     = {1},%
+    month     = {1},%             Published: 13 January 1994 (from journal page)
+    day       = {13},%
     Tc        = {23},%
     crit      = {onset (multiphase bulk sample)},%
-    authors   = {R. J. Cava \etal},%
-    title     = {Superconductivity at 23~K in yttrium palladium boride carbide},%
-    journal   = {Nature 367, 146--148 (1994)},%
-    citelabel = {},%
+    %authors   = {R. J. Cava \etal},%
+    %title     = {Superconductivity at 23~K in yttrium palladium boride carbide},%
+    %journal   = {Nature 367, 146--148 (1994)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Cava1994},%
     doi       = {10.1038/367146a0},%
-    notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by \cite{Sun1994}~\fullcitewithouttitle{Sun1994}.},%   Sun \etal, Physica C 230, 435 (1994)
+    notes     = {Superconducting phase identified as \ce{YPd_2B_2C} by \cite{Sun1994YPdBC}~\fullcitewithouttitle{Sun1994YPdBC}.},%   Sun \etal, Physica C 230, 435 (1994)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper and the Sun1994 paper, too}%
+    todo      = {check $\Tc$ in the original paper and the Sun \etal\ paper, too}%
   }
   \SCpoint{%
     family    = {bcs},%
     marker    = {std},%
     material  = {\ce{MgB_2}},%
     year      = {2001},%
-    month     = {3},%
+    month     = {3},%             Published: 01 March 2001 (from journal page)
+    day       = {1},%
     Tc        = {39},%
     crit      = {resistive and magnetic},%
-    authors   = {J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu},%
-    title     = {Superconductivity at 39~K in magnesium diboride},%
-    journal   = {Nature 410, 63--64 (2001)},%
-    citelabel = {},%
+    %authors   = {J. Nagamatsu, N. Nakagawa, T. Muranaka, Y. Zenitani, and J. Akimitsu},%
+    %title     = {Superconductivity at 39~K in magnesium diboride},%
+    %journal   = {Nature 410, 63--64 (2001)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Nagamatsu2001},%
     doi       = {10.1038/35065039},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {bcs},%
     marker    = {pressure},%
     material  = {Li},%
     year      = {2002},%
-    month     = {10},%
+    month     = {10},%              Published: 10 October 2002 (from journal page)
+    day       = {10},%
     Tc        = {20},%
     pressure  = {48},%
     crit      = {resistive (reported maximum)},%
-    authors   = {K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya},%
-    title     = {Superconductivity in compressed lithium at 20~K},%
-    journal   = {Nature 419, 597--599 (2002)},%
-    citelabel = {},%
+    %authors   = {K. Shimizu, H. Ishikawa, D. Takao, T. Yagi, and K. Amaya},%
+    %title     = {Superconductivity in compressed lithium at 20~K},%
+    %journal   = {Nature 419, 597--599 (2002)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Shimizu2002},%
     doi       = {10.1038/nature01098},%
-    notes     = {Onset of the resistance drop at 30~GPa ($\approx$7~K). Lower values from other groups: 9--16~K at 23--80~GPa (Struzhkin \etal, Science 298, 1213 (2002)); $\approx$14~K at 30~GPa in a helium medium (Deemyad \& Schilling, PRL 91, 167001 (2003)).},%
+    notes     = {Onset of the resistance drop at 30~GPa ($\approx$7~K). 
+                 Lower values from other groups: %
+                 9--16~K at 23--80~GPa by \cite{Struzhkin2002}~\fullcitewithouttitle{Struzhkin2002} and %   Struzhkin \etal, Science 298, 1213 (2002)
+                 $\approx$14~K at 30~GPa in a helium medium by \cite{Deemyad2003}~\fullcitewithouttitle{Deemyad2003}.},%  Deemyad \& Schilling, PRL 91, 167001 (2003)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
 %
 % 
@@ -974,75 +976,84 @@
     marker    = {pressure},%
     material  = {\ce{H_3S}},%
     year      = {2015},%
-    month     = {8},%
+    month     = {8},%            Received: 25 June 2015  Accepted: 22 July 2015  Published: 17 August 2015  Issue date: 03 September 2015  (from journal page)
     day       = {17},%
+    datenote  = {advance online; journal issue 2015-09-03},%
     Tc        = {203},%
     pressure  = {155},%
     crit      = {magnetic onset},%
-    authors   = {A. P. Drozdov, M. I. Eremets, I. A. Troyan, V. Ksenofontov, and S. I. Shylin},%
-    title     = {Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system},%
-    journal   = {Nature 525, 73--76 (2015)},%
-    citelabel = {},%
+    %authors   = {A. P. Drozdov, M. I. Eremets, I. A. Troyan, V. Ksenofontov, and S. I. Shylin},%
+    %title     = {Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system},%
+    %journal   = {Nature 525, 73--76 (2015)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Drozdov2015},%
     doi       = {10.1038/nature14964},%
-    notes     = {The pressure of $\approx$155~GPa is taken from the preprint source data (Fig. 4, arXiv:1506.08190).},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
   \SCpoint{%
     family    = {hyd},%
     marker    = {pressure},%
     material  = {\ce{LaH_{10}}},%
     year      = {2019},%
-    month     = {1},%
+    month     = {1},%        Published 14 January, 2019 (from journal page)
+    day       = {14},%
     Tc        = {260},%
     pressure  = {190},%
-    crit      = {as reported ($\approx$260~K at 180--200~GPa)},%
-    authors   = {M. Somayazulu \etal},%
-    title     = {Evidence for Superconductivity above 260~K in Lanthanum Superhydride at Megabar Pressures},%
-    journal   = {Physical Review Letters 122, 027001 (2019)},%
-    citelabel = {},%
+    crit      = {as reported},%
+    %authors   = {M. Somayazulu \etal},%
+    %title     = {Evidence for Superconductivity above 260~K in Lanthanum Superhydride at Megabar Pressures},%
+    %journal   = {Physical Review Letters 122, 027001 (2019)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Somayazulu2019},%
     doi       = {10.1103/PhysRevLett.122.027001},%
-    notes     = {Plotted: Somayazulu \etal (first publication; higher $T_{\mathrm{c}}$ and pressure). Alternative used by EdwardT95: Drozdov \etal, Nature 569, 528 (2019), DOI 10.1038/s41586-019-1201-8, published 22 May 2019: $\approx$250~K at $\approx$170~GPa.},%
+    notes     = {%Plotted: Somayazulu \etal\ (first publication; higher $\Tc$ and pressure). 
+                 %Alternative used by EdwardT95: Drozdov \etal, Nature 569, 528 (2019), DOI 10.1038/s41586-019-1201-8, published 22 May 2019: $\approx$250~K at $\approx$170~GPa.
+                 Alternative point could be $\approx$250~K at $\approx$170~GPa, published 2019-05-22 by \cite{Drozdov2019}~\fullcitewithouttitle{Drozdov2019}.
+                },%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
   \SCpoint{%
     family    = {hyd},%
     marker    = {pressure},%
     material  = {\ce{YH_6}},%
     year      = {2021},%
-    month     = {8},%
+    month     = {8},%           Received: 23 March 2021  Accepted: 04 August 2021  Published: 20 August 2021  Version of record: 20 August 2021  (from journal page)
     day       = {20},%
     Tc        = {220},%
     pressure  = {183},%
     crit      = {resistive onset (deviation from normal metallic behaviour)},%
-    authors   = {Y. Kong \etal},%
-    title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
-    journal   = {Nature Communications 12, 5075 (2021)},%
-    citelabel = {},%
+    %authors   = {Y. Kong \etal},%
+    %title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
+    %journal   = {Nature Communications 12, 5075 (2021)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Kong2021},%
     doi       = {10.1038/s41467-021-25372-2},%
-    notes     = {Same paper as \ce{YH_9}. Abstract value; the main-text maximum is 224~K at 166~GPa (also reported by Troyan \etal, Adv. Mater. 33, 2006832 (2021)). The preprint value (227~K at 237~GPa) is intentionally not used.},%
+    notes     = {Same paper as \ce{YH_9}. Abstract value; the main-text maximum is 224~K at 166~GPa (also reported by \cite{Troyan2021}~\fullcitewithouttitle{Troyan2021}). %  Troyan \etal, Adv. Mater. 33, 2006832 (2021)
+                 The preprint value (227~K at 237~GPa) is intentionally not used.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
   \SCpoint{%
     family    = {hyd},%
     marker    = {pressure},%
     material  = {\ce{YH_9}},%
     year      = {2021},%
-    month     = {8},%
+    month     = {8},%          Received: 23 March 2021  Accepted: 04 August 2021  Published: 20 August 2021  Version of record: 20 August 2021  (from journal page)
     day       = {20},%
     Tc        = {243},%
     pressure  = {201},%
     crit      = {resistive onset (deviation from normal metallic behaviour)},%
-    authors   = {Y. Kong \etal},%
-    title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
-    journal   = {Nature Communications 12, 5075 (2021)},%
-    citelabel = {},%
+    %authors   = {Y. Kong \etal},%
+    %title     = {Superconductivity up to 243~K in the yttrium-hydrogen system under high pressure},%
+    %journal   = {Nature Communications 12, 5075 (2021)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Kong2021},%
     doi       = {10.1038/s41467-021-25372-2},%
     notes     = {Same paper as \ce{YH_6}.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
 % 
 % 
@@ -1056,17 +1067,18 @@
     material  = {LaBaCuO},%
     detail    = {La$_{5-x}$Ba$_x$Cu$_5$O$_{5(3-y)}$},%
     year      = {1986},%
-    month     = {6},%
+    month     = {6},%             Received: 17 April 1986  Issue date: June 1986  (from journal page), so correct to have no day
+    %day       = {?},% 
     Tc        = {30},%
     crit      = {onset (``in the 30~K range'')},%
-    authors   = {J. G. Bednorz and K. A. M\"uller},%
-    title     = {Possible high $T_{\mathrm{c}}$ superconductivity in the Ba--La--Cu--O system},%
-    journal   = {Zeitschrift f\"ur Physik B 64, 189--193 (1986)},%
-    citelabel = {},%
+    %authors   = {J. G. Bednorz and K. A. M\"uller},%
+    %title     = {Possible high $\Tc$ superconductivity in the Ba--La--Cu--O system},%
+    %journal   = {Zeitschrift f\"ur Physik B 64, 189--193 (1986)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Bednorz1986},%
     doi       = {10.1007/BF01303701},%
-    notes     = {Received 17 April 1986; published June 1986.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1074,52 +1086,56 @@
     material  = {LaSrCuO},%
     detail    = {\ce{La_{1.8}Sr_{0.2}CuO_4}},%
     year      = {1987},%
-    month     = {1},%
+    month     = {1},%              Published 26 January, 1987 (from journal page)
     day       = {26},%
     Tc        = {36.2},%
     crit      = {full transition ($x$ = 0.15 sample); onset 40~K, midpoint 37.5~K},%
-    authors   = {R. J. Cava \etal},%
-    title     = {Bulk superconductivity at 36~K in \ce{La_{1.8}Sr_{0.2}CuO_4}},%
-    journal   = {Physical Review Letters 58, 408--410 (1987)},%
-    citelabel = {},%
+    %authors   = {R. J. Cava \etal},%
+    %title     = {Bulk superconductivity at 36~K in \ce{La_{1.8}Sr_{0.2}CuO_4}},%
+    %journal   = {Physical Review Letters 58, 408--410 (1987)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Cava1987},%
     doi       = {10.1103/PhysRevLett.58.408},%
-    notes     = {Note 5 of the paper discusses the transition width (1.4~K).},%
+    %notes     = {Note 5 of the paper discusses the transition width (1.4~K).},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
     marker    = {std},%
     material  = {YBaCuO},%
     year      = {1987},%
-    month     = {3},%
+    month     = {3},%                    Published 2 March, 1987 (from journal page)
     day       = {2},%
     Tc        = {93},%
     crit      = {upper end of the 80--93~K transition (resistive and magnetic)},%
-    authors   = {M. K. Wu \etal},%
-    title     = {Superconductivity at 93~K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure},%
-    journal   = {Physical Review Letters 58, 908--910 (1987)},%
-    citelabel = {},%
+    %authors   = {M. K. Wu \etal},%
+    %title     = {Superconductivity at 93~K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure},%
+    %journal   = {Physical Review Letters 58, 908--910 (1987)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Wu1987},%
     doi       = {10.1103/PhysRevLett.58.908},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
     marker    = {std},%
     material  = {BiSrCaCuO},%
     year      = {1988},%
-    month     = {2},%
+    month     = {2},%             Received 22 January 1988  Accepted 23 January 1988  (from journal page)  the final publication date is just the 'february' issue, but https://cir.nii.ac.jp/crid/1360847871769647488 says it's February 1
     day       = {1},%
+   %datenote  = {advance online; journal issue 1988-02},%  not really, following what I found in the comment above
     Tc        = {105},%
     crit      = {as reported (``about 105~K'')},%
-    authors   = {H. Maeda, Y. Tanaka, M. Fukutomi, and T. Asano},%
-    title     = {A New High-$T_{\mathrm{c}}$ Oxide Superconductor without a Rare Earth Element},%
-    journal   = {Japanese Journal of Applied Physics 27, L209--L210 (1988)},%
-    citelabel = {},%
+    %authors   = {H. Maeda, Y. Tanaka, M. Fukutomi, and T. Asano},%
+    %title     = {A New High-$\Tc$ Oxide Superconductor without a Rare Earth Element},%
+    %journal   = {Japanese Journal of Applied Physics 27, L209--L210 (1988)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Maeda1988},%
     doi       = {10.1143/JJAP.27.L209},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1127,35 +1143,38 @@
     material  = {TlBaCaCuO},%
     detail    = {\ce{Tl_2Ca_2Ba_2Cu_3O_{$x$}}},%
     year      = {1988},%
-    month     = {6},%
+    month     = {6},%             Published 13 June, 1988 (from journal page)
     day       = {13},%
     Tc        = {125},%
     crit      = {zero resistance},%
-    authors   = {S. S. P. Parkin \etal},%
-    title     = {Bulk Superconductivity at 125~K in \ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
-    journal   = {Physical Review Letters 60, 2539--2542 (1988)},%
-    citelabel = {},%
+    %authors   = {S. S. P. Parkin \etal},%
+    %title     = {Bulk Superconductivity at 125~K in \ce{Tl_2Ca_2Ba_2Cu_3O_x}},%
+    %journal   = {Physical Review Letters 60, 2539--2542 (1988)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Parkin1988},%
     doi       = {10.1103/PhysRevLett.60.2539},%
-    notes     = {Earlier report: Sheng \& Hermann, Nature 332, 138 (1988): 120~K onset, March 1988.},%
+    %                                                       Received: 09 February 1988  Accepted: 26 February 1988  Issue date: 10 March 1988 (from journal page for Sheng1988later)
+    notes     = {Superconductivity with an onset at 120~K and zero resistance above 100~K in the Tl-Ca/Ba-Cu-O system was reported earlier by \cite{Sheng1988later}~\fullcitewithouttitle{Sheng1988later}.},%   Sheng \& Hermann, Nature 332, 138 (1988): 120~K onset, March 1988
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
     marker    = {std},%
     material  = {HgBaCaCuO},%
     year      = {1993},%
-    month     = {5},%
-    day       = {6},%
+    month     = {5},%         Received: 14 April 1993  Accepted: 15 April 1993  Issue date: 06 May 1993  (from journal page)
+    day       = {6},% 
     Tc        = {133},%
     crit      = {resistive and magnetic (multiphase sample)},%
-    authors   = {A. Schilling, M. Cantoni, J. D. Guo, and H. R. Ott},%
-    title     = {Superconductivity above 130~K in the Hg-Ba-Ca-Cu-O system},%
-    journal   = {Nature 363, 56--58 (1993)},%
-    citelabel = {},%
+    %authors   = {A. Schilling, M. Cantoni, J. D. Guo, and H. R. Ott},%
+    %title     = {Superconductivity above 130~K in the Hg-Ba-Ca-Cu-O system},%
+    %journal   = {Nature 363, 56--58 (1993)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Schilling1993},%
     doi       = {10.1038/363056a0},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1163,19 +1182,20 @@
     material  = {HgBaCaCuO},%
     detail    = {Hg-1223 under pressure},%
     year      = {1994},%
-    month     = {8},%
+    month     = {8},%       Published 1 August, 1994 (from journal page)
     day       = {1},%
     Tc        = {164},%
     pressure  = {31},%
-    crit      = {resistive onset from d$\rho$/d$T$ (midpoint also defined; consistent with the magnetic $T_{\mathrm{c}}$)},%
-    authors   = {L. Gao \etal},%
-    title     = {Superconductivity up to 164~K in HgBa$_2$Ca$_{m-1}$Cu$_m$O$_{2m+2+\delta}$ ($m$ = 1, 2, 3) under quasihydrostatic pressures},%
-    journal   = {Physical Review B 50, 4260(R)--4263(R) (1994)},%
-    citelabel = {},%
+    crit      = {resistive onset from d$\rho$/d$T$ (midpoint also defined; consistent with the magnetic $\Tc$)},%
+    %authors   = {L. Gao \etal},%
+    %title     = {Superconductivity up to 164~K in HgBa$_2$Ca$_{m-1}$Cu$_m$O$_{2m+2+\delta}$ ($m$ = 1, 2, 3) under quasihydrostatic pressures},%
+    %journal   = {Physical Review B 50, 4260(R)--4263(R) (1994)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Gao1994},%
     doi       = {10.1103/PhysRevB.50.4260},%
     notes     = {``A record high temperature of 164~K was reached in Hg 1:2:2:3 at 31~GPa'' (p. 4263); the onset is defined in the Fig. 2 inset.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1183,18 +1203,22 @@
     material  = {HgTlBaCaCuO},%
     detail    = {\ce{Hg_{0.8}Tl_{0.2}Ba_2Ca_2Cu_3O_{$8+\delta$}}},%
     year      = {1994},%
-    month     = {8},%
+    month     = {8},%    Received 18 June 1994, Accepted 21 June 1994, Available online 20 September 2002  (from journal page)    Published: 29 August 1994 (from the PDF paper)
     day       = {29},%
     Tc        = {138},%
     crit      = {zero resistance (resistive onset 145~K)},%
-    authors   = {G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu},%
-    title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{$8+\delta$}} by T1 substitution},%
-    journal   = {Physics Letters A 192, 122--124 (1994)},%
-    citelabel = {},%
+    %authors   = {G. F. Sun, K. W. Wong, B. R. Xu, Y. Xin, and D. F. Lu},%
+    %title     = {$\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{$8+\delta$}} by T1 substitution},%
+    %journal   = {Physics Letters A 192, 122--124 (1994)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Sun1994Tlsub},%
     doi       = {10.1016/0375-9601(94)91026-X},%
-    notes     = {Zero-resistance value used for consistency with Parkin \etal\ (TlBaCaCuO). Values as given by the same group in Dai \etal, Physica C 243, 201 (1995), p. 202; 134~K: Liu \etal, Physica C 246, 203 (1995).},%
+    notes     = {Zero-resistance value used for consistency with Parkin \etal\ (TlBaCaCuO). %
+                 Values as given by the same group in \cite{Dai1995}~\fullcitewithouttitle{Dai1995}; % Dai \etal, Physica C 243, 201 (1995), p. 202
+                 134~K by \cite{Liu1995}~\fullcitewithouttitle{Liu1995}.% Liu \etal, Physica C 246, 203 (1995).%
+                },%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
 % 
 % 
@@ -1209,7 +1233,7 @@
     year      = {2006},%
     month     = {7},%     Received: May 15, 2006  Published Online: July 15, 2006  Published in Issue: August 09, 2006 (from journal page)
     day       = {15},%   
-    datenote  = {advance online; print 2006-08-09},%
+    datenote  = {advance online; journal issue 2006-08-09},%
     Tc        = {4},%
     crit      = {as reported ($\approx$4~K)},%
     %authors   = {Y. Kamihara, H. Hiramatsu, M. Hirano, R. Kawamura, H. Yanagi, T. Kamiya, and H. Hosono},%
@@ -1220,7 +1244,7 @@
     doi       = {10.1021/ja063355c},%
     notes     = {Also introduced the LaOFeAs parent structure that led to the 2008 breakthrough.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1230,17 +1254,17 @@
     year      = {2008},% 
     month     = {2},%          Received: January 09, 2008  Published Online: February 23, 2008  Published in Issue: March 19, 2008 (from journal page)
     day       = {23},%
-    datenote  = {advance online; print 2008-03-19},%
+    datenote  = {advance online; journal issue 2008-03-19},%
     Tc        = {26},%
     crit      = {as reported (title value)},%
     %authors   = {Y. Kamihara, T. Watanabe, M. Hirano, and H. Hosono},%
-    %title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $T_{\mathrm{c}}$ = 26~K},%
+    %title     = {Iron-Based Layered Superconductor \ce{La[O_{1-x}F_x]FeAs} ($x$ = 0.05--0.12) with $\Tc$ = 26~K},%
     %journal   = {Journal of the American Chemical Society 130, 3296--3297 (2008)},%
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Kamihara2008},%
     doi       = {10.1021/ja800073m},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1248,8 +1272,9 @@
     material  = {SmOFeAs:F},%
     detail    = {\ce{SmFeAsO_{$1-x$}F_{$x$}}},%
     year      = {2008},%
-    month     = {5},%            Received 24 April 2008, published on May 29 2008 according to https://cir.nii.ac.jp/crid/1361981468326129280
+    month     = {5},%            Received 24 April 2008, published on May 29 2008 according to https://cir.nii.ac.jp/crid/1361981468326129280 though the journal volume is for 'June'
     day       = {29},%
+    datenote  = {advance online; journal issue 2008-06},%
     Tc        = {55},%
     crit      = {resistive onset (Meissner onset 54.6~K)},%
     %authors   = {Z.-A. Ren, W. Lu, J. Yang, W. Yi, X.-L. Shen, Z.-C. Li, G.-C. Che, X.-L. Dong, L.-L. Sun, F. Zhou, and Z.-X. Zhao},%
@@ -1259,7 +1284,7 @@
     citelabel = {Ren2008},%
     doi       = {10.1088/0256-307X/25/6/080},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1267,7 +1292,7 @@
     material  = {$\alpha$-FeSe},%
     detail    = {PbO-type structure},%
     year      = {2008},%
-    month     = {9},%
+    month     = {9},%    September 23, 2008 (from journal page)
     day       = {23},%
     Tc        = {8},%
     crit      = {zero resistance},%
@@ -1278,7 +1303,7 @@
     citelabel = {Hsu2008},%
     doi       = {10.1073/pnas.0807325105},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1298,7 +1323,7 @@
     doi       = {10.1088/0953-8984/21/14/142203},%
     notes     = {Sm-doped SrFeAsF.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$}%
+    todo      = {check $\Tc$}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1317,9 +1342,10 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {He2013},%
     doi       = {10.1038/nmat3648},%
-    notes     = {Transport onset $>$50~K in an earlier study: Wang \etal, Chin. Phys. Lett. 29, 037402 (2012). Spectroscopic value, not a transport $T_{\mathrm{c}}$.},%
+    notes     = {Spectroscopic value, not a transport $\Tc$.
+                 Transport onset $>$50~K in an earlier study by \cite{Wang2012}~\fullcitewithouttitle{Wang2012}. },% Wang \etal, Chin. Phys. Lett. 29, 037402 (2012)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1338,9 +1364,11 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Ge2015},%
     doi       = {10.1038/nmat4153},%
-    notes     = {REPRODUCTION IN QUESTION: an independent in-situ study found only a $\approx$40~K onset (Pedersen \etal, PRL 124, 227002 (2020)); not reproduced in ex-situ measurements (Kreisel \etal, Symmetry 12, 1402 (2020)).},%
+    notes     = {REPRODUCTION IN QUESTION: 
+                 an independent in-situ study found only a $\approx$40~K onset (\cite{Pedersen2020}~\fullcitewithouttitle{Pedersen2020}); %  Pedersen \etal, PRL 124, 227002 (2020)
+                 not reproduced in ex-situ measurements (\cite{Kreisel2020}~\fullcitewithouttitle{Kreisel2020}).},%  Kreisel \etal, Symmetry 12, 1402 (2020)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {iron},%
@@ -1348,8 +1376,8 @@
     material  = {\ce{SmFeAsO}:Th,F},%
     detail    = {\ce{Sm_{0.8}Th_{0.2}FeAsO_{0.775}F_{0.225}}},%
     year      = {2017},%
-    month     = {7},%          Received 15 March 2017 (info from journal page)      Day (14 July) from EdwardT95's table; the figure file only has ``July 2017''
-    day       = {14},%
+    month     = {7},%          Received Date: March 14, 2017   Published Date: June 30, 2017  (from journal page: https://cpl.iphy.ac.cn/article/doi/10.1088/0256-307X/34/7/077401 )
+    day       = {30},%        
     Tc        = {58.6},%
     crit      = {resistive onset (magnetic onset $\approx$58.0~K)},%
     %authors   = {X.-C. Wang, J. Yu, B.-B. Ruan, B.-J. Pan, Q.-G. Mu, T. Liu, K. Zhao, G.-F. Chen, and Z.-A. Ren},%
@@ -1359,7 +1387,7 @@
     citelabel = {Wang2017},%
     doi       = {10.1088/0256-307X/34/7/077401},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
 % 
 % 
@@ -1372,117 +1400,127 @@
     marker    = {std},%
     material  = {\ce{CeCu_2Si_2}},%
     year      = {1979},%
-    month     = {12},%
+    month     = {12},%             Published 17 December, 1979  (from journal page)
     day       = {17},%
     Tc        = {0.6},%
     crit      = {as reported},%
-    authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
-    title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
-    journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
-    citelabel = {},%
+    %authors   = {F. Steglich, J. Aarts, C. D. Bredl, W. Lieke, D. Meschede, W. Franz, and H. Sch\"afer},%
+    %title     = {Superconductivity in the Presence of Strong Pauli Paramagnetism: \ce{CeCu_2Si_2}},%
+    %journal   = {Physical Review Letters 43, 1892--1895 (1979)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Steglich1979},%
     doi       = {10.1103/PhysRevLett.43.1892},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{UBe_{13}}},%
     year      = {1983},%
-    month     = {5},%
+    month     = {5},%                     Published 16 May, 1983  (from journal page)
     day       = {16},%
     Tc        = {0.9},%
     crit      = {as reported},%
-    authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
-    title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
-    journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
-    citelabel = {},%
+    %authors   = {H. R. Ott, H. Rudigier, Z. Fisk, and J. L. Smith},%
+    %title     = {\ce{UBe_{13}}: An Unconventional Actinide Superconductor},%
+    %journal   = {Physical Review Letters 50, 1595--1598 (1983)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ott1983},%
     doi       = {10.1103/PhysRevLett.50.1595},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{UPt_3}},%
     year      = {1984},%
-    month     = {2},%
+    month     = {2},%              Published 20 February, 1984 (from journal page)
     day       = {20},%
     Tc        = {0.5},%
     crit      = {as reported},%
-    authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
-    title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
-    journal   = {Physical Review Letters 52, 679--682 (1984)},%
-    citelabel = {},%
+    %authors   = {G. R. Stewart, Z. Fisk, J. O. Willis, and J. L. Smith},%
+    %title     = {Possibility of Coexistence of Bulk Superconductivity and Spin Fluctuations in \ce{UPt_3}},%
+    %journal   = {Physical Review Letters 52, 679--682 (1984)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Stewart1984},%
     doi       = {10.1103/PhysRevLett.52.679},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{UPd_2Al_3}},%
     year      = {1991},%
-    month     = {2},%
+    month     = {2},%        Received: 16 April 1991  Issue date: February 1991  (from journal page)   so no day is correct! but also, the received is before the issue date, which is really odd... but that's what the journal says... huh
+   %day       = {?},%
     Tc        = {2.0},%
     crit      = {as reported},%
-    authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
-    title     = {Heavy-Fermion Superconductivity at $T_{\mathrm{c}}$ = 2~K in the Antiferromagnet \ce{UPd_2Al_3}},%
-    journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
-    citelabel = {},%
+    %authors   = {C. Geibel, C. Schank, S. Thies, H. Kitazawa, C. D. Bredl, A. B\"ohm, M. Rau, A. Grauel, R. Caspary, R. Helfrich, U. Ahlheim, G. Weber, and F. Steglich},%
+    %title     = {Heavy-Fermion Superconductivity at $\Tc$ = 2~K in the Antiferromagnet \ce{UPd_2Al_3}},%
+    %journal   = {Zeitschrift f\"ur Physik B 84, 1--2 (1991)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Geibel1991},%
     doi       = {10.1007/BF01453750},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{CeCoIn_5}},%
     year      = {2001},%
-    month     = {4},%
+    month     = {4},%             Received 29 March 2000 (from journal page)   the published date is 2001-04-10 from https://cir.nii.ac.jp/crid/1360011145481411584   but issue date is 30 April 2001 according to https://iopscience.iop.org/issue/0953-8984/13/17
     day       = {10},%
+    datenote  = {advance online; journal issue 2001-04-30},%
     Tc        = {2.3},%
     crit      = {as reported},%
-    authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
-    title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3~K},%
-    journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
-    citelabel = {},%
+    %authors   = {C. Petrovic, P. G. Pagliuso, M. F. Hundley, R. Movshovich, J. L. Sarrao, J. D. Thompson, Z. Fisk, and P. Monthoux},%
+    %title     = {Heavy-fermion superconductivity in \ce{CeCoIn_5} at 2.3~K},%
+    %journal   = {Journal of Physics: Condensed Matter 13, L337--L342 (2001)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Petrovic2001},%
     doi       = {10.1088/0953-8984/13/17/103},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{PuCoGa_5}},%
     year      = {2002},%
-    month     = {11},%
+    month     = {11},%      Received: 02 September 2002  Accepted: 14 October 2002  Issue date: 21 November 2002   (from journal page)
+    day       = {21},%
     Tc        = {18.5},%
     crit      = {as reported},%
-    authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
-    title     = {Plutonium-based superconductivity with a transition temperature above 18~K},%
-    journal   = {Nature 420, 297--299 (2002)},%
-    citelabel = {},%
+    %authors   = {J. L. Sarrao, L. A. Morales, J. D. Thompson, B. L. Scott, G. R. Stewart, F. Wastin, J. Rebizant, P. Boulet, E. Colineau, and G. H. Lander},%
+    %title     = {Plutonium-based superconductivity with a transition temperature above 18~K},%
+    %journal   = {Nature 420, 297--299 (2002)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Sarrao2002},%
     doi       = {10.1038/nature01212},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {hf},%
     marker    = {std},%
     material  = {\ce{PuRhGa_5}},%
     year      = {2003},%
-    month     = {7},%
+    month     = {7},%                Received 12 November 2002   Published 4 July 2003  (from article PDF)
     day       = {4},%
     Tc        = {8.7},%
     crit      = {as reported},%
-    authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
-    title     = {Advances in the preparation and characterization of transuranium systems},%
-    journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
-    citelabel = {},%
+    %authors   = {F. Wastin, P. Boulet, J. Rebizant, E. Colineau, and G. H. Lander},%
+    %title     = {Advances in the preparation and characterization of transuranium systems},%
+    %journal   = {Journal of Physics: Condensed Matter 15, S2279--S2284 (2003)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Wastin2003},%
     doi       = {10.1088/0953-8984/15/28/369},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
 % 
 % 
@@ -1495,34 +1533,37 @@
     marker    = {pressure},%
     material  = {\ce{(TMTSF)_2PF_6}},%
     year      = {1980},%
-    month     = {2},%
-    datenote  = {month inferred (issue 4 of 24); no exact date found},%
+    month     = {2},%      Published 'février 1980' from https://jphyslet.journaldephysique.org/articles/jphyslet/abs/1980/04/jphyslet_1980__41_4_95_0/jphyslet_1980__41_4_95_0.html
+   %day       = {?},%    no day found anywhere
     Tc        = {0.9},%
     pressure  = {1.2},%
-    crit      = {as reported (12~kbar)},%
-    authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
-    title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
-    journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
-    citelabel = {},%
+    crit      = {as reported},%
+    %authors   = {D. J\'er\^ome, A. Mazaud, M. Ribault, and K. Bechgaard},%
+    %title     = {Superconductivity in a synthetic organic conductor \ce{(TMTSF)_2PF_6}},%
+    %journal   = {Journal de Physique Lettres 41, L95--L98 (1980)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Bechgaard1980},%
     doi       = {10.1051/jphyslet:0198000410409500},%
     notes     = {First organic superconductor: synthesised by K. Bechgaard in 1979 (the material class is named after him). 12~kbar = 1.2~GPa.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
   \SCpoint{%
     family    = {org},%
     marker    = {std},%
     material  = {\ce{\kappa-(ET)_2}\allowbreak\ce{Cu[N(CN)_2]Br}},%
     year      = {1990},%
-    month     = {7},%
+    month     = {7},%   Published in Issue: July 01, 1990 (from journal page)
+    day       = {1},%
     Tc        = {11.6},%
     crit      = {inductive onset (resistive onset 12.5~K)},%
-    authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
-    title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $T_{\mathrm{c}}$ = 11.6~K, resistive onset = 12.5~K)},%
-    journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
-    citelabel = {},%
+    %authors   = {A. M. Kini, U. Geiser, H. H. Wang, K. D. Carlson, J. M. Williams, W. K. Kwok, K. G. Vandervoort, J. E. Thompson, D. L. Stupka, D. Jung, and M.-H. Whangbo},%
+    %title     = {A new ambient-pressure organic superconductor, $\kappa$-(ET)$_2$Cu[N(CN)$_2$]Br, with the highest transition temperature yet observed (inductive onset $\Tc$ = 11.6~K, resistive onset = 12.5~K)},%
+    %journal   = {Inorganic Chemistry 29, 2555--2557 (1990)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Kini1990},%
     doi       = {10.1021/ic00339a004},%
-    notes     = {Value verified against the original paper.},%
+    %notes     = {},%
     status    = {decide},%
     todo      = {is there a shorter way to write the compound label?}%
   }
@@ -1531,15 +1572,19 @@
     marker    = {inq},%
     material  = {\ce{K_{3.3}}picene},%
     year      = {2010},%
-    month     = {3},%
+    month     = {3},%         Published: 04 March 2010 (from journal page)
+    day       = {4},%
     Tc        = {18},%
     crit      = {as reported (18~K phase; a $\approx$7~K phase is also reported)},%
-    authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
-    title     = {Superconductivity in alkali-metal-doped picene},%
-    journal   = {Nature 464, 76--78 (2010)},%
-    citelabel = {},%
+    %authors   = {R. Mitsuhashi, Y. Suzuki, Y. Yamanari, H. Mitamura, T. Kambe, N. Ikeda, H. Okamoto, A. Fujiwara, M. Yamaji, N. Kawasaki, Y. Maniwa, and Y. Kubozono},%
+    %title     = {Superconductivity in alkali-metal-doped picene},%
+    %journal   = {Nature 464, 76--78 (2010)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Mitsuhashi2010},%
     doi       = {10.1038/nature08859},%
-    notes     = {REPRODUCTION IN QUESTION: Ruff \etal, PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403; Heguri \etal, PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502.},%
+    notes     = {REPRODUCTION IN QUESTION: 
+                 \cite{Ruff2013}~\fullcitewithouttitle{Ruff2013} and   %Ruff \etal, PRL 110, 216403 (2013), DOI 10.1103/PhysRevLett.110.216403
+                 \cite{Heguri2015}~\fullcitewithouttitle{Heguri2015}.},%  Heguri \etal, PRB 92, 014502 (2015), DOI 10.1103/PhysRevB.92.014502
     status    = {decide},%
     todo      = {keep or remove (reproduction in question)?}%
   }
@@ -1554,17 +1599,18 @@
     marker    = {std},%
     material  = {\ce{K_3C_{60}}},%
     year      = {1991},%
-    month     = {4},%
+    month     = {4},%           Received: 26 March 1991  Accepted: 04 April 1991  Issue date: 18 April 1991  (from journal page)
     day       = {18},%
     Tc        = {18},%
     crit      = {Meissner-effect onset (microwave and bulk)},%
-    authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
-    title     = {Superconductivity at 18~K in potassium-doped \ce{C_{60}}},%
-    journal   = {Nature 350, 600--601 (1991)},%
-    citelabel = {},%
+    %authors   = {A. F. Hebard, M. J. Rosseinsky, R. C. Haddon, D. W. Murphy, S. H. Glarum, T. T. M. Palstra, A. P. Ramirez, and A. R. Kortan},%
+    %title     = {Superconductivity at 18~K in potassium-doped \ce{C_{60}}},%
+    %journal   = {Nature 350, 600--601 (1991)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Hebard1991},%
     doi       = {10.1038/350600a0},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {ful},%
@@ -1572,38 +1618,41 @@
     material  = {\ce{RbCs_2C_{60}}},%
     detail    = {\ce{Cs_$x$Rb_$y$C_{60}} with $x=2$ and $y=1$},%
     year      = {1991},%
-    month     = {7},%
+    month     = {7},%           Received: 25 June 1991  Accepted: 27 June 1991  Issue date: 18 July 1991   (from journal page)
     day       = {18},%
     Tc        = {33},%
     crit      = {as reported (Cs$_2$Rb feed composition)},%
-    authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
-    title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
-    journal   = {Nature 352, 222--223 (1991)},%
-    citelabel = {},%
+    %authors   = {K. Tanigaki, T. W. Ebbesen, S. Saito, J. Mizuki, J. S. Tsai, Y. Kubo, and S. Kuroshima},%
+    %title     = {Superconductivity at 33~K in \ce{Cs_xRb_yC_{60}}},%
+    %journal   = {Nature 352, 222--223 (1991)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Tanigaki1991},%
     doi       = {10.1038/352222a0},%
     notes     = {Diamagnetic shielding $>$60\%.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {ful},%
     marker    = {pressure},%
     material  = {\ce{Cs_3C_{60}}},%
     year      = {2008},%
-    month     = {4},%
+    month     = {4},%             Received: 29 November 2007  Accepted: 19 March 2008  Published: 20 April 2008  Issue date: May 2008  (from journal page)
     day       = {20},%
-    datenote  = {advance online; print issue May 2008},%
+    datenote  = {advance online; journal issue 2008-05},%
     Tc        = {38},%
     pressure  = {0.7},%
-    crit      = {bulk; maximum of $T_{\mathrm{c}}$(P) at $\approx$7~kbar},%
-    authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
-    title     = {Bulk superconductivity at 38~K in a molecular system},%
-    journal   = {Nature Materials 7, 367--371 (2008)},%
-    citelabel = {},%
+    crit      = {bulk; maximum of $\Tc$(P) at $\approx$7~kbar},%
+    %authors   = {A. Y. Ganin, Y. Takabayashi, Y. Z. Khimyak, S. Margadonna, A. Tamai, M. J. Rosseinsky, and K. Prassides},%
+    %title     = {Bulk superconductivity at 38~K in a molecular system},%
+    %journal   = {Nature Materials 7, 367--371 (2008)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ganin2008},%
     doi       = {10.1038/nmat2179},%
-    notes     = {A15 structure (body-centred-cubic packing). The earlier 40~K trace report (Palstra \etal, Solid State Commun. 93, 327 (1995)) is deliberately omitted, superseded by this bulk measurement.},%
+    notes     = {%A15 structure (body-centred-cubic packing). 
+                 The earlier 40~K trace report (by \cite{Palstra1995}~\fullcitewithouttitle{Palstra1995}) is deliberately omitted, superseded by this bulk measurement.},%   Palstra \etal, Solid State Commun. 93, 327 (1995)
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
 % 
 % 
@@ -1617,17 +1666,18 @@
     material  = {rope-CNT},%
     detail    = {Carbon nanotube ropes},%
     year      = {2001},%
-    month     = {3},%
+    month     = {3},%               Published 12 March 2001 (from journal page)
     day       = {12},%
     Tc        = {0.55},%
     crit      = {resistance drop (one sample)},%
-    authors   = {M. Kociak, A. Yu. Kasumov, S. Gu\'eron, B. Reulet, I. I. Khodos, Yu. B. Gorbatov, V. T. Volkov, L. Vaccarini, and H. Bouchiat},%
-    title     = {Superconductivity in ropes of single-walled carbon nanotubes},%
-    journal   = {Physical Review Letters 86, 2416--2419 (2001)},%
-    citelabel = {},%
+    %authors   = {M. Kociak, A. Yu. Kasumov, S. Gu\'eron, B. Reulet, I. I. Khodos, Yu. B. Gorbatov, V. T. Volkov, L. Vaccarini, and H. Bouchiat},%
+    %title     = {Superconductivity in ropes of single-walled carbon nanotubes},%
+    %journal   = {Physical Review Letters 86, 2416--2419 (2001)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Kociak2001},%
     doi       = {10.1103/PhysRevLett.86.2416},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {carb},%
@@ -1635,53 +1685,59 @@
     material  = {B-doped diamond},%
     detail    = {Boron-doped diamond},%
     year      = {2004},%
-    month     = {4},%
+    month     = {4},%                Received: 23 January 2004  Accepted: 01 March 2004  Published: 01 April 2004  Issue date: 01 April 2004   (from journal page)
     day       = {1},%
     Tc        = {4},%
     crit      = {as reported ($\approx$4~K)},%
-    authors   = {E. A. Ekimov, V. A. Sidorov, E. D. Bauer, N. N. Mel'nik, N. J. Curro, J. D. Thompson, and S. M. Stishov},%
-    title     = {Superconductivity in diamond},%
-    journal   = {Nature 428, 542--545 (2004)},%
-    citelabel = {},%
+    %authors   = {E. A. Ekimov, V. A. Sidorov, E. D. Bauer, N. N. Mel'nik, N. J. Curro, J. D. Thompson, and S. M. Stishov},%
+    %title     = {Superconductivity in diamond},%
+    %journal   = {Nature 428, 542--545 (2004)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ekimov2004},%
     doi       = {10.1038/nature02449},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {carb},%
     marker    = {std},%
     material  = {\ce{CaC_6}},%
     year      = {2005},%
-    month     = {8},%
+    month     = {8},%            Published 18 August 2005  (from journal page)
     day       = {18},%
     Tc        = {11.5},%
     crit      = {magnetization (bulk sample)},%
-    authors   = {N. Emery, C. H\'erold, M. d'Astuto, V. Garcia, Ch. Bellin, J. F. Mar\^ech\'e, P. Lagrange, and G. Loupias},%
-    title     = {Superconductivity of Bulk \ce{CaC_6}},%
-    journal   = {Physical Review Letters 95, 087003 (2005)},%
-    citelabel = {},%
+    %authors   = {N. Emery, C. H\'erold, M. d'Astuto, V. Garcia, Ch. Bellin, J. F. Mar\^ech\'e, P. Lagrange, and G. Loupias},%
+    %title     = {Superconductivity of Bulk \ce{CaC_6}},%
+    %journal   = {Physical Review Letters 95, 087003 (2005)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Emery2005},%
     doi       = {10.1103/PhysRevLett.95.087003},%
-    notes     = {Graphite intercalation compound (GIC), previously plotted among the organic superconductors; EdwardT95 suggested a separate category or merging with the carbon allotropes (done). Also reported by Weller \etal\ (see \ce{YbC_6}).},%
+    notes     = {Graphite intercalation compound (GIC). \par%, previously plotted among the organic superconductors; EdwardT95 suggested a separate category or merging with the carbon allotropes (done). 
+                 Also reported by Weller \etal\ (see \ce{YbC_6}).},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {carb},%
     marker    = {std},%
     material  = {\ce{YbC_6}},%
-    year      = {2005},%
+    year      = {2005},%          Received: 18 March 2005  Revised: 31 May 2005  Accepted: 24 June 2005  Published: 29 September 2005  Issue date: October 2005 (from journal page)
     month     = {9},%
     day       = {29},%
+    datenote  = {advance online; journal issue 2005-10},%
     Tc        = {6.5},%
     crit      = {as reported},%
-    authors   = {T. E. Weller, M. Ellerby, S. S. Saxena, R. P. Smith, and N. T. Skipper},%
-    title     = {Superconductivity in the intercalated graphite compounds \ce{C_6Yb} and \ce{C_6Ca}},%
-    journal   = {Nature Physics 1, 39--41 (2005)},%
-    citelabel = {},%
+    %authors   = {T. E. Weller, M. Ellerby, S. S. Saxena, R. P. Smith, and N. T. Skipper},%
+    %title     = {Superconductivity in the intercalated graphite compounds \ce{C_6Yb} and \ce{C_6Ca}},%
+    %journal   = {Nature Physics 1, 39--41 (2005)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Weller2005},%
     doi       = {10.1038/nphys0010},%
-    notes     = {Graphite intercalation compound (GIC); see \ce{CaC_6}. The same paper also reports \ce{CaC_6} ($\approx$11.5~K).},%
+    notes     = {Graphite intercalation compound (GIC). \par
+                 This paper also reports on \ce{CaC_6}, with $\approx$11.5~K.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {carb},%
@@ -1689,18 +1745,22 @@
     material  = {MW-CNT},%
     detail    = {Multiwalled carbon nanotubes, entirely end-bonded},%
     year      = {2006},%
-    month     = {2},%
+    month     = {2},%                 Published 10 February, 2006 (from journal page)
     day       = {10},%
     Tc        = {12},%
     crit      = {as reported (``as high as 12~K'')},%
-    authors   = {I. Takesue, J. Haruyama, N. Kobayashi, S. Chiashi, S. Maruyama, T. Sugai, and H. Shinohara},%
-    title     = {Superconductivity in Entirely End-Bonded Multiwalled Carbon Nanotubes},%
-    journal   = {Physical Review Letters 96, 057001 (2006)},%
-    citelabel = {},%
+    %authors   = {I. Takesue, J. Haruyama, N. Kobayashi, S. Chiashi, S. Maruyama, T. Sugai, and H. Shinohara},%
+    %title     = {Superconductivity in Entirely End-Bonded Multiwalled Carbon Nanotubes},%
+    %journal   = {Physical Review Letters 96, 057001 (2006)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Takesue2006},%
     doi       = {10.1103/PhysRevLett.96.057001},%
-    notes     = {REPRODUCTION IN QUESTION: no independent reproduction found; negative test: Sun \etal, APS March Meeting 2007, abstract D31.00010.},%
+    notes     = {REPRODUCTION IN QUESTION: no independent reproduction found; 
+                 negative test by \cite{Sun2007meetingabstract}~\fullcitewithouttitle{Sun2007meetingabstract},  %  Y. Sun, S. Chen, J.Y. Huang, Z.F. Ren, J.I. Oh, M.J. Naughton, M. Vaziri, APS March Meeting 2007, abstract D31.00010
+                 though results are further discussed in \cite{Murata2008}~\fullcitewithouttitle{Murata2008}.},
+                % found the abstract from session D31 (Novel Properties in Nanomaterials) in the meeting: https://meetings-archive.aps.org/mar/2007/d31/10/ 
     status    = {decide},%
-    todo      = {check $T_{\mathrm{c}}$; maybe skip, since reproduction is in question?}%
+    todo      = {check $\Tc$; maybe skip, since reproduction is in question?}%
   }
 % 
 % 
@@ -1714,14 +1774,16 @@
     material  = {NdSrNiO film},%
     detail    = {\ce{Nd_{0.8}Sr_{0.2}NiO_2}},%
     year      = {2019},%
-    month     = {8},%
+    month     = {8},%           Received: 29 June 2019  Accepted: 30 July 2019  Published: 28 August 2019  Version of record: 28 August 2019  Issue date: 29 August 2019  (from journal page)
     day       = {28},%
+    datenote  = {advance online; journal issue 2019-08-29},%
     Tc        = {15},%
     crit      = {upper end of the 9--15~K range across samples},%
-    authors   = {D. Li, K. Lee, B. Y. Wang, M. Osada, S. Crossley, H. R. Lee, Y. Cui, Y. Hikita, and H. Y. Hwang},%
-    title     = {Superconductivity in an infinite-layer nickelate},%
-    journal   = {Nature 572, 624--627 (2019)},%
-    citelabel = {},%
+    %authors   = {D. Li, K. Lee, B. Y. Wang, M. Osada, S. Crossley, H. R. Lee, Y. Cui, Y. Hikita, and H. Y. Hwang},%
+    %title     = {Superconductivity in an infinite-layer nickelate},%
+    %journal   = {Nature 572, 624--627 (2019)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Li2019},%
     doi       = {10.1038/s41586-019-1496-5},%
     notes     = {Plotted: 15~K (upper end), consistent with EdwardT95's table. Earlier versions used 11~K (midpoint).},%
     status    = {check},%
@@ -1733,19 +1795,20 @@
     material  = {PrSrNiO film},%
     detail    = {\ce{Pr_{0.82}Sr_{0.18}NiO_2}},%
     year      = {2022},%
-    month     = {7},%
+    month     = {7},%       Received: 14 March 2022  Accepted: 14 July 2022  Published: 28 July 2022  Version of record: 28 July 2022  (from journal page)
     day       = {28},%
     Tc        = {31},%
     pressure  = {12.1},%
     crit      = {resistive (cubic anvil cell)},%
-    authors   = {N. N. Wang, M. W. Yang, Z. Yang, K. Y. Chen, H. Zhang, Q. H. Zhang, Z. H. Zhu, Y. Uwatoko, L. Gu, X. L. Dong, J. P. Sun, K. J. Jin, and J.-G. Cheng},%
-    title     = {Pressure-induced monotonic enhancement of $T_{\mathrm{c}}$ to over 30~K in superconducting \ce{Pr_{0.82}Sr_{0.18}NiO_2} thin films},%
-    journal   = {Nature Communications 13, 4367 (2022)},%
-    citelabel = {},%
+    %authors   = {N. N. Wang, M. W. Yang, Z. Yang, K. Y. Chen, H. Zhang, Q. H. Zhang, Z. H. Zhu, Y. Uwatoko, L. Gu, X. L. Dong, J. P. Sun, K. J. Jin, and J.-G. Cheng},%
+    %title     = {Pressure-induced monotonic enhancement of $\Tc$ to over 30~K in superconducting \ce{Pr_{0.82}Sr_{0.18}NiO_2} thin films},%
+    %journal   = {Nature Communications 13, 4367 (2022)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Wang2022},%
     doi       = {10.1038/s41467-022-32065-x},%
     notes     = {Onset rises monotonically from $\approx$17~K at ambient pressure to $\approx$31~K at 12.1~GPa, without saturating.},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {ni},%
@@ -1766,7 +1829,7 @@
     doi       = {10.1038/s41586-023-06408-7},%
     notes     = {Superconducting over 14.0--43.5~GPa. Pressure corrected from 14~GPa to 18.5~GPa to match the source data of Fig. 4 (run 1).},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ and the pressure}%
+    todo      = {check $\Tc$ and the pressure}%
   }
   \SCpoint{%
     family    = {ni},%
@@ -1805,7 +1868,8 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Lui2025},%
     doi       = {10.1038/s41563-025-02258-y},%
-    notes     = {Replaces the earlier 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films (Zhou \etal, Nature 640, 641 (2025), \DOIlink{10.1038/s41586-025-08755-z}; online 17 February 2025), which was plotted in earlier versions.},%
+    notes     = {Replaces the 45~K onset in \ce{La_{2.85}Pr_{0.15}Ni_2O_7} films by \cite{Zhou2025}~\fullcitewithouttitle{Zhou2025}, %  Zhou \etal, Nature 640, 641 (2025), \DOIlink{10.1038/s41586-025-08755-z}; online 17 February 2025)%
+                 which was plotted in earlier versions.},%
     status    = {ok}%
   }
   \SCpoint{%
@@ -1814,9 +1878,9 @@
     material  = {LaSmNiO},%
     detail    = {\ce{La_2SmNi_2O_{$7-\delta$}}},%
     year      = {2025},%
-    month     = {12},%
+    month     = {12},%             Received: 15 February 2025  Accepted: 21 November 2025  Published: 02 December 2025  Version of record: 14 January 2026  Issue date: 22 January 2026    (from journal page)
     day       = {2},%
-    datenote  = {online; journal volume year 2026},%
+    datenote  = {advance online; journal issue 2026-01-22},%
     Tc        = {92},%
     pressure  = {21.6},%
     crit      = {onset (zero resistance 73~K)},%
@@ -1834,9 +1898,9 @@
     marker    = {std},%
     material  = {(La,Pr)$_3$Ni$_2$O$_7$ film},%
     year      = {2026},%
-    month     = {3},%
+    month     = {3},%          Received: 18 January 2026  Revision received: 13 February 2026  Accepted: 24 February 2026  Published: 10 March 2026  Corrected and typeset: 28 May 2026  (from journal page)
     day       = {10},%
-    datenote  = {advance access publication online},%
+    datenote  = {advance online; journal issue 2026-05-28},%
     Tc        = {63},%
     crit      = {resistive onset, deviation from a linear fit (sample S1; its zero resistance $\approx$30~K)},%
     %authors   = {G. Zhou \etal},%
@@ -1859,35 +1923,40 @@
     marker    = {std},%
     material  = {\ce{CsV_3Sb_5}},%
     year      = {2020},%
-    month     = {12},%
+    month     = {12},%          Published 10 December, 2020 (from journal page)
     day       = {10},%
     Tc        = {2.5},%
     crit      = {bulk (single crystals)},%
-    authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
-    title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
-    journal   = {Physical Review Letters 125, 247002 (2020)},%
-    citelabel = {},%
+    %authors   = {B. R. Ortiz, S. M. L. Teicher, Y. Hu, J. L. Zuo, P. M. Sarte, E. C. Schueller, A. M. M. Abeykoon, M. J. Krogstad, S. Rosenkranz, R. Osborn, R. Seshadri, L. Balents, J. He, and S. D. Wilson},%
+    %title     = {\ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State},%
+    %journal   = {Physical Review Letters 125, 247002 (2020)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ortiz2020},%
     doi       = {10.1103/PhysRevLett.125.247002},%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
   \SCpoint{%
     family    = {kag},%
     marker    = {std},%
     material  = {\ce{KV_3Sb_5}},%
     year      = {2021},%
-    month     = {3},%
+    month     = {3},%       Published 2 March, 2021 (from journal page)
     day       = {2},%
     Tc        = {0.93},%
     crit      = {as reported},%
-    authors   = {B. R. Ortiz \etal},%
-    title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
-    journal   = {Physical Review Materials 5, 034801 (2021)},%
-    citelabel = {},%
+    %authors   = {B. R. Ortiz \etal},%
+    %title     = {Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}},%
+    %journal   = {Physical Review Materials 5, 034801 (2021)},%
+    % authors, title, and journal all superceded by the automatic referencing with citelabel:
+    citelabel = {Ortiz2021},%
     doi       = {10.1103/PhysRevMaterials.5.034801},%
-    notes     = {Structural discovery: Ortiz \etal, Phys. Rev. Materials 3, 094407 (2019). \ce{RbV_3Sb_5} ($\approx$0.92~K; Yin \etal, Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021) is not plotted in the current figure (it is commented out in the code; EdwardT95's table does not include it either).},%
+    notes     = {Structural discovery presented by \cite{Ortiz2019}~\fullcitewithouttitle{Ortiz2019}.  %Ortiz \etal, Phys. Rev. Materials 3, 094407 (2019) 
+                 \ce{RbV_3Sb_5} ($\approx$0.92~K reported by \cite{Yin2021}~\fullcitewithouttitle{Yin2021}) is not plotted in the current figure.%   Yin \etal, Chin. Phys. Lett. 38, 037403 (2021), 28 Feb 2021
+                 %(it is commented out in the code; EdwardT95's table does not include it either).
+                },%
     status    = {check},%
-    todo      = {check $T_{\mathrm{c}}$ in the original paper}%
+    todo      = {check $\Tc$ in the original paper}%
   }
 % 
 % 
@@ -1946,7 +2015,7 @@
     }%
     \par\vspace{-1ex}
     {\begingroup
-      \renewcommand\bibfont{\scriptsize}%
+      \renewcommand\bibfont{\tiny}% \scriptsize
       \renewcommand{\section}[2]{}%
       \begin{multicols}{2}
         \printbibliography[heading=subbibliography,label={bibliography},title={empty title because of the renewcommand!},prenote={},postnote={}]
