@@ -49,6 +49,8 @@ The compiled PDF of the `Superconductivity_Timeline_table.tex` document is also 
 The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
 They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
 
+In addition, the file `SCtimeline_project.tcp` is a TeXnicCenter project file, for more efficient editing of the project.
+
 ### Other files
 The other few files in this directory contain different guides and notes that I use in this project. 
 The file `how_to_crop_and_convert_PDF_with_figure.txt` contains commands that I typically use to convert the PDF produced by LaTeX, into different file formats for sharing (for example an SVG version that I can put on WikiMedia Commons). 
