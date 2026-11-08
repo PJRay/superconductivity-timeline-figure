@@ -1,7 +1,7 @@
 % Superconductor Timeline Figure (PSTricks)
 % =======================================================================================================================================================
 % Version:       2026 version 6
-% Last update:   October 29, 2026
+% Last update:   November 8, 2026
 % Author:        Pia Jensen Ray
 %
 % DESCRIPTION
@@ -177,6 +177,7 @@
 %     * Also fixed the horizontal grid line marking the unit cut to have slightly better spacing of the grid dashes
 %   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion
 %   - Moving all info about the data from comments in this file, to a full overview table in the separate file called Superconductivity_Timeline_table.tex
+%   - Changed a few other values a little bit, while doing more detailed literature reviews 
 %   
 %   
 % THINGS THAT SHOULD STILL BE FIXED
@@ -952,10 +953,7 @@
 \let\legenddotBCS\superconductordot
 \def\legenddesBCS{BCS SCs}
 
-% Hg: 
-% H. Kamerlingh Onnes, Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911). 
-% Perhaps I should have no precise month assigned, since the three Leiden Communications span April–November 1911. Experiment: 8 April 1911; first communication: late April 1911. Setting it to April for now though!
-% Tc = 4.19 K by resistive criterion
+% Hg:  Experiment: 8 April 1911; first communication: late April 1911. Setting it to April for now though!   Tc = 4.19 K by resistive criterion
 \SCrput{\SCyearmonth{1911}{4}}{4.19}{\superconductordot}[130][3.5pt]{\textlabel{Hg}}
 
 % Pb:  Published May 1913.  Tc = 7.2 K is the modern accepted value (original 1913 report gave approximately 6 K).
@@ -1468,7 +1466,8 @@
 % Tc = 0.93 K as reported. (Cleaner crystals later reached 1.5 K: Mackenzie et al., PRL 80, 161 (1998) - not plotted here.)
 % Note: compound formula corrected from Sr2RuO2 to Sr2RuO4 in v5.
 % Status: verified ✓
-\SCrput{\SCyearmonth{1994}{12}}{0.93}{\superconductordot}[90][5pt]{\textlabel{\ce{Sr_2RuO_4}}}
+%\SCrput{\SCyearmonth{1994}{12}}{0.93}{\superconductordot}[90][5pt]{\textlabel{\ce{Sr_2RuO_4}}}%  Maeno1994 values
+\SCrput{\SCyearmonth{1994}{12}}{1.5}{\superconductordot}[90][5pt]{\textlabel{\ce{Sr_2RuO_4}}}%  Mackenzie1998 value for Tc, from cleaner crystals
 
 
 
