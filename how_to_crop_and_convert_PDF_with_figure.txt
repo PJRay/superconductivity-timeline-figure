@@ -1,3 +1,6 @@
+How to convert
+------------------------------
+
 First, we have generated the figure on a page in the PDF file named Superconductivity_Timeline_figure.pdf.
 We want to crop that page so it just has a nice margin around the figure, and everything else is gone. This is done with the pdfcrop exe (installed by miktex, requires that perl - just get strawberry perl - is installed):
 
@@ -20,11 +23,21 @@ to keep transparency:
 
 
 
+Specific file versions used in places
+------------------------------
 
-The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version is the one I put on Wikipedia in June 2026!
+The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version (listed in the previous runs below) is the one I put on Wikipedia in June 2026
+
+Version to show off in README.md on GitHub:
+  pdfcrop --hires --margin 1 Superconductivity_Timeline_figure.pdf Superconductivity_Timeline_figure_cropped.pdf
+  "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_example.png Superconductivity_Timeline_figure_cropped.pdf
 
 
-last run of each of the different types (note that I deleted the non-cropped PDF files afterwards):
+
+Previous runs
+------------------------------
+
+Last run of each of the different types (note that I deleted the non-cropped PDF files afterwards):
 
 pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground.pdf   Superconductivity_Timeline_figure_2026vs4-noPressure-whiteBackground_cropped.pdf
 pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground.pdf Superconductivity_Timeline_figure_2026vs4-withPressure-whiteBackground_cropped.pdf
@@ -60,6 +73,3 @@ pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressur
 "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_transp.png  Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_cropped.pdf
 
 
-version to show off in README.md
-pdfcrop --hires --margin 1 Superconductivity_Timeline_figure.pdf Superconductivity_Timeline_figure_cropped.pdf
-"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_example.png Superconductivity_Timeline_figure_cropped.pdf
