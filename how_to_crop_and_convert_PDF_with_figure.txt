@@ -1,5 +1,5 @@
 How to convert
-------------------------------
+===========================================
 
 First, we have generated the figure on a page in the PDF file named Superconductivity_Timeline_figure.pdf.
 We want to crop that page so it just has a nice margin around the figure, and everything else is gone. This is done with the pdfcrop exe (installed by miktex, requires that perl - just get strawberry perl - is installed):
@@ -24,18 +24,30 @@ to keep transparency:
 
 
 Specific file versions used in places
-------------------------------
+===========================================
 
-The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version (listed in the previous runs below) is the one I put on Wikipedia in June 2026
+Version for Wikipedia
+-------------------------------------------
+The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version (file still exists in the 'archived files' folder) is the one I put on Wikipedia in June 2026
+
 
 Version to show off in README.md on GitHub:
+-------------------------------------------
+Compiled with a white background and the grey areas, too, plus all of the optional elements included (legend, note box, arrow labels), that is:
+  \showlegendsetting{yes}
+  \shownoteboxsetting{yes}
+  \showscalemarkerssetting{yes}
+  \ShowPressureValues{true}
+  \FillBackground{true}
+  \FillBackgroundGreys{true}
+Then convert with the following commands in cmd:
   pdfcrop --hires --margin 1 Superconductivity_Timeline_figure.pdf Superconductivity_Timeline_figure_cropped.pdf
   "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_example.png Superconductivity_Timeline_figure_cropped.pdf
-
+note that since it uses png16m (not pngalpha), this PNG automatically comes out with a white background, so \FillBackground doesn't actually matter in this case.
 
 
 Previous runs
-------------------------------
+===========================================
 
 Last run of each of the different types (note that I deleted the non-cropped PDF files afterwards):
 
