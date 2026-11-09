@@ -759,11 +759,8 @@
     year      = {1911},%
     month     = {4},%
     Tc        = {4.19},%
-    crit      = {zero resistance},%
-   %authors   = {H. Kamerlingh Onnes},%
-   %journal   = {Commun. Phys. Lab. Univ. Leiden 120b, 122b, 124c (1911)},%  Communications from the Physical Laboratory at the University of Leiden
-    % authors, title, and journal all superceded by the automatic referencing with citelabel:
-    citelabel = {Onnes1911Leiden120b},%
+    crit      = {zero resistance},%  his evaluation of when it has hit the bottom
+    citelabel = {Onnes1911Leiden120b},%  H. Kamerlingh Onnes: Communications from the Physical Laboratory at the University of Leiden 120b, 122b, and 124c (1911)
     notes     = {Month set to April for plotting: experiment 1911-04-08, first communication late April 1911; the three Leiden Communications span April--December 1911 \cite{Onnes1911Leiden120b,Onnes1911Leiden122b,Onnes1911Leiden124c}.},%
     shortnote = {The three Leiden Communications span Apr.--Dec. 1911 \cite{Onnes1911Leiden120b,Onnes1911Leiden122b,Onnes1911Leiden124c}},%
     status    = {ok}%  PJR checked all values, and also criteria and comments!
@@ -774,17 +771,14 @@
     material  = {Pb},%
     year      = {1913},%
     month     = {5},%
-    Tc        = {7.2},%
-    crit      = {using modern accepted value},%
+    Tc        = {7.2},%  
+    crit      = {modern value, zero resistance and ac susceptibility},%  the 7.2 K if both a good average of many different zero-resistance points (all listed in a table in Boorse1950), and their own result using ac susceptibility
     critalt   = {1913 report: $\approx$6~K},%
-   %authors   = {H. Kamerlingh Onnes},%
-   %journal   = {Commun. Phys. Lab. Univ. Leiden 133d (1913)},%
-    % authors, title, and journal all superceded by the automatic referencing with citelabel:
-    citelabel = {Onnes1913KNAW16IIp673},%
-    notes     = {Accepted value from \cite{Delft2010}~\fullcitewithouttitle{Delft2010}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
-    shortnote = {Accepted value from \cite{Delft2010}},%
-    status    = {check},%
-    todo      = {double check the $\Tc$ criteria}%
+    citelabel = {Onnes1913KNAW16IIp673},%  H. Kamerlingh Onnes: Communications from the Physical Laboratory at the University of Leiden 133d (1913)
+    % Edward mentioned that Delft2010 gave the modern value, but it doesn't: it just referred to the 6 K that Onnes reported in Onnes1913KNAW16IIp673. I found Boorse1950 instead, which gives a recap of several results and concludes on it, instead.
+    notes     = {Modern value from \cite{Boorse1950}~\fullcitewithouttitle{Boorse1950}.},%   
+    shortnote = {Modern value from \cite{Boorse1950}},%
+    status    = {ok}%  PJR checked all values, and also criteria and comments!
   }
   \SCpoint{%
     family    = {bcs},%
@@ -793,20 +787,17 @@
     year      = {1930},%    Published: July 1930 (from journal website)
     month     = {7},%
     Tc        = {9.25},%
-    crit      = {modern value, magnetic (critical fields to 0; ac susceptibility)},
+    crit      = {modern value, magnetic (critical fields to 0; ac susceptibility)},%   the Finnemore1966 criterion is magnetic and thermodynamic, not resistive
     critalt   = {1930 report: 8.18--8.74~K},%
-   %authors   = {W. Meissner and H. Franz},%
-   %journal   = {Zeitschrift f\"ur Physik 63, 558--560 (1930)},%
-   %title     = {Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium},%
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
-    citelabel = {Meissner1930},%
+    citelabel = {Meissner1930},%  W. Meissner and H. Franz, Zeitschrift f\"ur Physik 63, 558--560 (1930): Messungen mit Hilfe von flüssigem Helium. VIII. Supraleitfähigkeit von Niobium
     doi       = {10.1007/BF01339224},%
-    notes     = {Accepted value from \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}. %  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
+    notes     = {Modern value from \cite{Finnemore1966}~\fullcitewithouttitle{Finnemore1966}. %  D. K. Finnemore, \etal, ``{\slshape Superconducting Properties of High-Purity Niobium}'', Physical Review 149, 231 (1966)
                  %They find $T_{\mathrm{c}}$ = 9.25~K $\pm$ 0.01~K for high-purity Nb (resistance ratio about 1600), in agreement with Phillips; 
                  %specific-heat work by Leupold \& Boorse gave 9.19~K, possibly because of gas contamination. 
                  %Dissolved oxygen can lower $T_{\mathrm{c}}$ by up to about 0.5~K and strain can raise it by a similar amount, which may explain the scatter in earlier reports.
                 }
-    shortnote = {Accepted value from \cite{Finnemore1966}},%
+    shortnote = {Modern value from \cite{Finnemore1966}},%
     status    = {ok}%  PJR checked all values, and also criteria and comments!
   }
   \SCpoint{%
@@ -815,24 +806,21 @@
     material  = {NbN},%
     year      = {1941},%
     month     = {11},%        
-    % I cannot find an original print of the paper, and I have no access to the full reprint book version, so cannot find a more precise date than this! 
     % The authors first presented and demonstrated their discovery of niobium nitride (NbN) superconductivity at the VDE Berlin meeting on 12 February 1941, and again at the Berliner Physikalische Gesellschaft on 18 July 1941; the formal paper was then compiled and released in the late autumn (November) issue of the journal
+    % I cannot find an original print of the paper, and I have no access to the full reprint book version, so cannot find a more precise date than this! 
+    % I only found the first two pages on https://link.springer.com/chapter/10.1007/978-3-642-99713-6_57
     Tc        = {15.25},%
     % Tc originally measured by Aschermann1941 to be 14.7 K (this actual value was found mentioned in NASAbookPhysicsInPerspective for that original reference), later corrected by Horn1947 to be 15.25 K (also mentioned in NASAbookPhysicsInPerspective)
     % Note that some of these papers use Cb (columbium) instead of the modern Nb, so CbN = modern NbN (niobium nitride).
-    crit      = {using modern accepted resistive onset value},%
-    critalt   = {1941 report: 14.5~K},%
-   %authors   = {G. Aschermann, E. Friedrich, E. Justi, and J. Kramer},%
-   %title     = {Supraleitfähige Verbindungen mit extrem hohen Sprungtemperaturen (NbH und NbN)},%
-   %journal   = {Physikalische Zeitschrift 42, 349--360 (1941)},%
-    % authors, title, and journal all superceded by the automatic referencing with citelabel:
-    citelabel = {Aschermann1941},%
+    crit      = {using modern accepted resistive onset value},%  from Horn1947: 'The superconductivity of the CbN sample begins at a temperature of about 15.25°K.; the midpoint for the principal part of the transition falls at about 14.7°K.'
+    critalt   = {1941 report: 14.7~K},%
+    citelabel = {Aschermann1941},%  G. Aschermann, E. Friedrich, E. Justi, and J. Kramer, Physikalische Zeitschrift 42, 349--360 (1941): Supraleitfähige Verbindungen mit extrem hohen Sprungtemperaturen (NbH und NbN)
     doi       = {10.1007/978-3-642-99713-6_57},%
     refnote   = {the DOI belongs to the article published slightly later in a collection},%
-    notes     = {Accepted value from \cite{Horn1947}~\fullcitewithouttitle{Horn1947}.},%
-    shortnote = {Accepted value from \cite{Horn1947}},%
-    status    = {check},%
-    todo      = {double check the $\Tc$ criteria}%
+    notes     = {Modern value from \cite{Horn1947}~\fullcitewithouttitle{Horn1947}.},%
+    shortnote = {Modern value from \cite{Horn1947}},%
+    status    = {ok},%  PJR checked all values, and also criteria and comments! although old Aschermann1941 article is not available anywhere I can get to, so I don't know what they reported Tc as originally... I only have what NASAbookPhysicsInPerspective said
+    %todo      = {1941 reported value is un-verified, cannot access original paper}% 
   }
   \SCpoint{%
     family    = {bcs},%
@@ -2049,8 +2037,8 @@
     % authors, title, and journal all superceded by the automatic referencing with citelabel:
     citelabel = {Maeno1994},%
     doi       = {10.1038/372532a0},%
-    notes     = {Accepted value found for cleaner crystals by \cite{Mackenzie1998}~\fullcitewithouttitle{Mackenzie1998}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
-    shortnote = {Accepted value from \cite{Mackenzie1998}},%
+    notes     = {Modern value found for cleaner crystals by \cite{Mackenzie1998}~\fullcitewithouttitle{Mackenzie1998}.},%   van Delft \& Kes, ``{\slshape The discovery of superconductivity}'', Physics Today 63(9), 38 (2010)
+    shortnote = {Modern value from \cite{Mackenzie1998}},%
     status    = {check},%
     todo      = {double check the $\Tc$ criteria for modern value}%
   }
