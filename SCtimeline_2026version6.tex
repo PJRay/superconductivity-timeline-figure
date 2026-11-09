@@ -1,7 +1,7 @@
 % Superconductor Timeline Figure (PSTricks)
 % =======================================================================================================================================================
 % Version:       2026 version 6
-% Last update:   November 8, 2026
+% Last update:   November 9, 2026
 % Author:        Pia Jensen Ray
 %
 % DESCRIPTION
@@ -14,7 +14,7 @@
 %   - Custom markers and colors per material class
 %   - Optional pressure annotations
 %   - Nonlinear axes with visual "cut" indicators
-%   - Optional internal legend
+%   - Optional internal legend and descriptive note box
 %   - Language-dependent labels (English / Danish)
 %
 % This is not a static figure: it is a configurable plotting system designed for reuse in papers, slides, and my PhD thesis.
@@ -27,23 +27,26 @@
 %
 % USER CONFIGURATION OPTIONS
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
-% \inclusiontype       "standalone" or "in_thesis"       Controls bounding box and margins
-% \languagesetting     "english" (default) or "danish"   Switches all axis labels and annotations
-% \showlegendsetting   "yes" or "no"                     Enables/disables legend inside the plot
-% \shownoteboxsetting  "yes" or "no"                     Enables/disables note box inside the plot
-% \showscalemarkerssetting  "yes" or "no"                Enables/disables the little arrows with labels that show the change in axis units
-% \ShowPressureValues  "true" (default) or "false"       true → show explicit pressure values (e.g. @155 GPa); false → replace with "*" marker only
-% \smallersizenumber   integer (default = 1)             Controls size reduction for tick labels
-% \smallestsizenumber  integer (default = 2)             Controls size reduction for point labels
-% \FillBackground      "true" (default) or "false"       true → xxx; false → xxx
-% \FillBackgroundGreys "true" or "false" (default)       true → xxx; false → xxx
+% \inclusiontype            "standalone" or "in_thesis"       Controls bounding box and margins
+% \languagesetting          "english" (default) or "danish"   Switches all axis labels and annotations
+% \showlegendsetting        "yes" or "no"                     Enables/disables legend inside the plot
+% \shownoteboxsetting       "yes" or "no"                     Enables/disables note box inside the plot
+% \showscalemarkerssetting  "yes" or "no"                     Enables/disables the little arrows with labels that show the change in axis units
+% \ShowPressureValues       "true" (default) or "false"       true → show explicit pressure values (e.g. @155 GPa); false → replace with "*" marker only
+% \smallersizenumber        integer (default = 1)             Controls size reduction for tick labels
+% \smallestsizenumber       integer (default = 2)             Controls size reduction for point labels
+% \FillBackground           "true" (default) or "false"       true → xxx; false → xxx
+% \FillBackgroundGreys      "true" or "false" (default)       true → xxx; false → xxx
 %
 % REQUIRED EXTERNAL DEFINITIONS
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 % The following must be defined BEFORE inclusion:
-%   - Color scheme:  \SCtimelineBCSCOLOR, \SCtimelineCUPRATECOLOR, ... (see example block in main document)
+%   - Color scheme:  \SCtimelineBCSCOLOR, \SCtimelineCUPRATECOLOR, ... (see example block in the main document, Superconductivity_Timeline_figure.tex)
 %   - PSTricks-related macros:  \standardLW, \standardLWsmall, \standardLWbig, \psaxeslinewidth, \psarrowinset, \psarrowsize, ...
 %   - Optional:  \SCtimelineStandardGridColor (overrides default grid color if defined)
+% For now, a lot of the PSTricks-related macros are defined as part of my PhD thesis class and macros file, PJRthesis.cls and macros.tex, which are
+% included in the main file. It should be possible to separate only the required parts of those, into a simpler file to include, but I have not seen a
+% reason to spend time on this, yet. Maybe one day.
 %
 % AXIS CONVENTION
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -63,7 +66,7 @@
 %
 % STRUCTURE OF THIS FILE
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
-%   1. Global settings and helper macros
+%   1. Settings and helper macros
 %   2. Language-dependent text definitions
 %   3. Grid and axes construction
 %   4. Reference temperature markers (He, N2, room T, etc.)
@@ -73,47 +76,36 @@
 %
 % DESIGN NOTES
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
-% - Labels use a white contour to improve readability on colored markers
-% - Marker shapes encode material classes (circle, diamond, square, etc.)
-% - Grid is manually constructed to ensure consistent dot spacing
-% - Figure is optimized for print (thesis) and standalone export
+% - Labels use a semi-transparent white contour to improve readability when labels happen to be on top of colored markers, grid lines, data lines, etc.
+% - Marker shapes encode material classes (circle, diamond, square, etc.) and pressure/in-question data points (no outline, dashed outline)
+% - The grid is manually constructed to ensure consistent dot spacing in the final figure
 %
 % CHANGELOG
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 % Notes:
 %   - The figure evolved from a static MSc figure into a configurable PSTricks-based plotting system
-%   - Retracted or controversial results (e.g. C-S-H room-temperature claim) are intentionally excluded or marked accordingly
+%   - Retracted (e.g. C-S-H room-temperature claim) or controversial (e.g. K3.3-picene) results are intentionally excluded or marked accordingly
 %   - The figure is continuously updated as new superconducting materials are reported in the literature
 %  
 % 2015 (MSc thesis version: the original implementation):
 %   - First complete version of the superconductivity timeline figure
-%   - Linear PSTricks implementation with:
-%       * Basic grid and axis system
-%       * Manual placement of all labels and annotations
-%   - Included major superconductor classes known at the time:
-%       * BCS, cuprates, heavy fermions, iron-based SCs, fullerenes
-%   - Pressure values written explicitly in labels (no abstraction)
-%   - No configurability (single layout, English-only)
+%   - Linear PSTricks implementation with basic grid and axis system, plus manual placement of all labels and annotations
+%   - Included major superconductor classes known at the time: BCS, cuprates, heavy fermions, iron-based SCs, fullerenes
+%   - Pressure values written explicitly in labels 
 %   - Axis range limited to ~200 K
 %
 % 2020 versions:
-%   - Transition toward more modular PSTricks structure
-%   - Initial refinements of layout and spacing
+%   - Transition toward more modular PSTricks structure with refinements of layout and spacing
 %   - Early experiments with improving axis readability
 %
 % 2021 version:
-%   - Introduced current axis concept:
-%       * Nonlinear axes with visual "cut" indicators
-%       * Extended temperature range beyond 200 K
+%   - Introduced current axis concept: Nonlinear axes with visual "cut" indicators, and extended temperature range beyond 200 K
 %   - Standardized gridline system and tick placement
 %   - Established core geometry still used in later versions
 %
 % 2024 versions (major feature expansion):
-%   - Expanded material coverage:
-%       * Added Kagome superconductors
-%       * Broader inclusion of organic superconductors
+%   - Expanded material coverage: Added Kagome superconductors, and broader inclusion of organic superconductors
 %   - Introduced language switching (English / Danish)
-%   - Improved pressure annotation handling
 %   - General restructuring toward a reusable figure system
 %
 % 2025 v1:
@@ -125,13 +117,12 @@
 %   - Minor axis and alignment refinements
 %
 % 2025 v3:
-%   - Introduced configurable pressure display:
-%       * Full values vs "*" indicator
+%   - Introduced configurable pressure display: Full values vs "*" indicator
 %   - Improved annotation abstraction (\pressure macro)
 %   - Added historical entries (e.g. Weller2005, Hsu2008)
 %
 % 2026 v1:
-%   - Introduced contoured labels (white outline) for improved readability
+%   - Introduced contoured labels (white outline) for improved readability 
 %   - Significant visual polish in dense regions
 %   - Expanded nickelate family representation
 %   - Updated hydride entries and annotations
@@ -143,7 +134,7 @@
 %   - Added structured documentation header (usage, options, dependencies)
 %
 % 2026 v3:
-%   - Added white background to the axis box
+%   - Added optional white background to the axis box
 %
 % 2026 v4:
 %   - Made the cuts in the axes have less prominent white areas (only overlapping the axis line now)
@@ -151,41 +142,42 @@
 %
 % 2026 v5:
 %   - Moved around the labels for diamond and YbC6, since those two points were confusingly close - moving a few others around there too, plus the bottom-most iron line as well - making a bit more room for things
-%   - Significant corrections were suggested by user EdwardT95 on Wikimedia commons (though I missed them at first):
+%   - Significant corrections were suggested by user EdwardT95 on Wikimedia Commons (though I missed them at first):
 %     * Retracted result still plotted: removed the Snider PRL 2021 Y-Pd-H point
 %     * Legend error: "BSC SCs" and "Superhydride BSC SCs" fixed to BCS (Bardeen-Cooper-Schrieffer) 
 %     * The 1994 YbPd_2B_2C (DOI:10.1038/367146a0) was changed to \ce{YPd_2B_2C} because the SC phase was identified as that by Sun et al. (DOI:10.1016/0921-4534(94)90862-1)
-%     * The 1994 Sr_2RuO_2 (DOI:10.1038/372532a0) was fixed to have O_4 instead
+%     * Error correction: the 1994 Sr_2RuO_2 (DOI:10.1038/372532a0) was fixed to have O_4 instead
 %
-% 2026 v6 (current):
+% 2026 v6 (current, major overhaul both for PhD thesis version 2 for print, and for Wikimedia Commons upload):
 %   - Added macros to use natural year (plus optional month) and T values instead of having to manually calculate coordinates in the shifting system
 %     * \SCx{<decimal year>}             → x coordinate
 %     * \SCy{<Tc in K>}                  → y coordinate
 %     * \SCyearmonth{<year>}{<month>}    → x coordinate with decimal month precision
 %     * \SCrput{<decimal year>}{<Tc>}{}  → replacement for \rput(x,y){}
 %   - Added a macro \CtoK to calculate celcius values into kelvin when needed
-%   - Double checked all publications and corrected year/month and critical temperatures where needed, thanks a ton to EdwardT95 on MediaWiki Commons for source cataloguing!
+%   - Double checked all publications and corrected year/month and critical temperatures where needed - thanks a ton to EdwardT95 on MediaWiki Commons for source cataloguing!
 %   - Changed a lot of the guide-to-the-eye lines to match the now slightly moved around data points
-%   - Moved the room temperature arrow up to 25°C instead of the 15°C it was on previously, that seems more to the concensus
+%   - Moved the room temperature arrow up to 25°C instead of the 15°C it was on previously: that seems more to the concensus
 %   - Fixed the CF4 temperature marker to correct value (another EdwardT95 find, thank you!)
 %   - Moved data point look definitions to the top instead of at each category
-%     * In addition, also made them all plot-unit-independent sizes, so changes in the plot units don't change the shape of the points
-%     * Also added in consistent ways to indicate values that have reproducibility concerns and values that are measurements under pressure 
+%     * Made them all plot-unit-independent sizes, so changes in the plot units don't change the shape of the points
+%     * Added in consistent ways to indicate values that have reproducibility concerns and values that are measurements under pressure (outline dash and fill opacity)
 %   - Cut off the plot at 300 K, instead of the slightly above 300 K it was before 
 %     * At the same time made the figure a BIT taller, to have a bit more room to play with for labels that are very close
-%     * Also defined and used \xmax, \xmaxHALF, \ymax, and \ymaxHALF to place axis ends and labels with better consistency in a more future proof way
-%     * Also fixed the horizontal grid line marking the unit cut to have slightly better spacing of the grid dashes
-%   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion
+%     * Defined and implemented \xmax, \xmaxHALF, \ymax, and \ymaxHALF to place axis ends and labels with better consistency in a more future-proof way
+%     * Fixed the horizontal grid line marking the unit cut to have slightly better spacing of the grid dashes
 %   - Moving all info about the data from comments in this file, to a full overview table in the separate file called Superconductivity_Timeline_table.tex
-%   - Changed a few other values a little bit, while doing more detailed literature reviews 
+%   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion (though I'm keeping the entry in the data table, with a comment about this!)
+%   - Changed a few other values a little bit, while doing more detailed literature reviews (for example, setting Hg to 4.19 instead of 4.2 K, correcting some months to first-online-available dates instead of issue dates, etc.)
+%   - 
 %   
 %   
 % THINGS THAT SHOULD STILL BE FIXED
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 % - Danish translations of the legend and note box have not been done yet - PJR will do if it becomes relevant again in the future
 %     
-% - Edward also wrote (shortened to only show things that haven't already been fixed):
-%   Made a remake: [https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg]. 
+% - Remaining un-resolved EdwardT95 comments:
+%   I made a remake: [https://commons.wikimedia.org/wiki/File:Timeline_of_superconductivity_1900_2026_corrected.svg]. 
 %   The labels are real SVG text rather than paths, so typos can be fixed by editing the file.
 %   The file page holds the full data table (value, criterion, reference and DOI for each point), the input CSV and both plotting scripts, so anyone can regenerate or extend it. 
 
