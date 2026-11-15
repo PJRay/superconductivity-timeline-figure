@@ -34,7 +34,8 @@
 %   datenote            optional  Short note under the date (e.g. "advance online")
 %   Tc, pressure                  Tc in K exactly as plotted; pressure in GPa (leave out for ambient)
 %   crit                          Tc criterion (onset, zero resistance, ...)
-%   critalt             optional  Tc info about original value, if a modern accepted value was used instead
+%   critalt             optional  Tc info about original value, if a modern accepted value was used instead, and any alternative known values 
+%                                 (for example onset value when midpoint was reported, etc.)
 %   authors, title, journal, doi  The reference (no issue numbers: sources disagree on several of them)
 %   citelabel           optional  The label you have for the article locally (for example in Mendeley or in a .bib file)
 %   refnote             optional  Any notes to add after the reference content.
@@ -776,7 +777,7 @@
     year      = {1913},%
     month     = {5},%
     Tc        = {7.2},%  
-              % the 7.2 K if both a good average of many different zero-resistance points (all listed in a table in Boorse1950), and their own result using ac susceptibility
+              % the 7.2 K if both a good average of many different zero resistance points (all listed in a table in Boorse1950), and their own result using ac susceptibility
     crit      = {modern value, zero resistance and ac susceptibility},%  
     critalt   = {1913 report: $\approx$6~K},%
               % Onnes: Com. Phys. Lab. Un. Leiden 133d (1913)
@@ -822,7 +823,7 @@
     month     = {11},%   
               % Tc originally measured by Aschermann1941 to be 14.7 K (this actual value was found mentioned in NASAbookPhysicsInPerspective for that original reference), later corrected by Horn1947 to be 15.25 K (also mentioned in NASAbookPhysicsInPerspective)     
     Tc        = {15.25},%
-    crit      = {modern value, resistive onset},%  from Horn1947: 'The superconductivity of the CbN sample begins at a temperature of about 15.25°K.; the midpoint for the principal part of the transition falls at about 14.7°K.'
+    crit      = {modern value: onset (resistivity)},%  from Horn1947: 'The superconductivity of the CbN sample begins at a temperature of about 15.25°K.; the midpoint for the principal part of the transition falls at about 14.7°K.'
     critalt   = {1941 report: 14.7~K},%
               % Aschermann et al, Phys. Zeit. 42, p. 349 (1941): Supraleitfähige Verbindungen mit extrem hohen Sprungtemperaturen (NbH und NbN)
               % The authors first presented and demonstrated their discovery of niobium nitride (NbN) superconductivity at the VDE Berlin meeting on 12 February 1941, and again at the Berliner Physikalische Gesellschaft on 18 July 1941; 
@@ -848,7 +849,7 @@
     month     = {4},%
     day       = {15},%
     Tc        = {12},%
-    crit      = {magnetic half-point},%  from Hulm1951: 'The transition temperature is taken to be the temperature at which the low field strength magnetization attains half its maximum value'
+    crit      = {midpoint (magnetization; half the maximum low-field value)},%  from Hulm1951: 'The transition temperature is taken to be the temperature at which the low field strength magnetization attains half its maximum value'
     doi       = {10.1103/PhysRev.82.273},%
               % Hulm and Matthias, Phys. Rev. 82 (1951), p. 273: New superconducting borides and nitrides
               % Published 15 April 1951 (from journal page)
@@ -863,13 +864,12 @@
     month     = {2},%            
     day       = {15},%
     Tc        = {17.1},%
-    crit      = {magnetic induction, midpoint of transition},%
+    crit      = {midpoint (magnetic induction)},
               % Hardy and Hulm, Phys. Rev. 89, p. 884 (1953): Superconducting Silicides and Germanides
               % Published 15 February 1953 (from journal page)
     citelabel = {Hardy1953},%  
     doi       = {10.1103/PhysRev.89.884},%
-    status    = {check},%
-    todo      = {double check the $\Tc$ criteria}%
+    status    = {ok},%
   }
   \SCpoint{%
     family    = {bcs},%
@@ -1104,15 +1104,16 @@
     month     = {1},%              
     day       = {26},%
     Tc        = {36.2},%
-    crit      = {full transition ($x$ = 0.15 sample); onset 40~K, midpoint 37.5~K},%
+    crit      = {midpoint (resistivity)},%
+              % they did resistivity and magnetic susceptibility measurements, the magnetic susceptibility was 36 K onset
+    critalt   = {same paper: onset 38.5~K},%
               % Cava et al, PRL 58, p. 408 (1987): Bulk superconductivity at 36~K in \ce{La_{1.8}Sr_{0.2}CuO_4}
               % Published 26 January, 1987 (from journal page)
     citelabel = {Cava1987},%
     doi       = {10.1103/PhysRevLett.58.408},%
-   %notes     = {Note 5 of the paper discusses the transition width (1.4~K).},%
+    notes     = {This highest value of $\Tc$ was found in oxygen annealed samples},%
    %shortnote = {},%
-    status    = {check},%
-    todo      = {check $\Tc$ in the original paper and double check the $\Tc$ criteria}%
+    status    = {ok}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1213,7 +1214,8 @@
     month     = {8},%    
     day       = {29},%
     Tc        = {138},%
-    crit      = {zero resistance (resistive onset 145~K)},%
+    crit      = {zero resistance},
+    critalt   = {same paper: resistive onset 145~K},
               % Sun et al, Phys. Let. A 192, p. 122 (1994): $\Tc$ enhancement of \ce{HgBa_2Ca_2Cu_{$8+\delta$}} by T1 substitution
               % Received 18 June 1994, Accepted 21 June 1994, Available online 20 September 2002  (from journal page)    Published: 29 August 1994 (from the PDF paper)
     citelabel = {Sun1994Tlsub},%
@@ -1830,7 +1832,7 @@
     day       = {29},%
     datenote  = {advance online; journal issue 2025-08},%
     Tc        = {48},%
-    crit      = {onset (zero resistance above 30~K)},%
+    crit      = {resistive onset (zero resistance above 30~K)},%
               % Liu et al, Nature Mat. 24, p. 1221 (2025): Superconductivity and normal-state transport in compressively strained \ce{La_2PrNi_2O_7} thin films
               % Received: 14 January 2025  Accepted: 05 May 2025  Published: 29 May 2025  Version of record: 29 May 2025  Issue date: August 2025  (from journal page)
     citelabel = {Lui2025},%
@@ -1853,7 +1855,7 @@
     datenote  = {advance online; journal issue 2026-01-22},%
     Tc        = {92},%
     pressure  = {21.6},%
-    crit      = {onset (zero resistance 73~K)},%
+    crit      = {resistive onset (zero resistance 73~K)},%
               % Li et al, Nature 649, p. 871 (2026): Signatures of superconductivity above 90~K in a nickelate under high pressure
               % Received: 15 February 2025  Accepted: 21 November 2025  Published: 02 December 2025  Version of record: 14 January 2026  Issue date: 22 January 2026    (from journal page)
     citelabel = {Li2026},%
@@ -1896,14 +1898,13 @@
     month     = {12},%          
     day       = {10},%
     Tc        = {2.5},%
-    crit      = {onset (magnetization, resistivity, and heat capacity; bulk)},%  
+    crit      = {onset (magnetization, resistivity, and heat capacity)},%  
               % Ortiz, et al, PRL 125, p. 247002 (2020): \ce{CsV_3Sb_5}: A $\mathbb{Z}_2$ Topological Kagome Metal with a Superconducting Ground State
               % Published 10 December, 2020 (from journal page)
     citelabel = {Ortiz2020},%
     doi       = {10.1103/PhysRevLett.125.247002},%
-    notes     = {Single crystals. The resistive onset is slightly lowered by the high probe current (8~mA); lower currents give the nominal value.},%
+    notes     = {The resistive onset is slightly lowered by the high probe current (8~mA); lower currents give the nominal value},%
     shortnote = {~},%
-              % PJR checked all values, and also criteria and comments!
     status    = {ok}%  
   }
   \SCpoint{%
@@ -1914,17 +1915,15 @@
     month     = {3},%       
     day       = {2},%
     Tc        = {0.93},%
-    crit      = {as reported},%
+    crit      = {midpoint of transition (ac susceptibility, heat capacity, and resistivity)},%
               % Ortiz et al, Phys. Rev. Mat. 5, p. 034801 (2021): Superconductivity in the $\mathbb{Z}_2$ kagome metal \ce{KV_3Sb_5}
               % Published 2 March, 2021 (from journal page)
     citelabel = {Ortiz2021},%
     doi       = {10.1103/PhysRevMaterials.5.034801},%
               % Ortiz et al, Phys. Rev. Materials 3, 094407 (2019) 
-    notes     = {Structural discovery presented by \cite{Ortiz2019}~\fullcitewithouttitle{Ortiz2019}.},%  
-    shortnote = {Structural discovery by \cite{Ortiz2019}},%
-    status    = {check},%
-    todo      = {double check the $\Tc$ criteria}
-    
+    notes     = {Structural discovery presented in \cite{Ortiz2019}~\fullcitewithouttitle{Ortiz2019}.},%  
+    shortnote = {Structural discovery in \cite{Ortiz2019}},%
+    status    = {ok}%
   }
   \SCpoint{%
     family    = {kag},%
@@ -1934,15 +1933,14 @@
     month     = {2},%       
     day       = {23},%
     Tc        = {0.92},%
-    crit      = {as reported},%
+    crit      = {resistive onset},%
               % Yin et al, Chin. Phys. Lett. 38:3 (2021), p. 037493: Superconductivity and Normal-State Properties of Kagome Metal RbV3Sb5 Single Crystals
               % Received 26 January 2021; accepted 3 February 2021; published online 23 February 2021 (from paper PDF)
     citelabel = {Yin2021},%
     doi       = {10.1088/0256-307X/38/3/037403},%
     notes     = {This point is not actually plotted in the figure, since it overlaps too much with \ce{KV_3Sb_5}},%
     shortnote = {This point is not plotted, since it overlaps too much with \ce{KV_3Sb_5}},%
-    status    = {check},%
-    todo      = {double check the $\Tc$ criteria}%
+    status    = {ok}%
   }
 % 
 % 
@@ -1958,8 +1956,7 @@
     month     = {12},%
     day       = {8},%
     Tc        = {1.5},%
-   %crit      = {as reported},%
-    crit      = {modern value, resistance half-point},%
+    crit      = {modern value: midpoint (resistivity)},
     critalt   = {1994 report: 0.93~K},%
               % Maeno et al, Nature 372, p. 532 (1994): Superconductivity in a layered perovskite without copper
               % Received: 16 August 1994  Accepted: 01 November 1994  Issue date: 08 December 1994  (from journal page)
@@ -1968,7 +1965,7 @@
               % van Delft & Kes, Physics Today 63(9), 38 (2010): The discovery of superconductivity
     notes     = {Modern value found for cleaner crystals by \cite{Mackenzie1998}~\fullcitewithouttitle{Mackenzie1998}.},%   
     shortnote = {Modern value from \cite{Mackenzie1998}},%
-    status    = {ok},%
+    status    = {ok}%
   }
 
 \end{longtable}
