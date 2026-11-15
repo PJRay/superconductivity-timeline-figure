@@ -1082,18 +1082,25 @@
     family    = {cup},%
     marker    = {std},%
     material  = {LaBaCuO},%
-    detail    = {La$_{5-x}$Ba$_x$Cu$_5$O$_{5(3-y)}$},%
+   %detail    = {La$_{5-x}$Ba$_x$Cu$_5$O$_{5(3-y)}$ with $x=0.75$ and $y>0$},%
+    detail    = {La$_{1.905}$Ba$_{0.095}$CuO$_{4}$},%
     year      = {1986},%
     month     = {6},%             
    %day       = {?},% 
-    Tc        = {30},%
-    crit      = {onset (``in the 30~K range'')},%
+    Tc        = {32},
+   %crit      = {onset (resistivity)},%   they measured resistivity, and say that there is SC ``in the 30~K range'', with a clear onset at 35 K for the best sample grains (x(Ba)=0.75)
+    crit      = {modern value: onset (susceptibility)},
+    critalt   = {1986 report: onset in the 30~K range},
               % Bednorz and Müller, Zeit. Phys. B 64, p. 189 (1986): Possible high $\Tc$ superconductivity in the Ba--La--Cu--O system
               % Received: 17 April 1986  Issue date: June 1986  (from journal page), so correct to have no day
+    notes     = {Modern value for optimally doped La$_{2-x}$Ba$_x$CuO$_4$ ($x$ = 0.095) from \cite{Wen2012}~\fullcitewithouttitle{Wen2012}. %
+                 %The 1986 samples were granular, multiphase pellets: 35~K is the resistivity peak ($x = 0.75$), and the resistivity drops by three orders of magnitude below 13~K. %
+                 %The transition depends on current density, and no Meissner effect was reported.%
+                 %Further oxygen annealing can get $\Tc$ even higher, \cite{Rial1997aug}~\fullcitewithouttitle{Rial1997aug}.%  actually, oxygen doping the Ba doped system is tough, and the literature sure is hard to search
+                },
     citelabel = {Bednorz1986},%
     doi       = {10.1007/BF01303701},%
-    status    = {check},%
-    todo      = {check $\Tc$ in the original paper and double check the $\Tc$ criteria}%
+    status    = {ok}%
   }
   \SCpoint{%
     family    = {cup},%
@@ -1119,6 +1126,7 @@
     family    = {cup},%
     marker    = {std},%
     material  = {YBaCuO},%
+    detail    = {(Y$_{1-x}$Ba$_{x}$)$_2$CuO$_{4+\delta}$ with $x=0.4$},%
     year      = {1987},%
     month     = {3},%                    
     day       = {2},%
