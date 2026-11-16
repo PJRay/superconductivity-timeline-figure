@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""Export the main SCtimeline longtable and its cited references to Markdown.
+
+Run from Windows Command Prompt in this folder:
+    py export_timeline_markdown.py
+
+By default the script reads Superconductivity_Timeline_table.tex and
+SCtimeline_refs.bib beside itself. Use --tex, --bib, or --out to override.
+Both input files are read afresh on every run. No third-party packages needed.
+"""
+from pathlib import Path
+from collections import OrderedDict
+import argparse, re, sys
+
+FIELDS = set('family marker material detail year month day datenote Tc pressure crit critalt authors title journal doi citelabel refnote notes shortnote status todo'.split())
+
+
+def strip_comments(text):
+    # TeX comments run to end of physical line; preserve the newline.
+    lines = []
+    for line in text.splitlines():
+        out, i = [], 0
+        while i < len(line):
+            if line[i] == '%' and (i == 0 or line[i-1] != '\\'):
+                break
+            out.append(line[i]); i += 1
+        lines.append(''.join(out))
+    return '\n'.join(lines)
+
+
+def read_group(text, pos):
+    while pos < len(text) and text[pos].isspace(): pos += 1
+    if pos >= len(text) or text[pos] != '{':
+        raise ValueError(f'Expected opening brace at character {pos}')
+    depth, i = 0, pos
+    while i < len(text):
+        c = text[i]
+        # A brace is escaped only by an odd-length run of preceding backslashes.
+        nbs, k = 0, i-1
+        while k >= 0 and text[k] == '\\': nbs += 1; k -= 1
+        escaped = nbs % 2 == 1
+        if not escaped and c == '{': depth += 1
+        elif not escaped and c == '}':
+            depth -= 1
+            if depth == 0: return text[pos+1:i], i+1
+        i += 1
+    raise ValueError(f'Unclosed brace group at character {pos}')
+
+
+def unwrap(value):
+    value = value.strip()
+    if value.startswith('{'):
+        try:
+            inner, end = read_group(value, 0)
+            if end == len(value): return inner.strip()
+        except ValueError: pass
+    return value
+
+
+def split_top(text, delimiter=','):
+    result, start, depth, i = [], 0, 0, 0
+    while i < len(text):
+        c = text[i]
+        nbs, k = 0, i-1
+        while k >= 0 and text[k] == '\\': nbs += 1; k -= 1
+        if nbs % 2 == 0:
+            if c == '{': depth += 1
+            elif c == '}': depth -= 1
+            elif c == delimiter and depth == 0:
+                result.append(text[start:i].strip()); start = i+1
+        i += 1
+    result.append(text[start:].strip())
+    return [x for x in result if x]
+
+
+def parse_fields(block):
+    fields = OrderedDict()
+    for part in split_top(block):
+        if '=' in part:
+            key, value = part.split('=', 1)
+            fields[key.strip()] = unwrap(value)
+    return fields
+
+
+def commands_in(text, name):
+    needle, pos, found = '\\' + name, 0, []
+    while True:
+        start = text.find(needle, pos)
+        if start < 0: break
+        after = start + len(needle)
+        if after < len(text) and (text[after].isalpha() or text[after] == '@'):
+            pos = after; continue
+        try: value, end = read_group(text, after)
+        except ValueError: pos = after; continue
+        found.append((value, start, end)); pos = end
+    return found
+
+
+def extract_table(source):
+    a = source.find(r'\begin{longtable}')
+    if a < 0: raise ValueError('Could not find \\begin{longtable}.')
+    b = source.find(r'\end{longtable}', a)
+    if b < 0: raise ValueError('Could not find matching \\end{longtable}.')
+    body, rows, current_family = source[a:b], [], None
+    token = re.compile(r'\\(SCfamilyheader|SCpoint)\b')
+    for m in token.finditer(body):
+        try: arg, _ = read_group(body, m.end())
+        except ValueError as exc: raise ValueError(f'Malformed \\{m.group(1)}: {exc}')
+        if m.group(1) == 'SCfamilyheader':
+            current_family = arg.strip()
+        else:
+            fields = parse_fields(arg)
+            if not fields: continue
+            if not fields.get('family'): fields['family'] = current_family or 'other'
+            rows.append(fields)
+    return rows
+
+
+def parse_bibtex(text):
+    """Read BibTeX entries and nested braced/quoted field values."""
+    entries, i, n = {}, 0, len(text)
+    head = re.compile(r'@([A-Za-z]+)\s*([({])')
+    while i < n:
+        m = head.search(text, i)
+        if not m: break
+        typ, op, j = m.group(1).lower(), m.group(2), m.end()
+        close = '}' if op == '{' else ')'
+        depth, quoted = 1, False
+        while j < n:
+            c = text[j]
+            # Quotes only toggle outside braced values.
+            if c == '"' and (j == 0 or text[j-1] != '\\'): quoted = not quoted
+            if not quoted:
+                if c == op: depth += 1
+                elif c == close:
+                    depth -= 1
+                    if depth == 0: break
+            j += 1
+        if depth: break
+        body = text[m.end():j].strip()
+        if typ not in ('comment', 'preamble', 'string') and ',' in body:
+            key, raw = body.split(',', 1)
+            fields, p = {}, 0
+            while p < len(raw):
+                while p < len(raw) and (raw[p].isspace() or raw[p] == ','): p += 1
+                fm = re.match(r'([A-Za-z][A-Za-z0-9_-]*)\s*=', raw[p:])
+                if not fm: break
+                fname = fm.group(1).lower(); p += fm.end()
+                while p < len(raw) and raw[p].isspace(): p += 1
+                if p >= len(raw): break
+                if raw[p] == '{':
+                    try: val, p = read_group(raw, p)
+                    except ValueError: break
+                elif raw[p] == '"':
+                    q, p = p+1, p+1
+                    while p < len(raw) and not (raw[p] == '"' and raw[p-1] != '\\'): p += 1
+                    val = raw[q:p]; p += 1
+                else:
+                    vm = re.match(r'[^,\s]+', raw[p:])
+                    if not vm: break
+                    val = vm.group(0); p += vm.end()
+                fields[fname] = val.strip()
+            entries[key.strip()] = fields
+        i = j+1
+    return entries
+
+
+def replace_ce(s):
+    r"""Turn balanced \ce{...} chemical formulae into inline TeX math."""
+    token = re.compile(r'\\ce\s*\{')
+    pos = 0
+    while True:
+        m = token.search(s, pos)
+        if not m: break
+        try: content, end = read_group(s, m.end()-1)
+        except ValueError: pos = m.end(); continue
+        s = s[:m.start()] + '$' + content + '$' + s[end:]
+        pos = m.start() + len(content) + 2
+    return s
+
+
+def normalise_accents(s):
+    # A small set of common BibTeX accent forms found in this bibliography.
+    patterns = [
+        (r'\\\"\s*\{\s*([aouAOU])\s*\}\s*\}?', {'a':'ä','o':'ö','u':'ü','A':'Ä','O':'Ö','U':'Ü'}),
+        (r"\\\'\s*\{\s*([aeiouAEIOU])\s*\}\s*\}?", {'a':'á','e':'é','i':'í','o':'ó','u':'ú','A':'Á','E':'É','I':'Í','O':'Ó','U':'Ú'}),
+        (r'\\\`\s*\{\s*([aeiouAEIOU])\s*\}', {'a':'à','e':'è','i':'ì','o':'ò','u':'ù','A':'À','E':'È','I':'Ì','O':'Ò','U':'Ù'}),
+        (r'\\\^\s*\{\s*([aeiouAEIOU])\s*\}', {'a':'â','e':'ê','i':'î','o':'ô','u':'û','A':'Â','E':'Ê','I':'Î','O':'Ô','U':'Û'}),
+        (r'\\~\s*\{\s*([nN])\s*\}', {'n':'ñ','N':'Ñ'}),
+        (r'\\c\s*\{\s*([cC])\s*\}', {'c':'ç','C':'Ç'}),
+    ]
+    for pattern, mapping in patterns:
+        s = re.sub(pattern, lambda m: mapping[m.group(1)], s)
+    return s
+
+def tex_to_md(s):
+    s = normalise_accents((s or '').strip())
+    # Common source macros. Keep TeX math between $...$ intact for GitHub Markdown.
+    s = replace_ce(s)
+    s = re.sub(r'\\Tc\b', 'T_c', s)
+    s = re.sub(r'\\etal\b', 'et al.', s)
+    s = re.sub(r'\\textsubscript\s*\{([^{}]*)\}', r'<sub>\1</sub>', s)
+    s = re.sub(r'\\textsuperscript\s*\{([^{}]*)\}', r'<sup>\1</sup>', s)
+    for cmd in ('mathrm','mathbf','mathit','textrm','text','mbox','ensuremath'):
+        s = re.sub(r'\\'+cmd+r'\s*\{([^{}]*)\}', r'\1', s)
+    s = re.sub(r'\\(?:emph|textit)\s*\{([^{}]*)\}', r'*\1*', s)
+    s = re.sub(r'\\textbf\s*\{([^{}]*)\}', r'**\1**', s)
+    replacements = {r'\approx':'≈', r'\pm':'±', r'\alpha':'α', r'\delta':'δ', r'\kappa':'κ', r'\rho':'ρ', r'\times':'×', r'\leq':'≤', r'\geq':'≥', r'\%':'%', r'\&':'&', r'\_':'_'}
+    for old, new in replacements.items(): s = s.replace(old, new)
+    s = re.sub(r'\\allowbreak\b', '', s)
+    s = re.sub(r'\\par\b', ' ', s)
+    s = s.replace('\\ ', ' ').replace('\\,', ' ').replace('\\;', ' ')
+    # Unknown commands are retained as their argument text where possible; the
+    # diagnostic pass below lists commands that need an explicit conversion.
+    s = re.sub(r'\\[A-Za-z@]+\*?', '', s)
+    s = s.replace('{','').replace('}','').replace('~',' ')
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def split_authors(s): return [x.strip() for x in re.split(r'\s+and\s+', s or '') if x.strip()]
+
+def author_name(s):
+    s = tex_to_md(s)
+    if ',' in s:
+        surname, given = [x.strip() for x in s.split(',', 1)]
+        initials = ' '.join((w[0] + '.') for w in given.split() if w)
+        return (initials + ' ' + surname).strip()
+    words = s.split()
+    return (words[0][0] + '. ' + ' '.join(words[1:])) if len(words) > 1 else s
+
+def author_list(entry):
+    names = split_authors(entry.get('author',''))
+    if not names: return 'Unknown author'
+    if len(names) > 3: return author_name(names[0]) + ' et al.'
+    if len(names) == 1: return author_name(names[0])
+    return ', '.join(author_name(x) for x in names[:-1]) + ' and ' + author_name(names[-1])
+
+def reference(key, bib, title=True):
+    e = bib.get(key)
+    if not e: return f'**Missing BibTeX entry:** `{key}`'
+    bits = [author_list(e)]
+    journal = tex_to_md(e.get('journal',''))
+    volume = tex_to_md(e.get('volume',''))
+    pages = tex_to_md(e.get('pages','')).replace('----','–').replace('--','–')
+    year = tex_to_md(e.get('year',''))
+    if journal: bits.append(f'*{journal}*')
+    if volume: bits.append(f'**{volume}**')
+    if pages: bits.append(pages.split('–')[0].strip())
+    result = ', '.join(bits)
+    if year: result += f' ({year})'
+    if title and e.get('title'): result += f', “{tex_to_md(e["title"])}”'
+    doi = tex_to_md(e.get('doi',''))
+    if doi: result += f' ([doi](https://doi.org/{doi}))'
+    return result
+
+
+def main():
+    base = Path(__file__).resolve().parent
+    ap = argparse.ArgumentParser(description='Export the timeline table and bibliography to Markdown.')
+    ap.add_argument('--tex', default=str(base/'Superconductivity_Timeline_table.tex'))
+    ap.add_argument('--bib', default=str(base/'SCtimeline_refs.bib'))
+    ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table.md'))
+    args = ap.parse_args()
+    texpath, bibpath, outpath = map(Path, (args.tex,args.bib,args.out))
+    for p in (texpath,bibpath):
+        if not p.is_file(): print(f'ERROR: cannot find {p}', file=sys.stderr); return 2
+    source = strip_comments(texpath.read_text(encoding='utf-8-sig'))
+    bib = parse_bibtex(bibpath.read_text(encoding='utf-8-sig'))
+    try: rows = extract_table(source)
+    except ValueError as e: print('ERROR:',e,file=sys.stderr); return 2
+
+    # Derive family labels and marker shapes from the current source, rather than
+    # maintaining a second hard-coded family list in the exporter.
+    family_labels, family_shapes = {}, {}
+    for m in re.finditer(r'\\SCdeffamily\s*', source):
+        try:
+            vals, pos = [], m.end()
+            for _ in range(5):
+                v, pos = read_group(source,pos); vals.append(v.strip())
+            family_labels[vals[0]] = vals[1]; family_shapes[vals[0]] = vals[2]
+        except ValueError: pass
+
+    keys, missing, warnings = [], [], []
+    for row in rows:
+        candidates = []
+        if row.get('citelabel'): candidates.append(row['citelabel'].strip())
+        combined = ' '.join(row.values())
+        for m in re.finditer(r'\\(?:cite|fullcite|fullcitewithouttitle|citeauthor)\s*\{([^{}]*)\}', combined):
+            candidates.extend(x.strip() for x in m.group(1).split(',') if x.strip())
+        for key in candidates:
+            if key not in keys: keys.append(key)
+            if key not in bib and key not in missing: missing.append(key)
+    numbers = {key:i+1 for i,key in enumerate(keys)}
+
+    def replace_cites(text):
+        pattern = re.compile(r'\\(fullcitewithouttitle|fullcite|citeauthor|cite)\s*\{([^{}]*)\}')
+        def sub(m):
+            cmd=m.group(1); ks=[x.strip() for x in m.group(2).split(',') if x.strip()]
+            out=[]
+            for key in ks:
+                if cmd == 'cite': out.append(f'[{numbers.get(key,"?")}]')
+                elif cmd == 'citeauthor': out.append(author_list(bib.get(key,{})))
+                else: out.append(reference(key,bib,cmd=='fullcite'))
+            return ', '.join(out) if cmd == 'cite' else '; '.join(out)
+        return pattern.sub(sub,text)
+    def val(s): return tex_to_md(replace_cites(s or ''))
+    def cell(s): return s.replace('|',r'\|').replace('\n',' ').strip()
+
+    months=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    def date(row):
+        y=row.get('year','').strip(); mo=row.get('month','').strip(); d=row.get('day','').strip()
+        if mo.isdigit() and 1<=int(mo)<=12:
+            result=f'{y}-{int(mo):02d}' + (f'-{int(d):02d}' if d.isdigit() else '')
+        else: result=y
+        if row.get('datenote'): result += ' ('+val(row['datenote'])+')'
+        return result
+
+    out=['# Superconductivity timeline: data-point table','',
+         'This table accompanies the superconductivity timeline figure. It lists the reported data points and the information used to place and classify them.','',
+         '## Marker legend','',
+         '- **Standard (`std`)** — the normal marker for the relevant superconducting family.',
+         '- **Pressure (`pressure`)** — the pressure-data variant of the family marker.',
+         '- **In question (`inq`)** — a dashed/outlined marker used for a questionable or not-yet-established assignment.','',
+         'References are numbered in order of first appearance in the table. The bibliography includes references used in row labels and notes.','']
+    grouped=OrderedDict()
+    for row in rows: grouped.setdefault(row.get('family','other').strip(),[]).append(row)
+    for fam, items in grouped.items():
+        out += [f'## {family_labels.get(fam,fam)}','',
+                '| Marker | Material | Published | $T_c$ / pressure | $T_c$ criterion | Reference | Notes | Status |',
+                '|:--|:--|:--|:--|:--|:--|:--|:--|']
+        for r in items:
+            material=val(r.get('material',''))
+            if r.get('detail'): material += '<br>'+val(r['detail'])
+            tc=val(r.get('Tc','')); pressure=val(r.get('pressure',''))
+            if pressure: tc += (' ' if tc else '') + '@ '+pressure+' GPa'
+            elif tc and not re.search(r'\bK\b',tc): tc += ' K'
+            criterion=val(r.get('crit',''))
+            if r.get('critalt'): criterion += ('; ' if criterion else '')+val(r['critalt'])
+            key=r.get('citelabel','').strip()
+            ref=f'[{numbers[key]}]' if key in numbers else ''
+            if r.get('refnote'): ref += (' ' if ref else '')+val(r['refnote'])
+            notes=val(r.get('shortnote') or r.get('notes',''))
+            status=val(r.get('status',''))
+            status={'ok':'verified','check':'to check'}.get(status,status)
+            if r.get('todo'): status += (' — ' if status else '')+val(r['todo'])
+            out.append('| '+' | '.join(cell(x) for x in [r.get('marker',''),material,date(r),tc,criterion,ref,notes,status])+' |')
+        out.append('')
+    out += ['## References','']
+    for key in keys: out.append(f'{numbers[key]}. {reference(key,bib,True)}. `{key}`')
+    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
+    outpath.parent.mkdir(parents=True,exist_ok=True)
+    outpath.write_text('\n'.join(out),encoding='utf-8')
+
+    # Diagnostics: fields, citation resolution, source macros used in actual data.
+    for i,r in enumerate(rows,1):
+        unknown=set(r)-FIELDS
+        if unknown: warnings.append(f'Row {i} ({r.get("material","?")}): unknown fields {sorted(unknown)}')
+        if not r.get('material'): warnings.append(f'Row {i}: missing material')
+        if not r.get('citelabel'): warnings.append(f'Row {i} ({r.get("material","?")}): no citelabel')
+    data=' '.join(' '.join(r.values()) for r in rows)
+    macros=set(re.findall(r'\\([A-Za-z@]+)',data))
+    handled=set('ce Tc etal textsubscript textsuperscript emph textit textbf mathrm mathbf mathit textrm text mbox ensuremath approx pm alpha delta kappa rho times leq geq allowbreak par cite citeauthor fullcite fullcitewithouttitle'.split())
+    unknown=sorted(macros-handled)
+    if unknown: warnings.append('Macros in table data not explicitly converted: '+', '.join('\\'+x for x in unknown))
+    if missing: warnings.append('Missing BibTeX entries: '+', '.join(missing))
+    print(f'Created: {outpath}')
+    print(f'Rows exported: {len(rows)}')
+    print(f'Families: {len(grouped)}')
+    print(f'Unique references: {len(keys)}')
+    if warnings:
+        print('\nCHECKS / WARNINGS:')
+        for w in warnings: print(' - '+w)
+    else: print('Checks: no missing references, unknown fields, or unrecognised data macros detected.')
+    return 0
+
+if __name__=='__main__': raise SystemExit(main())
