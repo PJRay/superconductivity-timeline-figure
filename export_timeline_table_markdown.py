@@ -2,7 +2,7 @@
 """Export the main SCtimeline longtable and its cited references to Markdown.
 
 Run from Windows Command Prompt in this folder:
-    py export_timeline_table_markdown.py
+    py export_timeline_table_markdown_v6.py
 
 By default the script reads Superconductivity_Timeline_table.tex and
 SCtimeline_refs.bib beside itself. Use --tex, --bib, or --out to override.
@@ -300,6 +300,9 @@ def replace_tc_contextually(s):
 
 def tex_to_md(s):
     s = strip_outer_tex_group(normalise_accents((s or '').strip()))
+    # Remove \\allowbreak before parsing adjacent \\ce groups; otherwise the
+    # generic TeX-command cleanup can read '\\allowbreakCu' as one command and drop Cu.
+    s = re.sub(r'\\allowbreak\b', '', s)
     s = replace_ce(s)
 
     # Convert TeX typography before protecting math spans. These replacements
@@ -324,10 +327,10 @@ def tex_to_md(s):
     s = re.sub(r'\\textbf\s*\{([^{}]*)\}', r'**\1**', s)
 
     replacements = {
-        r'\\pm':'±', r'\\alpha':'α', r'\\delta':'δ',
-        r'\\kappa':'κ', r'\\rho':'ρ', r'\\times':'×',
-        r'\\leq':'≤', r'\\geq':'≥', r'\\%':'%',
-        r'\\&':'&', r'\\_':'_',
+        r'\pm':'±', r'\alpha':'α', r'\delta':'δ',
+        r'\kappa':'κ', r'\rho':'ρ', r'\times':'×',
+        r'\leq':'≤', r'\geq':'≥', r'\%':'%',
+        r'\&':'&', r'\_':'_',
     }
     for old, new in replacements.items():
         s = s.replace(old, new)
@@ -360,7 +363,48 @@ def author_list(entry):
     if not names: return 'Unknown author'
     if len(names) > 3: return author_name(names[0]) + ' et al.'
     if len(names) == 1: return author_name(names[0])
-    return ', '.join(author_name(x) for x in names[:-1]) + ' and ' + author_name(names[-1])
+    return ', '.join(author_name(x) for x in names[:-1]) + ', and ' + author_name(names[-1])
+
+def author_surname(raw):
+    """Return only an author's surname, excluding given names/initials.
+
+    A brace-protected BibTeX author is treated as a corporate/group name and
+    retained in full rather than reduced to its final word.
+    """
+    raw = (raw or '').strip()
+    if raw.startswith('{') and raw.endswith('}'):
+        return tex_to_md(strip_outer_tex_group(raw)).strip()
+    name = tex_to_md(raw).strip()
+    if ',' in name:
+        # BibTeX 'von Last, First' form: retain the surname/particle part.
+        surname = name.split(',', 1)[0].strip()
+        return tex_to_md(strip_outer_tex_group(surname)).strip()
+    words = name.split()
+    if not words:
+        return 'Unknown'
+    # In the common 'First von Last' form, retain lowercase surname particles
+    # immediately preceding the final surname word (e.g. 'van der Waals').
+    i = len(words) - 1
+    while i > 0 and words[i-1][:1].islower():
+        i -= 1
+    return ' '.join(words[i:])
+
+def short_author_year(key, bib):
+    entry = bib.get(key, {})
+    authors = split_authors(entry.get('author', ''))
+    surnames = [author_surname(a) for a in authors]
+    if not surnames:
+        label = 'Unknown author'
+    elif len(surnames) > 3:
+        label = surnames[0] + ' et al.'
+    elif len(surnames) == 1:
+        label = surnames[0]
+    elif len(surnames) == 2:
+        label = surnames[0] + ' and ' + surnames[1]
+    else:
+        label = ', '.join(surnames[:-1]) + ', and ' + surnames[-1]
+    year = tex_to_md(entry.get('year', '').strip())
+    return f'{label} ({year})' if year else label
 
 def reference(key, bib, title=True, doi_override=None):
     e = bib.get(key)
@@ -421,26 +465,25 @@ def main():
     numbers = {key:i+1 for i,key in enumerate(keys)}
 
     def replace_cites(text):
+        # Collapse \cite{key}~\fullcite{key} (and the without-title variant)
+        # into one cite command; the complete reference lives in one footnote.
+        pair = re.compile(
+            r'\\cite\s*\{([^{}]*)\}(?:\s|~|\\,|\\;)*'
+            r'\\(?:fullcite|fullcitewithouttitle)\s*\{\1\}'
+        )
+        text = pair.sub(lambda m: r'\cite{' + m.group(1) + '}', text)
         pattern = re.compile(r'\\(fullcitewithouttitle|fullcite|citeauthor|cite)\s*\{([^{}]*)\}')
         def sub(m):
-            cmd=m.group(1); ks=[x.strip() for x in m.group(2).split(',') if x.strip()]
-            out=[]
+            cmd = m.group(1)
+            ks = [x.strip() for x in m.group(2).split(',') if x.strip()]
+            rendered = []
             for key in ks:
-                if cmd == 'cite':
-                    citation = f'[{numbers.get(key,"?")}]'
-                    doi = bib.get(key, {}).get('doi', '').strip()
-                    # Link a simple citation to its DOI unless a full reference
-                    # macro immediately follows this citation in the source.
-                    tail = text[m.end():]
-                    tail = re.sub(r'^(?:\s|~|\\,|\\;)*', '', tail)
-                    followed_by_full = bool(re.match(r'\\(?:fullcite|fullcitewithouttitle|citeauthor)\s*\{', tail))
-                    if doi and not followed_by_full:
-                        citation += f' ([doi](https://doi.org/{tex_to_md(doi)}))'
-                    out.append(citation)
-                elif cmd == 'citeauthor': out.append(author_list(bib.get(key,{})))
-                else: out.append(reference(key,bib,cmd=='fullcite'))
-            return ', '.join(out) if cmd == 'cite' else '; '.join(out)
-        return pattern.sub(sub,text)
+                if cmd == 'citeauthor':
+                    rendered.append(author_list(bib.get(key, {})))
+                else:
+                    rendered.append(f'[^{numbers.get(key, "?")}]' + short_author_year(key, bib))
+            return ', '.join(rendered)
+        return pattern.sub(sub, text)
     def val(s): return tex_to_md(replace_cites(s or ''))
     def cell(s): return s.replace('|',r'\|').replace('\n',' ').strip()
 
@@ -459,7 +502,8 @@ def main():
          '- **Standard (`std`)** — the normal marker for the relevant superconducting family.',
          '- **Pressure (`pressure`)** — the pressure-data variant of the family marker.',
          '- **In question (`inq`)** — a dashed/outlined marker used for a questionable or not-yet-established assignment.','',
-         'References are numbered in order of first appearance in the table. Full references are provided as linked footnotes below.','']
+         'References use linked footnote markers followed by compact author–year labels; each full reference is listed once below.','',
+         '**Status:** ✓ verified; ◇ to check; ⚖ decision pending. Any following text describes the remaining task.','']
     grouped=OrderedDict()
     for row in rows: grouped.setdefault(row.get('family','other').strip(),[]).append(row)
     for fam, items in grouped.items():
@@ -481,25 +525,25 @@ def main():
             criterion=val(r.get('crit',''))
             if r.get('critalt'): criterion += ('; ' if criterion else '')+val(r['critalt'])
             key=r.get('citelabel','').strip()
-            # The Reference column uses the equivalent of \cite{key}~\fullcite{key}:
-            # numbered citation followed by the full reference, including title and DOI.
-            row_doi = strip_outer_tex_group(r.get('doi', '')).strip()
-            full_ref = reference(key, bib, True, doi_override=row_doi or None) if key else ''
-            # GitHub Markdown footnote marker: GitHub renders this as a
-            # superscript link to the full reference below. Keep any row-specific
-            # explanatory text immediately after the marker, without a space.
-            ref = (f'[^{numbers[key]}]' if key in numbers else '')
-            if r.get('refnote'): ref += val(r['refnote'])
+            # One footnote per unique BibTeX key; compact surname-year text
+            # follows the superscript marker without an intervening space.
+            ref = (f'[^{numbers[key]}]' + short_author_year(key, bib) if key in numbers else '')
+            if r.get('refnote'): ref += ' ' + val(r['refnote'])
             notes=val(r.get('notes') or r.get('shortnote',''))
             status=val(r.get('status',''))
-            status={'ok':'verified','check':'to check'}.get(status,status)
-            if r.get('todo'): status += (' — ' if status else '')+val(r['todo'])
+            status={'ok':'✓','check':'◇','decide':'⚖'}.get(status,status)
+            if r.get('todo'): status += (' ' if status else '')+val(r['todo'])
             out.append('| '+' | '.join(cell(x) for x in [r.get('marker',''),material,date(r),tc,criterion,ref,notes,status])+' |')
         out.append('')
     # GitHub-style footnote definitions provide the full references and the
     # automatic backlinks to each marker in the Reference column.
-    for key in keys: out.append(f'[^{numbers[key]}]: {reference(key,bib,True)}')
-    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
+    row_dois = {}
+    for row in rows:
+        k = row.get('citelabel', '').strip()
+        d = strip_outer_tex_group(row.get('doi', '')).strip()
+        if k and d and k not in row_dois: row_dois[k] = d
+    for key in keys: out.append(f'[^{numbers[key]}]: {reference(key,bib,True,doi_override=row_dois.get(key) or None)}')
+    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown_v6.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
     outpath.parent.mkdir(parents=True,exist_ok=True)
     outpath.write_text('\n'.join(out),encoding='utf-8')
 
