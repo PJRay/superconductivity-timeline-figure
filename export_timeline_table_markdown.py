@@ -2,7 +2,7 @@
 """Export the main SCtimeline longtable and its cited references to Markdown.
 
 Run from Windows Command Prompt in this folder:
-    py export_timeline_markdown.py
+    py export_timeline_table_markdown.py
 
 By default the script reads Superconductivity_Timeline_table.tex and
 SCtimeline_refs.bib beside itself. Use --tex, --bib, or --out to override.
@@ -165,39 +165,124 @@ def parse_bibtex(text):
     return entries
 
 
+def chemical_formula_to_math(formula):
+    """Convert a chemistry formula to one GitHub inline-math expression.
+
+    Element symbols are upright (\\mathrm), while variables such as x and
+    delta remain mathematical variables. Braced subscripts stay grouped.
+    """
+    formula = formula.strip()
+    # Remove math delimiters nested inside \\ce, e.g. O_{$x$} or O_{$8+\\delta$}.
+    formula = formula.replace('$', '')
+    formula = formula.replace(r'\\ ', ' ').replace(r'\\,', '')
+    formula = re.sub(r'\\(?:mathrm|textrm|text)\s*\{([^{}]*)\}', r'\1', formula)
+    # Normalise unbraced subscripts: _4 and _x become _{4} and _{x}.
+    formula = re.sub(r'_(?!\{)([A-Za-z0-9])', r'_{\1}', formula)
+    # Ensure all element symbols are upright. Do not alter lowercase variables.
+    formula = re.sub(r'([A-Z][a-z]?)', r'\\mathrm{\1}', formula)
+    return '$' + formula + '$'
+
+
 def replace_ce(s):
-    r"""Turn balanced \ce{...} chemical formulae into inline TeX math."""
+    r"""Convert balanced \\ce{...} groups to correctly formatted math."""
     token = re.compile(r'\\ce\s*\{')
     pos = 0
     while True:
         m = token.search(s, pos)
-        if not m: break
-        try: content, end = read_group(s, m.end()-1)
-        except ValueError: pos = m.end(); continue
-        s = s[:m.start()] + '$' + content + '$' + s[end:]
-        pos = m.start() + len(content) + 2
+        if not m:
+            break
+        try:
+            content, end = read_group(s, m.end()-1)
+        except ValueError:
+            pos = m.end()
+            continue
+        converted = chemical_formula_to_math(content)
+        s = s[:m.start()] + converted + s[end:]
+        pos = m.start() + len(converted)
     return s
+
+
+def protect_math(s):
+    """Temporarily protect complete $...$ spans from text-mode cleanup."""
+    spans = []
+    def hold(match):
+        spans.append(match.group(0))
+        return f'@@MATHSPAN{len(spans)-1}@@'
+    return re.sub(r'(?<!\\)\$(?!\$).*?(?<!\\)\$', hold, s), spans
 
 
 def normalise_accents(s):
-    # A small set of common BibTeX accent forms found in this bibliography.
-    patterns = [
-        (r'\\\"\s*\{\s*([aouAOU])\s*\}\s*\}?', {'a':'ä','o':'ö','u':'ü','A':'Ä','O':'Ö','U':'Ü'}),
-        (r"\\\'\s*\{\s*([aeiouAEIOU])\s*\}\s*\}?", {'a':'á','e':'é','i':'í','o':'ó','u':'ú','A':'Á','E':'É','I':'Í','O':'Ó','U':'Ú'}),
-        (r'\\\`\s*\{\s*([aeiouAEIOU])\s*\}', {'a':'à','e':'è','i':'ì','o':'ò','u':'ù','A':'À','E':'È','I':'Ì','O':'Ò','U':'Ù'}),
-        (r'\\\^\s*\{\s*([aeiouAEIOU])\s*\}', {'a':'â','e':'ê','i':'î','o':'ô','u':'û','A':'Â','E':'Ê','I':'Î','O':'Ô','U':'Û'}),
-        (r'\\~\s*\{\s*([nN])\s*\}', {'n':'ñ','N':'Ñ'}),
-        (r'\\c\s*\{\s*([cC])\s*\}', {'c':'ç','C':'Ç'}),
-    ]
-    for pattern, mapping in patterns:
-        s = re.sub(pattern, lambda m: mapping[m.group(1)], s)
+    """Decode common BibTeX accent encodings, including M{\\"{u}}ller."""
+    accents = {
+        '"': {'a':'ä','o':'ö','u':'ü','A':'Ä','O':'Ö','U':'Ü'},
+        "'": {'a':'á','e':'é','i':'í','o':'ó','u':'ú','A':'Á','E':'É','I':'Í','O':'Ó','U':'Ú'},
+        '`': {'a':'à','e':'è','i':'ì','o':'ò','u':'ù','A':'À','E':'È','I':'Ì','O':'Ò','U':'Ù'},
+        '^': {'a':'â','e':'ê','i':'î','o':'ô','u':'û','A':'Â','E':'Ê','I':'Î','O':'Ô','U':'Û'},
+    }
+    # M{\\"{u}}ller and f{\\"{u}}r: discard the protective outer brace too.
+    for command, mapping in accents.items():
+        q = re.escape(command)
+        pattern = re.compile(r'\{\\' + q + r'\s*\{\s*\{?([a-zA-Z])\}?\s*\}\}')
+        s = pattern.sub(lambda m: mapping.get(m.group(1), m.group(1)), s)
+        # Also accept the simpler {\\"{u}} form.
+        pattern = re.compile(r'\\' + q + r'\s*\{\s*([a-zA-Z])\s*\}')
+        s = pattern.sub(lambda m: mapping.get(m.group(1), m.group(1)), s)
+    s = re.sub(r'\\~\s*\{\s*([nN])\s*\}', lambda m: {'n':'ñ','N':'Ñ'}[m.group(1)], s)
+    s = re.sub(r'\\c\s*\{\s*([cC])\s*\}', lambda m: {'c':'ç','C':'Ç'}[m.group(1)], s)
+    # Remaining TeX grouping braces around a single accented character.
+    s = re.sub(r'\{([äöüÄÖÜáéíóúÁÉÍÓÚàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛñÑçÇ])\}', r'\1', s)
     return s
 
+
+def convert_mixed_chemical_math(s):
+    """Turn adjacent text/math element-subscript fragments into one formula.
+
+    Example: La$_{1.905}$Ba$_{0.095}$Cu$_{1-y}$Zn$_y$O$_4$
+    becomes: $\\mathrm{La}_{1.905}\\mathrm{Ba}_{0.095}...$
+    """
+    element = r'[A-Z][a-z]?'
+    sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
+    pattern = re.compile(r'(?:' + element + sub + r'){2,}')
+
+    def convert(match):
+        text = match.group(0)
+        token = re.compile(r'(' + element + r')(' + sub + r')')
+        pieces = []
+        for item in token.finditer(text):
+            symbol, raw_sub = item.group(1), item.group(2)
+            pieces.append(r'\mathrm{' + symbol + '}')
+            if raw_sub:
+                inner = raw_sub[2:-1]  # remove $_ and trailing $
+                if inner.startswith('{') and inner.endswith('}'):
+                    inner = inner[1:-1]
+                pieces.append('_{' + inner + '}')
+        return '$' + ''.join(pieces) + '$'
+
+    return pattern.sub(convert, s)
+
+
+def strip_outer_tex_group(s):
+    """Remove one protective brace pair enclosing the complete field."""
+    s = s.strip()
+    if s.startswith('{'):
+        try:
+            inner, end = read_group(s, 0)
+            if end == len(s):
+                return inner.strip()
+        except ValueError:
+            pass
+    return s
+
+
 def tex_to_md(s):
-    s = normalise_accents((s or '').strip())
-    # Common source macros. Keep TeX math between $...$ intact for GitHub Markdown.
+    s = strip_outer_tex_group(normalise_accents((s or '').strip()))
     s = replace_ce(s)
-    s = re.sub(r'\\Tc\b', 'T_c', s)
+    # Convert LaTeX double/triple hyphens to typographic dashes in prose and math.
+    s = s.replace('---', '—').replace('--', '–')
+    # Convert mixed text/math chemical formulae in BibTeX titles.
+    s = convert_mixed_chemical_math(s)
+    s, math_spans = protect_math(s)
+    s = re.sub(r'\\Tc\b', r'$T_c$', s)
     s = re.sub(r'\\etal\b', 'et al.', s)
     s = re.sub(r'\\textsubscript\s*\{([^{}]*)\}', r'<sub>\1</sub>', s)
     s = re.sub(r'\\textsuperscript\s*\{([^{}]*)\}', r'<sup>\1</sup>', s)
@@ -205,17 +290,16 @@ def tex_to_md(s):
         s = re.sub(r'\\'+cmd+r'\s*\{([^{}]*)\}', r'\1', s)
     s = re.sub(r'\\(?:emph|textit)\s*\{([^{}]*)\}', r'*\1*', s)
     s = re.sub(r'\\textbf\s*\{([^{}]*)\}', r'**\1**', s)
-    replacements = {r'\approx':'≈', r'\pm':'±', r'\alpha':'α', r'\delta':'δ', r'\kappa':'κ', r'\rho':'ρ', r'\times':'×', r'\leq':'≤', r'\geq':'≥', r'\%':'%', r'\&':'&', r'\_':'_'}
+    replacements = {r'\\approx':'≈', r'\\pm':'±', r'\\alpha':'α', r'\\delta':'δ', r'\\kappa':'κ', r'\\rho':'ρ', r'\\times':'×', r'\\leq':'≤', r'\\geq':'≥', r'\\%':'%', r'\\&':'&', r'\\_':'_'}
     for old, new in replacements.items(): s = s.replace(old, new)
     s = re.sub(r'\\allowbreak\b', '', s)
     s = re.sub(r'\\par\b', ' ', s)
     s = s.replace('\\ ', ' ').replace('\\,', ' ').replace('\\;', ' ')
-    # Unknown commands are retained as their argument text where possible; the
-    # diagnostic pass below lists commands that need an explicit conversion.
     s = re.sub(r'\\[A-Za-z@]+\*?', '', s)
-    s = s.replace('{','').replace('}','').replace('~',' ')
-    return re.sub(r'\s+', ' ', s).strip()
-
+    s = s.replace('~', ' ')
+    s = re.sub(r'\s+', ' ', s).strip()
+    for i, span in enumerate(math_spans): s = s.replace(f'@@MATHSPAN{i}@@', span)
+    return s
 
 def split_authors(s): return [x.strip() for x in re.split(r'\s+and\s+', s or '') if x.strip()]
 
@@ -241,7 +325,8 @@ def reference(key, bib, title=True):
     bits = [author_list(e)]
     journal = tex_to_md(e.get('journal',''))
     volume = tex_to_md(e.get('volume',''))
-    pages = tex_to_md(e.get('pages','')).replace('----','–').replace('--','–')
+    pages_raw = strip_outer_tex_group(e.get('pages','')).strip()
+    pages = tex_to_md(re.sub(r'-{2,}', '–', pages_raw))
     year = tex_to_md(e.get('year',''))
     if journal: bits.append(f'*{journal}*')
     if volume: bits.append(f'**{volume}**')
@@ -249,7 +334,7 @@ def reference(key, bib, title=True):
     result = ', '.join(bits)
     if year: result += f' ({year})'
     if title and e.get('title'): result += f', “{tex_to_md(e["title"])}”'
-    doi = tex_to_md(e.get('doi',''))
+    doi = strip_outer_tex_group(e.get('doi','')).strip()
     if doi: result += f' ([doi](https://doi.org/{doi}))'
     return result
 
@@ -298,7 +383,17 @@ def main():
             cmd=m.group(1); ks=[x.strip() for x in m.group(2).split(',') if x.strip()]
             out=[]
             for key in ks:
-                if cmd == 'cite': out.append(f'[{numbers.get(key,"?")}]')
+                if cmd == 'cite':
+                    citation = f'[{numbers.get(key,"?")}]'
+                    doi = bib.get(key, {}).get('doi', '').strip()
+                    # Link a simple citation to its DOI unless a full reference
+                    # macro immediately follows this citation in the source.
+                    tail = text[m.end():]
+                    tail = re.sub(r'^\s*', '', tail)
+                    followed_by_full = bool(re.match(r'\\(?:fullcite|fullcitewithouttitle|citeauthor)\s*\{', tail))
+                    if doi and not followed_by_full:
+                        citation += f' ([doi](https://doi.org/{tex_to_md(doi)}))'
+                    out.append(citation)
                 elif cmd == 'citeauthor': out.append(author_list(bib.get(key,{})))
                 else: out.append(reference(key,bib,cmd=='fullcite'))
             return ', '.join(out) if cmd == 'cite' else '; '.join(out)
@@ -330,7 +425,13 @@ def main():
                 '|:--|:--|:--|:--|:--|:--|:--|:--|']
         for r in items:
             material=val(r.get('material',''))
-            if r.get('detail'): material += '<br>'+val(r['detail'])
+            if r.get('detail'):
+                detail_raw = r['detail'].strip()
+                # Some older entries write formulae directly in TeX math mode
+                # instead of using \ce. Convert those as one chemical formula.
+                if '$' in detail_raw and r'\ce' not in detail_raw and not re.search(r'\b(with|film|structure|under|type|sample)\b|/', detail_raw, re.I):
+                    detail_raw = chemical_formula_to_math(detail_raw)
+                material += '<br>'+val(detail_raw)
             tc=val(r.get('Tc','')); pressure=val(r.get('pressure',''))
             if pressure: tc += (' ' if tc else '') + '@ '+pressure+' GPa'
             elif tc and not re.search(r'\bK\b',tc): tc += ' K'
@@ -338,6 +439,8 @@ def main():
             if r.get('critalt'): criterion += ('; ' if criterion else '')+val(r['critalt'])
             key=r.get('citelabel','').strip()
             ref=f'[{numbers[key]}]' if key in numbers else ''
+            if key in bib and bib[key].get('doi'):
+                ref += f' ([doi](https://doi.org/{strip_outer_tex_group(bib[key]["doi"]).strip()}))'
             if r.get('refnote'): ref += (' ' if ref else '')+val(r['refnote'])
             notes=val(r.get('shortnote') or r.get('notes',''))
             status=val(r.get('status',''))
