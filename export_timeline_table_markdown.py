@@ -165,23 +165,41 @@ def parse_bibtex(text):
     return entries
 
 
-def chemical_formula_to_math(formula):
-    """Convert a chemistry formula to one GitHub inline-math expression.
+def _subscript_html(value):
+    """Format a formula subscript as HTML, keeping variables italic."""
+    value = value.strip().replace('$', '')
+    value = re.sub(r'\\(?:mathrm|textrm|text)\s*\{([^{}]*)\}', r'\1', value)
+    value = re.sub(r'\\delta\b', 'δ', value)
+    value = re.sub(r'\\alpha\b', 'α', value)
+    value = re.sub(r'\\pm\b', '±', value)
+    value = re.sub(r'([A-Za-z])', r'<i>\1</i>', value)
+    return '<sub>' + value + '</sub>'
 
-    Element symbols are upright (\\mathrm), while variables such as x and
-    delta remain mathematical variables. Braced subscripts stay grouped.
+
+def chemical_formula_to_text(formula):
+    """Convert mhchem-like formula syntax to upright text with HTML subscripts.
+
+    This deliberately avoids putting whole chemical formulae into math mode:
+    element symbols and stoichiometric numbers are ordinary text, while
+    subscripts are represented with HTML <sub> tags.
     """
-    formula = formula.strip()
-    # Remove math delimiters nested inside \\ce, e.g. O_{$x$} or O_{$8+\\delta$}.
-    formula = formula.replace('$', '')
+    formula = formula.strip().replace('$', '')
     formula = formula.replace(r'\\ ', ' ').replace(r'\\,', '')
     formula = re.sub(r'\\(?:mathrm|textrm|text)\s*\{([^{}]*)\}', r'\1', formula)
-    # Normalise unbraced subscripts: _4 and _x become _{4} and _{x}.
-    formula = re.sub(r'_(?!\{)([A-Za-z0-9])', r'_{\1}', formula)
-    # Ensure all element symbols are upright. Do not alter lowercase variables.
-    formula = re.sub(r'([A-Z][a-z]?)', r'\\mathrm{\1}', formula)
-    return '$' + formula + '$'
-
+    # Consume element symbols and their optional subscripts.
+    token = re.compile(r'([A-Z][a-z]?)(?:_\{([^{}]*)\}|_([A-Za-z0-9.+-]))?')
+    out, pos = [], 0
+    for m in token.finditer(formula):
+        if m.start() > pos:
+            out.append(formula[pos:m.start()])
+        symbol = m.group(1)
+        out.append(symbol)
+        sub = m.group(2) if m.group(2) is not None else m.group(3)
+        if sub is not None:
+            out.append(_subscript_html(sub))
+        pos = m.end()
+    out.append(formula[pos:])
+    return ''.join(out)
 
 def replace_ce(s):
     r"""Convert balanced \\ce{...} groups to correctly formatted math."""
@@ -196,7 +214,7 @@ def replace_ce(s):
         except ValueError:
             pos = m.end()
             continue
-        converted = chemical_formula_to_math(content)
+        converted = chemical_formula_to_text(content)
         s = s[:m.start()] + converted + s[end:]
         pos = m.start() + len(converted)
     return s
@@ -235,11 +253,7 @@ def normalise_accents(s):
 
 
 def convert_mixed_chemical_math(s):
-    """Turn adjacent text/math element-subscript fragments into one formula.
-
-    Example: La$_{1.905}$Ba$_{0.095}$Cu$_{1-y}$Zn$_y$O$_4$
-    becomes: $\\mathrm{La}_{1.905}\\mathrm{Ba}_{0.095}...$
-    """
+    """Convert La$_{...}$Ba$_x$... formula fragments to text + subscripts."""
     element = r'[A-Z][a-z]?'
     sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
     pattern = re.compile(r'(?:' + element + sub + r'){2,}')
@@ -250,16 +264,15 @@ def convert_mixed_chemical_math(s):
         pieces = []
         for item in token.finditer(text):
             symbol, raw_sub = item.group(1), item.group(2)
-            pieces.append(r'\mathrm{' + symbol + '}')
+            pieces.append(symbol)
             if raw_sub:
-                inner = raw_sub[2:-1]  # remove $_ and trailing $
+                inner = raw_sub[2:-1]
                 if inner.startswith('{') and inner.endswith('}'):
                     inner = inner[1:-1]
-                pieces.append('_{' + inner + '}')
-        return '$' + ''.join(pieces) + '$'
+                pieces.append(_subscript_html(inner))
+        return ''.join(pieces)
 
     return pattern.sub(convert, s)
-
 
 def strip_outer_tex_group(s):
     """Remove one protective brace pair enclosing the complete field."""
@@ -274,31 +287,61 @@ def strip_outer_tex_group(s):
     return s
 
 
+def replace_tc_contextually(s):
+    """Render \\Tc as $T_c$ in text, and T_c inside existing math."""
+    parts = re.split(r'(\$[^$]*\$)', s)
+    for i, part in enumerate(parts):
+        if i % 2:
+            parts[i] = re.sub(r'\\Tc\b', 'T_c', part)
+        else:
+            parts[i] = re.sub(r'\\Tc\b', r'$T_c$', part)
+    return ''.join(parts)
+
+
 def tex_to_md(s):
     s = strip_outer_tex_group(normalise_accents((s or '').strip()))
     s = replace_ce(s)
-    # Convert LaTeX double/triple hyphens to typographic dashes in prose and math.
+
+    # Convert TeX typography before protecting math spans. These replacements
+    # must also work when the source happens to wrap a single symbol in $...$.
     s = s.replace('---', '—').replace('--', '–')
-    # Convert mixed text/math chemical formulae in BibTeX titles.
+    # TeX paired quotes: ``opening'' closing -> typographic quotation marks.
+    s = s.replace('``', '“').replace("''", '”')
     s = convert_mixed_chemical_math(s)
-    s, math_spans = protect_math(s)
-    s = re.sub(r'\\Tc\b', r'$T_c$', s)
+    s = replace_tc_contextually(s)
+
+    # \approx is used here as a standalone symbol, not as mathematical
+    # operator notation; render it as ordinary Unicode text.
+    s = s.replace(r'\approx', '≈')
+    # An approximation sign is punctuation/operator text here, not a math span.
+    s = re.sub(r'\$\s*≈\s*\$', '≈', s)
+    s = re.sub(r'\\mathrm\s*\{([^{}]*)\}', r'\1', s)
+    s = re.sub(r'\\(?:textrm|text|mbox|ensuremath)\s*\{([^{}]*)\}', r'\1', s)
     s = re.sub(r'\\etal\b', 'et al.', s)
     s = re.sub(r'\\textsubscript\s*\{([^{}]*)\}', r'<sub>\1</sub>', s)
     s = re.sub(r'\\textsuperscript\s*\{([^{}]*)\}', r'<sup>\1</sup>', s)
-    for cmd in ('mathrm','mathbf','mathit','textrm','text','mbox','ensuremath'):
-        s = re.sub(r'\\'+cmd+r'\s*\{([^{}]*)\}', r'\1', s)
     s = re.sub(r'\\(?:emph|textit)\s*\{([^{}]*)\}', r'*\1*', s)
     s = re.sub(r'\\textbf\s*\{([^{}]*)\}', r'**\1**', s)
-    replacements = {r'\\approx':'≈', r'\\pm':'±', r'\\alpha':'α', r'\\delta':'δ', r'\\kappa':'κ', r'\\rho':'ρ', r'\\times':'×', r'\\leq':'≤', r'\\geq':'≥', r'\\%':'%', r'\\&':'&', r'\\_':'_'}
-    for old, new in replacements.items(): s = s.replace(old, new)
+
+    replacements = {
+        r'\\pm':'±', r'\\alpha':'α', r'\\delta':'δ',
+        r'\\kappa':'κ', r'\\rho':'ρ', r'\\times':'×',
+        r'\\leq':'≤', r'\\geq':'≥', r'\\%':'%',
+        r'\\&':'&', r'\\_':'_',
+    }
+    for old, new in replacements.items():
+        s = s.replace(old, new)
+
+    # Keep any remaining genuine math expressions intact.
+    s, math_spans = protect_math(s)
     s = re.sub(r'\\allowbreak\b', '', s)
     s = re.sub(r'\\par\b', ' ', s)
     s = s.replace('\\ ', ' ').replace('\\,', ' ').replace('\\;', ' ')
     s = re.sub(r'\\[A-Za-z@]+\*?', '', s)
     s = s.replace('~', ' ')
     s = re.sub(r'\s+', ' ', s).strip()
-    for i, span in enumerate(math_spans): s = s.replace(f'@@MATHSPAN{i}@@', span)
+    for i, span in enumerate(math_spans):
+        s = s.replace(f'@@MATHSPAN{i}@@', span)
     return s
 
 def split_authors(s): return [x.strip() for x in re.split(r'\s+and\s+', s or '') if x.strip()]
@@ -319,7 +362,7 @@ def author_list(entry):
     if len(names) == 1: return author_name(names[0])
     return ', '.join(author_name(x) for x in names[:-1]) + ' and ' + author_name(names[-1])
 
-def reference(key, bib, title=True):
+def reference(key, bib, title=True, doi_override=None):
     e = bib.get(key)
     if not e: return f'**Missing BibTeX entry:** `{key}`'
     bits = [author_list(e)]
@@ -334,7 +377,7 @@ def reference(key, bib, title=True):
     result = ', '.join(bits)
     if year: result += f' ({year})'
     if title and e.get('title'): result += f', “{tex_to_md(e["title"])}”'
-    doi = strip_outer_tex_group(e.get('doi','')).strip()
+    doi = strip_outer_tex_group(doi_override or e.get('doi','')).strip()
     if doi: result += f' ([doi](https://doi.org/{doi}))'
     return result
 
@@ -389,7 +432,7 @@ def main():
                     # Link a simple citation to its DOI unless a full reference
                     # macro immediately follows this citation in the source.
                     tail = text[m.end():]
-                    tail = re.sub(r'^\s*', '', tail)
+                    tail = re.sub(r'^(?:\s|~|\\,|\\;)*', '', tail)
                     followed_by_full = bool(re.match(r'\\(?:fullcite|fullcitewithouttitle|citeauthor)\s*\{', tail))
                     if doi and not followed_by_full:
                         citation += f' ([doi](https://doi.org/{tex_to_md(doi)}))'
@@ -416,7 +459,7 @@ def main():
          '- **Standard (`std`)** — the normal marker for the relevant superconducting family.',
          '- **Pressure (`pressure`)** — the pressure-data variant of the family marker.',
          '- **In question (`inq`)** — a dashed/outlined marker used for a questionable or not-yet-established assignment.','',
-         'References are numbered in order of first appearance in the table. The bibliography includes references used in row labels and notes.','']
+         'References are numbered in order of first appearance in the table. Full references are provided as linked footnotes below.','']
     grouped=OrderedDict()
     for row in rows: grouped.setdefault(row.get('family','other').strip(),[]).append(row)
     for fam, items in grouped.items():
@@ -430,7 +473,7 @@ def main():
                 # Some older entries write formulae directly in TeX math mode
                 # instead of using \ce. Convert those as one chemical formula.
                 if '$' in detail_raw and r'\ce' not in detail_raw and not re.search(r'\b(with|film|structure|under|type|sample)\b|/', detail_raw, re.I):
-                    detail_raw = chemical_formula_to_math(detail_raw)
+                    detail_raw = chemical_formula_to_text(detail_raw)
                 material += '<br>'+val(detail_raw)
             tc=val(r.get('Tc','')); pressure=val(r.get('pressure',''))
             if pressure: tc += (' ' if tc else '') + '@ '+pressure+' GPa'
@@ -438,18 +481,24 @@ def main():
             criterion=val(r.get('crit',''))
             if r.get('critalt'): criterion += ('; ' if criterion else '')+val(r['critalt'])
             key=r.get('citelabel','').strip()
-            ref=f'[{numbers[key]}]' if key in numbers else ''
-            if key in bib and bib[key].get('doi'):
-                ref += f' ([doi](https://doi.org/{strip_outer_tex_group(bib[key]["doi"]).strip()}))'
-            if r.get('refnote'): ref += (' ' if ref else '')+val(r['refnote'])
-            notes=val(r.get('shortnote') or r.get('notes',''))
+            # The Reference column uses the equivalent of \cite{key}~\fullcite{key}:
+            # numbered citation followed by the full reference, including title and DOI.
+            row_doi = strip_outer_tex_group(r.get('doi', '')).strip()
+            full_ref = reference(key, bib, True, doi_override=row_doi or None) if key else ''
+            # GitHub Markdown footnote marker: GitHub renders this as a
+            # superscript link to the full reference below. Keep any row-specific
+            # explanatory text immediately after the marker, without a space.
+            ref = (f'[^{numbers[key]}]' if key in numbers else '')
+            if r.get('refnote'): ref += val(r['refnote'])
+            notes=val(r.get('notes') or r.get('shortnote',''))
             status=val(r.get('status',''))
             status={'ok':'verified','check':'to check'}.get(status,status)
             if r.get('todo'): status += (' — ' if status else '')+val(r['todo'])
             out.append('| '+' | '.join(cell(x) for x in [r.get('marker',''),material,date(r),tc,criterion,ref,notes,status])+' |')
         out.append('')
-    out += ['## References','']
-    for key in keys: out.append(f'{numbers[key]}. {reference(key,bib,True)}. `{key}`')
+    # GitHub-style footnote definitions provide the full references and the
+    # automatic backlinks to each marker in the Reference column.
+    for key in keys: out.append(f'[^{numbers[key]}]: {reference(key,bib,True)}')
     out += ['', '---','',f'*Generated with the `export_timeline_table_markdown.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
     outpath.parent.mkdir(parents=True,exist_ok=True)
     outpath.write_text('\n'.join(out),encoding='utf-8')
