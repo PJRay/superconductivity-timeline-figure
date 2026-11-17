@@ -2,7 +2,7 @@
 """Export the main SCtimeline longtable and its cited references to Markdown.
 
 Run from Windows Command Prompt in this folder:
-    py export_timeline_table_markdown_v6.py
+    py export_timeline_table_markdown_v7.py
 
 By default the script reads Superconductivity_Timeline_table.tex and
 SCtimeline_refs.bib beside itself. Use --tex, --bib, or --out to override.
@@ -503,7 +503,7 @@ def main():
          '- **Pressure (`pressure`)** — the pressure-data variant of the family marker.',
          '- **In question (`inq`)** — a dashed/outlined marker used for a questionable or not-yet-established assignment.','',
          'References use linked footnote markers followed by compact author–year labels; each full reference is listed once below.','',
-         '**Status:** ✓ verified; ◇ to check; ⚖ decision pending. Any following text describes the remaining task.','']
+         '**Status:** ✓ verified; ○ to check; ⚑ decision pending. Any following text describes the remaining task.','']
     grouped=OrderedDict()
     for row in rows: grouped.setdefault(row.get('family','other').strip(),[]).append(row)
     for fam, items in grouped.items():
@@ -518,7 +518,7 @@ def main():
                 # instead of using \ce. Convert those as one chemical formula.
                 if '$' in detail_raw and r'\ce' not in detail_raw and not re.search(r'\b(with|film|structure|under|type|sample)\b|/', detail_raw, re.I):
                     detail_raw = chemical_formula_to_text(detail_raw)
-                material += '<br>'+val(detail_raw)
+                material += '<br><small>'+val(detail_raw)+'</small>'
             tc=val(r.get('Tc','')); pressure=val(r.get('pressure',''))
             if pressure: tc += (' ' if tc else '') + '@ '+pressure+' GPa'
             elif tc and not re.search(r'\bK\b',tc): tc += ' K'
@@ -531,7 +531,7 @@ def main():
             if r.get('refnote'): ref += ' ' + val(r['refnote'])
             notes=val(r.get('notes') or r.get('shortnote',''))
             status=val(r.get('status',''))
-            status={'ok':'✓','check':'◇','decide':'⚖'}.get(status,status)
+            status={'ok':'✓','check':'○','decide':'⚑'}.get(status,status)
             if r.get('todo'): status += (' ' if status else '')+val(r['todo'])
             out.append('| '+' | '.join(cell(x) for x in [r.get('marker',''),material,date(r),tc,criterion,ref,notes,status])+' |')
         out.append('')
@@ -543,7 +543,7 @@ def main():
         d = strip_outer_tex_group(row.get('doi', '')).strip()
         if k and d and k not in row_dois: row_dois[k] = d
     for key in keys: out.append(f'[^{numbers[key]}]: {reference(key,bib,True,doi_override=row_dois.get(key) or None)}')
-    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown_v6.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
+    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown_v7.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
     outpath.parent.mkdir(parents=True,exist_ok=True)
     outpath.write_text('\n'.join(out),encoding='utf-8')
 
