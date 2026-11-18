@@ -1,22 +1,54 @@
 #!/usr/bin/env python3
-"""Export the main SCtimeline longtable and its cited references to Markdown.
+"""Export the superconductivity timeline table and references to Markdown.
 
-Run from Windows Command Prompt in this folder:
-    py export_timeline_table_markdown_v7.py
+The LaTeX table and BibTeX database remain the authoritative data sources.
+This script contains parsing and presentation rules only; it rereads both
+source files every time it runs.
 
-By default the script reads Superconductivity_Timeline_table.tex and
-SCtimeline_refs.bib beside itself. Use --tex, --bib, or --out to override.
-Both input files are read afresh on every run. No third-party packages needed.
+Typical Windows Command Prompt usage (from this script's folder):
+    py export_timeline_table_markdown.py
+
+Optional input/output paths:
+    py export_timeline_table_markdown.py --tex input.tex --bib refs.bib --out output.md
+
+Main stages:
+  1. Read the LaTeX table and BibTeX database.
+  2. Extract table rows and collect citation keys in first-use order.
+  3. Assign one footnote number to each unique BibTeX key.
+  4. Convert LaTeX notation to GitHub Markdown/HTML.
+  5. Write one Markdown table per superstructure family.
+  6. Append one full-reference footnote per unique citation key.
+  7. Report missing references, unknown fields, and unrecognised macros.
+
+Maintenance notes:
+  - The order of conversions in tex_to_md() matters. Special commands such
+    as \\ce and formula notation must be handled before generic TeX commands.
+  - In ordinary LaTeX text, an unescaped '~' is a non-breaking space.
+    An escaped '\\~' is an accent command and is handled separately.
+  - Repeated uses of one BibTeX key share one footnote definition.
+
+No third-party Python packages are required.
 """
 from pathlib import Path
 from collections import OrderedDict
 import argparse, re, sys
 
+# These are the field names the exporter understands in each \\SCpoint record.
+# If a new field is added to the LaTeX source, add its name here as well as
+# teaching main() how it should appear in the Markdown output. Unknown names
+# are reported at the end rather than silently discarded.
 FIELDS = set('family marker material detail year month day datenote Tc pressure crit critalt authors title journal doi citelabel refnote notes shortnote status todo'.split())
 
 
 def strip_comments(text):
     # TeX comments run to end of physical line; preserve the newline.
+
+    """Remove LaTeX comments without changing the remaining source.
+    
+        A percent sign starts a comment unless it is escaped by a backslash. The
+        newline is retained so that commands on neighbouring source lines do not
+        accidentally run together. This is a deliberately small TeX-aware rule,
+        not a complete TeX lexer."""
     lines = []
     for line in text.splitlines():
         out, i = [], 0
@@ -29,6 +61,13 @@ def strip_comments(text):
 
 
 def read_group(text, pos):
+
+    """Read one balanced {...} group, starting at ``pos``.
+    
+        Returns ``(contents, position_after_closing_brace)``. Nested groups are
+        allowed, which is important for formulae, citation commands, and field
+        values. A brace preceded by an odd number of backslashes is escaped and
+        does not change the nesting depth. Raises ValueError for malformed input."""
     while pos < len(text) and text[pos].isspace(): pos += 1
     if pos >= len(text) or text[pos] != '{':
         raise ValueError(f'Expected opening brace at character {pos}')
@@ -48,6 +87,12 @@ def read_group(text, pos):
 
 
 def unwrap(value):
+
+    """Remove one outer brace pair when it encloses the entire value.
+    
+        BibTeX and the table macros often protect a complete field with braces.
+        This helper removes only that outer layer; braces used internally remain.
+        If the value is not exactly one balanced group, it is returned unchanged."""
     value = value.strip()
     if value.startswith('{'):
         try:
@@ -58,6 +103,12 @@ def unwrap(value):
 
 
 def split_top(text, delimiter=','):
+
+    """Split text at a delimiter that is not inside a brace group.
+    
+        For example, ``a={one,two}, b={three}`` is split into two fields, not
+        three. This is used for the comma-separated arguments of ``\\SCpoint``
+        and is safer than a plain ``str.split(',')``."""
     result, start, depth, i = [], 0, 0, 0
     while i < len(text):
         c = text[i]
@@ -74,6 +125,11 @@ def split_top(text, delimiter=','):
 
 
 def parse_fields(block):
+
+    """Parse the key=value arguments inside one ``\\SCpoint`` command.
+    
+        The result is an OrderedDict so that source order is retained. Each value
+        has whitespace trimmed and one enclosing brace pair removed, if present."""
     fields = OrderedDict()
     for part in split_top(block):
         if '=' in part:
@@ -83,6 +139,13 @@ def parse_fields(block):
 
 
 def commands_in(text, name):
+
+    """Find occurrences of a named TeX command followed by a braced argument.
+    
+        Each result is ``(argument_text, command_start, command_end)``. The
+        boundary check prevents a search for ``\\cite`` from matching a longer
+        command such as ``\\citetitle``. This helper is retained for command-aware
+        parsing tasks even though the main export path uses targeted expressions."""
     needle, pos, found = '\\' + name, 0, []
     while True:
         start = text.find(needle, pos)
@@ -97,6 +160,13 @@ def commands_in(text, name):
 
 
 def extract_table(source):
+
+    """Extract the ``\\SCpoint`` records from the LaTeX longtable.
+    
+        ``\\SCfamilyheader{...}`` updates the current family; subsequent point
+        records inherit that family unless they specify their own ``family`` field.
+        The returned list contains one OrderedDict-like field mapping per point,
+        in the same order as the LaTeX source."""
     a = source.find(r'\begin{longtable}')
     if a < 0: raise ValueError('Could not find \\begin{longtable}.')
     b = source.find(r'\end{longtable}', a)
@@ -116,6 +186,12 @@ def extract_table(source):
     return rows
 
 
+# ---------------------------------------------------------------------------
+# BibTeX reader
+# ---------------------------------------------------------------------------
+# This is a small purpose-built reader, not a complete BibTeX implementation.
+# It understands the entry and field forms used in SCtimeline_refs.bib,
+# including nested braces and quoted values.
 def parse_bibtex(text):
     """Read BibTeX entries and nested braced/quoted field values."""
     entries, i, n = {}, 0, len(text)
@@ -298,11 +374,29 @@ def replace_tc_contextually(s):
     return ''.join(parts)
 
 
+# ---------------------------------------------------------------------------
+# LaTeX-to-Markdown conversion helpers
+# ---------------------------------------------------------------------------
+# These functions translate the limited set of commands used in the table;
+# they do not attempt to interpret arbitrary LaTeX source.
 def tex_to_md(s):
+
+    """Convert the subset of LaTeX used in table fields into GitHub Markdown.
+    
+        This is the central presentation converter. The sequence is significant:
+        first decode accents and chemical groups, then handle typography and
+        known text macros, protect remaining math, remove unsupported layout
+        commands, and finally normalise whitespace. Add new conversions before
+        the generic unknown-command removal near the end.
+    
+        The function does not compile LaTeX. It translates the project's known
+        source conventions into Markdown plus a small amount of inline HTML."""
+    # Start with a clean field and decode accents before stripping generic TeX.
     s = strip_outer_tex_group(normalise_accents((s or '').strip()))
     # Remove \\allowbreak before parsing adjacent \\ce groups; otherwise the
     # generic TeX-command cleanup can read '\\allowbreakCu' as one command and drop Cu.
     s = re.sub(r'\\allowbreak\b', '', s)
+    # Chemical groups must be converted before generic commands are removed.
     s = replace_ce(s)
 
     # Convert TeX typography before protecting math spans. These replacements
@@ -340,16 +434,36 @@ def tex_to_md(s):
     s = re.sub(r'\\allowbreak\b', '', s)
     s = re.sub(r'\\par\b', ' ', s)
     s = s.replace('\\ ', ' ').replace('\\,', ' ').replace('\\;', ' ')
+    # Remove leftover TeX commands only after all recognised commands have
+    # been translated. This is intentionally a final fallback, not the main
+    # conversion mechanism.
     s = re.sub(r'\\[A-Za-z@]+\*?', '', s)
-    s = s.replace('~', ' ')
+    # A plain '~' in LaTeX is a tie (non-breaking space). The accent form
+    # '\\~{n}' has already been decoded by normalise_accents(), so it is safe
+    # to convert remaining tildes here. Protect the token during whitespace
+    # normalisation so it cannot be collapsed into an ordinary space.
+    nbsp_token = '@@LATEX_NBSP@@'
+    s = s.replace('~', nbsp_token)
     s = re.sub(r'\s+', ' ', s).strip()
+    s = s.replace(nbsp_token, '&nbsp;')
     for i, span in enumerate(math_spans):
         s = s.replace(f'@@MATHSPAN{i}@@', span)
     return s
 
+
+    """Split a BibTeX author field into individual authors.
+    
+        BibTeX conventionally separates people with the word ``and``. The
+        expression requires whitespace around it so that the word inside a
+        corporate name is less likely to be split accidentally."""
 def split_authors(s): return [x.strip() for x in re.split(r'\s+and\s+', s or '') if x.strip()]
 
 def author_name(s):
+
+    """Format one full author name as initials followed by surname.
+    
+        Supports the common BibTeX forms ``Surname, Given Names`` and
+        ``Given Names Surname``. This is used for the full bibliography entries."""
     s = tex_to_md(s)
     if ',' in s:
         surname, given = [x.strip() for x in s.split(',', 1)]
@@ -359,6 +473,12 @@ def author_name(s):
     return (words[0][0] + '. ' + ' '.join(words[1:])) if len(words) > 1 else s
 
 def author_list(entry):
+
+    """Format all authors in a BibTeX entry for a full reference.
+    
+        Up to three authors are listed; longer author lists are shortened to the
+        first author followed by ``et al.``. Three-author lists use an Oxford
+        comma."""
     names = split_authors(entry.get('author',''))
     if not names: return 'Unknown author'
     if len(names) > 3: return author_name(names[0]) + ' et al.'
@@ -389,7 +509,8 @@ def author_surname(raw):
         i -= 1
     return ' '.join(words[i:])
 
-def short_author_year(key, bib):
+def short_author_year(key, bib, doi_override=None):
+    """Format a compact surname/year label, with a DOI link when available."""
     entry = bib.get(key, {})
     authors = split_authors(entry.get('author', ''))
     surnames = [author_surname(a) for a in authors]
@@ -404,9 +525,21 @@ def short_author_year(key, bib):
     else:
         label = ', '.join(surnames[:-1]) + ', and ' + surnames[-1]
     year = tex_to_md(entry.get('year', '').strip())
-    return f'{label} ({year})' if year else label
+    doi = strip_outer_tex_group(doi_override or entry.get('doi', '')).strip()
+    if year and doi:
+        return f'{label} ({year}, [doi](https://doi.org/{doi}))'
+    if year:
+        return f'{label} ({year})'
+    return label
 
 def reference(key, bib, title=True, doi_override=None):
+
+    """Format one complete bibliography entry from the BibTeX database.
+    
+        The full author list, journal, volume, first page, year, title, and DOI are
+        assembled when those fields exist. ``title=False`` omits the title; a
+        row-level DOI override takes precedence over the BibTeX DOI. Missing keys
+        are represented explicitly rather than causing a crash."""
     e = bib.get(key)
     if not e: return f'**Missing BibTeX entry:** `{key}`'
     bits = [author_list(e)]
@@ -426,16 +559,31 @@ def reference(key, bib, title=True, doi_override=None):
     return result
 
 
+# ---------------------------------------------------------------------------
+# Export orchestration
+# ---------------------------------------------------------------------------
 def main():
+
+    """Run the complete export from the two source files to a Markdown file.
+    
+        Command-line arguments optionally select the LaTeX input, BibTeX input,
+        and Markdown output paths. The source files are read afresh on every run;
+        no table rows or references are stored in this Python script.
+    
+        The function also gathers diagnostics and returns a process exit code:
+        zero means the export completed, while input/structure errors return 2."""
+    # Defaults are relative to the script's own folder, not the shell's
+    # current working directory. This lets the script be run from elsewhere.
     base = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description='Export the timeline table and bibliography to Markdown.')
     ap.add_argument('--tex', default=str(base/'Superconductivity_Timeline_table.tex'))
     ap.add_argument('--bib', default=str(base/'SCtimeline_refs.bib'))
-    ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table.md'))
+    ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table_v8.md'))
     args = ap.parse_args()
     texpath, bibpath, outpath = map(Path, (args.tex,args.bib,args.out))
     for p in (texpath,bibpath):
         if not p.is_file(): print(f'ERROR: cannot find {p}', file=sys.stderr); return 2
+    # utf-8-sig accepts ordinary UTF-8 and also removes a UTF-8 BOM if present.
     source = strip_comments(texpath.read_text(encoding='utf-8-sig'))
     bib = parse_bibtex(bibpath.read_text(encoding='utf-8-sig'))
     try: rows = extract_table(source)
@@ -452,6 +600,9 @@ def main():
             family_labels[vals[0]] = vals[1]; family_shapes[vals[0]] = vals[2]
         except ValueError: pass
 
+    # Build the citation list in first-appearance order. This order controls
+    # the footnote numbering in the Markdown file. Missing keys are collected
+    # now so the export can still be produced with an explicit warning.
     keys, missing, warnings = [], [], []
     for row in rows:
         candidates = []
@@ -462,8 +613,22 @@ def main():
         for key in candidates:
             if key not in keys: keys.append(key)
             if key not in bib and key not in missing: missing.append(key)
+    # Number unique BibTeX keys in first-appearance order. Repeated citations
+    # deliberately reuse the same number and therefore the same footnote.
     numbers = {key:i+1 for i,key in enumerate(keys)}
 
+    # A DOI may be supplied in the table row as well as in the .bib file.
+    # Prefer the first explicit row DOI for that key in both short and full refs.
+    row_dois = {}
+    for row in rows:
+        key = row.get('citelabel', '').strip()
+        doi = strip_outer_tex_group(row.get('doi', '')).strip()
+        if key and doi and key not in row_dois:
+            row_dois[key] = doi
+
+    # Convert the citation macros embedded in individual table fields.
+    # The complete formatted reference is emitted once at the bottom of the
+    # Markdown file; table cells contain a footnote marker and short label.
     def replace_cites(text):
         # Collapse \cite{key}~\fullcite{key} (and the without-title variant)
         # into one cite command; the complete reference lives in one footnote.
@@ -481,9 +646,10 @@ def main():
                 if cmd == 'citeauthor':
                     rendered.append(author_list(bib.get(key, {})))
                 else:
-                    rendered.append(f'[^{numbers.get(key, "?")}]' + short_author_year(key, bib))
+                    rendered.append(f'[^{numbers.get(key, "?")}]&nbsp;' + short_author_year(key, bib, row_dois.get(key)))
             return ', '.join(rendered)
         return pattern.sub(sub, text)
+    # All ordinary text cells pass through the same citation and TeX converter.
     def val(s): return tex_to_md(replace_cites(s or ''))
     def cell(s): return s.replace('|',r'\|').replace('\n',' ').strip()
 
@@ -493,9 +659,14 @@ def main():
         if mo.isdigit() and 1<=int(mo)<=12:
             result=f'{y}-{int(mo):02d}' + (f'-{int(d):02d}' if d.isdigit() else '')
         else: result=y
-        if row.get('datenote'): result += ' ('+val(row['datenote'])+')'
+        if row.get('datenote'):
+            # Secondary publication-date information belongs on a separate,
+            # visually subordinate line, without added parentheses.
+            result += '<br><small>' + val(row['datenote']) + '</small>'
         return result
 
+    # Assemble Markdown as a list of lines. Joining once at the end is simpler
+    # and more efficient than repeatedly writing or concatenating a file.
     out=['# Superconductivity timeline: data-point table','',
          'This table accompanies the superconductivity timeline figure. It lists the reported data points and the information used to place and classify them.','',
          '## Marker legend','',
@@ -504,6 +675,7 @@ def main():
          '- **In question (`inq`)** — a dashed/outlined marker used for a questionable or not-yet-established assignment.','',
          'References use linked footnote markers followed by compact author–year labels; each full reference is listed once below.','',
          '**Status:** ✓ verified; ○ to check; ⚑ decision pending. Any following text describes the remaining task.','']
+    # Preserve the order in which families first occur in the source.
     grouped=OrderedDict()
     for row in rows: grouped.setdefault(row.get('family','other').strip(),[]).append(row)
     for fam, items in grouped.items():
@@ -527,7 +699,7 @@ def main():
             key=r.get('citelabel','').strip()
             # One footnote per unique BibTeX key; compact surname-year text
             # follows the superscript marker without an intervening space.
-            ref = (f'[^{numbers[key]}]' + short_author_year(key, bib) if key in numbers else '')
+            ref = (f'[^{numbers[key]}]&nbsp;' + short_author_year(key, bib, row_dois.get(key)) if key in numbers else '')
             if r.get('refnote'): ref += ' ' + val(r['refnote'])
             notes=val(r.get('notes') or r.get('shortnote',''))
             status=val(r.get('status',''))
@@ -535,19 +707,18 @@ def main():
             if r.get('todo'): status += (' ' if status else '')+val(r['todo'])
             out.append('| '+' | '.join(cell(x) for x in [r.get('marker',''),material,date(r),tc,criterion,ref,notes,status])+' |')
         out.append('')
-    # GitHub-style footnote definitions provide the full references and the
-    # automatic backlinks to each marker in the Reference column.
-    row_dois = {}
-    for row in rows:
-        k = row.get('citelabel', '').strip()
-        d = strip_outer_tex_group(row.get('doi', '')).strip()
-        if k and d and k not in row_dois: row_dois[k] = d
+    # Write exactly one full reference per unique key. GitHub links every
+    # repeated marker to this definition and provides a backlink automatically.
     for key in keys: out.append(f'[^{numbers[key]}]: {reference(key,bib,True,doi_override=row_dois.get(key) or None)}')
-    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown_v7.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
+    out += ['', '---','',f'*Generated with the `export_timeline_table_markdown.py` script using `{texpath.name}` and `{bibpath.name}`. Run the script again to incorporate changes to either source file.*','']
     outpath.parent.mkdir(parents=True,exist_ok=True)
     outpath.write_text('\n'.join(out),encoding='utf-8')
 
-    # Diagnostics: fields, citation resolution, source macros used in actual data.
+    # Diagnostics: check the source records after writing the output. These
+    # checks are deliberately warnings: an unfamiliar field or macro may be
+    # intentional, but it should be brought to the user's attention.
+    # Diagnostics cover field names, required values, BibTeX keys, and macros
+    # found in the actual table data (not every macro in the full TeX document).
     for i,r in enumerate(rows,1):
         unknown=set(r)-FIELDS
         if unknown: warnings.append(f'Row {i} ({r.get("material","?")}): unknown fields {sorted(unknown)}')
