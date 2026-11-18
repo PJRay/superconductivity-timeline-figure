@@ -53,8 +53,15 @@ def strip_comments(text):
     for line in text.splitlines():
         out, i = [], 0
         while i < len(line):
-            if line[i] == '%' and (i == 0 or line[i-1] != '\\'):
-                break
+            if line[i] == '%':
+                # A percent sign starts a comment unless preceded by an odd number of consecutive backslashes.
+                nbs = 0
+                k = i - 1
+                while k >= 0 and line[k] == '\\':
+                    nbs += 1
+                    k -= 1
+                if nbs % 2 == 0:
+                    break
             out.append(line[i]); i += 1
         lines.append(''.join(out))
     return '\n'.join(lines)
@@ -192,6 +199,13 @@ def extract_table(source):
 # This is a small purpose-built reader, not a complete BibTeX implementation.
 # It understands the entry and field forms used in SCtimeline_refs.bib,
 # including nested braces and quoted values.
+# Suggestion for a todo later: If the .bib file accidentally contains the same 
+# key twice, the later entry silently overwrites the earlier one. That could 
+# lead to a reference changing without an obvious explanation. Consider adding 
+# a duplicate-key warning.
+# Another suggestion for a todo later: : If the BibTeX parser encounters an 
+# unclosed entry or an unexpected field, it can stop parsing without explicitly 
+# reporting the problem. Make it report it.
 def parse_bibtex(text):
     """Read BibTeX entries and nested braced/quoted field values."""
     entries, i, n = {}, 0, len(text)
@@ -590,7 +604,9 @@ def main():
     except ValueError as e: print('ERROR:',e,file=sys.stderr); return 2
 
     # Derive family labels and marker shapes from the current source, rather than
-    # maintaining a second hard-coded family list in the exporter.
+    # maintaining a second hard-coded family list in the exporter. 
+    # Note that family_shapes (the markers) are not used in the Markdown export, 
+    # but they are retained for future use if needed.
     family_labels, family_shapes = {}, {}
     for m in re.finditer(r'\\SCdeffamily\s*', source):
         try:
