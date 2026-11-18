@@ -695,7 +695,7 @@ def main():
             if pressure:
                 # Keep the pressure unit attached to its value with a
                 # non-breaking space, so 'GPa' cannot wrap onto a new line.
-                tc += (' ' if tc else '') + '@ ' + pressure + '&nbsp;GPa'
+                tc += (' ' if tc else '') + '<br><small>@' + pressure + '&nbsp;GPa</small>'
             elif tc and not re.search(r'\bK\b',tc):
                 tc += ' K'
             criterion=val(r.get('crit',''))
