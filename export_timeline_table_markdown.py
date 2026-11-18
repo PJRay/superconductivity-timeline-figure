@@ -342,7 +342,7 @@ def normalise_accents(s):
     return s
 
 
-def convert_mixed_chemical_math(s):
+def convert_mixed_chemical_math_old(s):
     """Convert La$_{...}$Ba$_x$... formula fragments to text + subscripts."""
     element = r'[A-Z][a-z]?'
     sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
@@ -360,6 +360,38 @@ def convert_mixed_chemical_math(s):
                 if inner.startswith('{') and inner.endswith('}'):
                     inner = inner[1:-1]
                 pieces.append(_subscript_html(inner))
+        return ''.join(pieces)
+
+    return pattern.sub(convert, s)
+
+# this version should be able to recognize underscore numbers following parentheses, too
+def convert_mixed_chemical_math(s):
+    """Convert mixed chemical formulae such as La$_{2-x}$Sr$_x$CuO$_4$."""
+    element = r'[A-Z][a-z]?'
+    sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
+
+    # A formula unit can be either an element symbol or a parenthesised
+    # group of element symbols, optionally followed by a subscript.
+    unit = r'(?:' + element + r'|\([^()]*\))' + sub
+    pattern = re.compile(unit + r'(?:' + unit + r')+')
+
+    def convert(match):
+        text = match.group(0)
+
+        # Convert subscripts following either element symbols or groups.
+        token = re.compile(r'(' + element + r'|\([^()]*\))(' + sub + r')')
+        pieces = []
+
+        for item in token.finditer(text):
+            symbol, raw_sub = item.group(1), item.group(2)
+            pieces.append(symbol)
+
+            if raw_sub:
+                inner = raw_sub[2:-1]
+                if inner.startswith('{') and inner.endswith('}'):
+                    inner = inner[1:-1]
+                pieces.append(_subscript_html(inner))
+
         return ''.join(pieces)
 
     return pattern.sub(convert, s)
