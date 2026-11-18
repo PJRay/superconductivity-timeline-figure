@@ -45,6 +45,8 @@ The bibliography file `SCtimeline_refs.bib` contains all the references used to 
 
 The compiled PDF of the `Superconductivity_Timeline_table.tex` document is also kept up to date in this repository, for an easy overview.
 
+The script `export_timeline_table_markdown.py` generates a Markdown format file, called `Superconductivity_Timeline_table.md`, directly from the `.tex` file, for easy sharing on pages with Markdown code use (for example Wikimedia Commons). The PDF file will always have a bit more options for information density and nicer layout, though.
+
 ### LaTeX background files
 The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
 They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
