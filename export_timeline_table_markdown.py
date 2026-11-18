@@ -578,7 +578,7 @@ def main():
     ap = argparse.ArgumentParser(description='Export the timeline table and bibliography to Markdown.')
     ap.add_argument('--tex', default=str(base/'Superconductivity_Timeline_table.tex'))
     ap.add_argument('--bib', default=str(base/'SCtimeline_refs.bib'))
-    ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table_v8.md'))
+    ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table.md'))
     args = ap.parse_args()
     texpath, bibpath, outpath = map(Path, (args.tex,args.bib,args.out))
     for p in (texpath,bibpath):
@@ -692,8 +692,12 @@ def main():
                     detail_raw = chemical_formula_to_text(detail_raw)
                 material += '<br><small>'+val(detail_raw)+'</small>'
             tc=val(r.get('Tc','')); pressure=val(r.get('pressure',''))
-            if pressure: tc += (' ' if tc else '') + '@ '+pressure+' GPa'
-            elif tc and not re.search(r'\bK\b',tc): tc += ' K'
+            if pressure:
+                # Keep the pressure unit attached to its value with a
+                # non-breaking space, so 'GPa' cannot wrap onto a new line.
+                tc += (' ' if tc else '') + '@ ' + pressure + '&nbsp;GPa'
+            elif tc and not re.search(r'\bK\b',tc):
+                tc += ' K'
             criterion=val(r.get('crit',''))
             if r.get('critalt'): criterion += ('; ' if criterion else '')+val(r['critalt'])
             key=r.get('citelabel','').strip()
