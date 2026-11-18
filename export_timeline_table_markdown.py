@@ -341,55 +341,46 @@ def normalise_accents(s):
     s = re.sub(r'\{([äöüÄÖÜáéíóúÁÉÍÓÚàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛñÑçÇ])\}', r'\1', s)
     return s
 
-
-def convert_mixed_chemical_math_old(s):
-    """Convert La$_{...}$Ba$_x$... formula fragments to text + subscripts."""
-    element = r'[A-Z][a-z]?'
-    sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
-    pattern = re.compile(r'(?:' + element + sub + r'){2,}')
-
-    def convert(match):
-        text = match.group(0)
-        token = re.compile(r'(' + element + r')(' + sub + r')')
-        pieces = []
-        for item in token.finditer(text):
-            symbol, raw_sub = item.group(1), item.group(2)
-            pieces.append(symbol)
-            if raw_sub:
-                inner = raw_sub[2:-1]
-                if inner.startswith('{') and inner.endswith('}'):
-                    inner = inner[1:-1]
-                pieces.append(_subscript_html(inner))
-        return ''.join(pieces)
-
-    return pattern.sub(convert, s)
-
-# this version should be able to recognize underscore numbers following parentheses, too
 def convert_mixed_chemical_math(s):
-    """Convert mixed chemical formulae such as La$_{2-x}$Sr$_x$CuO$_4$."""
+    """Convert mixed chemical formulae, including parenthesised groups.
+
+    Examples:
+        La$_{2-x}$Sr$_x$CuO$_4$
+        (Y$_{1-x}$Ba$_x$)$_2$CuO$_{4+\\delta}$
+        (La,Pr)$_3$Ni$_2$O$_7$ film
+    """
     element = r'[A-Z][a-z]?'
     sub = r'(?:\$_\{[^$]*\}\$|\$_[A-Za-z0-9.+-]+\$)?'
 
-    # A formula unit can be either an element symbol or a parenthesised
-    # group of element symbols, optionally followed by a subscript.
-    unit = r'(?:' + element + r'|\([^()]*\))' + sub
+    # A formula unit is either an element symbol or a parenthesised group,
+    # optionally followed by a subscript.
+    unit = r'(?:\([^()]*\)|' + element + r')' + sub
+
+    # Require at least two consecutive formula units. This helps avoid
+    # interpreting unrelated mathematical expressions as chemical formulae.
     pattern = re.compile(unit + r'(?:' + unit + r')+')
 
-    def convert(match):
-        text = match.group(0)
+    # Split a recognised formula into its individual units.
+    token = re.compile(r'(\([^()]*\)|' + element + r')(' + sub + r')')
 
-        # Convert subscripts following either element symbols or groups.
-        token = re.compile(r'(' + element + r'|\([^()]*\))(' + sub + r')')
+    def convert(match):
         pieces = []
 
-        for item in token.finditer(text):
+        for item in token.finditer(match.group(0)):
             symbol, raw_sub = item.group(1), item.group(2)
+
+            # Recursively convert formulae inside parentheses.
+            if symbol.startswith('(') and symbol.endswith(')'):
+                symbol = '(' + convert_mixed_chemical_math(symbol[1:-1]) + ')'
+
             pieces.append(symbol)
 
             if raw_sub:
                 inner = raw_sub[2:-1]
+
                 if inner.startswith('{') and inner.endswith('}'):
                     inner = inner[1:-1]
+
                 pieces.append(_subscript_html(inner))
 
         return ''.join(pieces)
