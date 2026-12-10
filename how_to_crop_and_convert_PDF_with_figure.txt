@@ -15,11 +15,12 @@ SVG (using pdftocairo, another install from miktex) note though that this one tu
 instead doing the conversion with inkscape like this, should keep the text:
   "C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_cropped.pdf --export-type=svg --export-filename=Superconductivity_Timeline_figure_converted_withtext.svg --export-text-to-path=false
 
-PNG at 900 DPI (using Ghostscript):
+PNG at 900 DPI (using Ghostscript):  (actually, this one is ugly when zooming in...)
   "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_converted.png Superconductivity_Timeline_figure_cropped.pdf
 
 to keep transparency:
   "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_converted_transp.png Superconductivity_Timeline_figure_cropped.pdf
+  
 
 
 
