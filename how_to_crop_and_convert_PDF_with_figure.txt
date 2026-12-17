@@ -29,7 +29,16 @@ Specific file versions used in places
 
 Version for Wikipedia
 -------------------------------------------
-The Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg version (file still exists in the 'archived files' folder) is the one I put on Wikipedia in June 2026
+The 
+  Superconductivity_Timeline_figure_2026vs3-withPressure-whiteBackground_withtext.svg 
+version (file still exists in the 'archived files' folder) is the one I put on Wikipedia in June 2026
+
+This was updated in December 2026, with the version called 
+  Superconductivity_Timeline_figure_2026vs6-withPressure-greyBackground_withtext.svg
+generated with the code:
+  pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs6-withPressure-greyBackground.pdf  Superconductivity_Timeline_figure_2026vs6-withPressure-greyBackground_cropped.pdf
+  "C:\Program Files\Inkscape\bin\inkscape.com" Superconductivity_Timeline_figure_2026vs6-withPressure-greyBackground_cropped.pdf --export-type=svg --export-filename=Superconductivity_Timeline_figure_2026vs6-withPressure-greyBackground_withtext.svg --export-text-to-path=false
+
 
 
 Version to show off in README.md on GitHub:
