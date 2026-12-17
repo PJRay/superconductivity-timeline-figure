@@ -38,7 +38,7 @@ Compiled with a white background and the grey areas, too, plus all of the option
   \showlegendsetting{yes}
   \shownoteboxsetting{yes}
   \showscalemarkerssetting{yes}
-  \ShowPressureValues{true}
+  \ShowPressureValues{false}
   \FillBackground{true}
   \FillBackgroundGreys{true}
 Then convert with the following commands in cmd:
