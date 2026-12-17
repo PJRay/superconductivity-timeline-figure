@@ -85,4 +85,8 @@ pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_2026vs4-withPressur
 "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_transp.png    Superconductivity_Timeline_figure_2026vs4-noPressure-onlygreyBackground_cropped.pdf
 "C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r900 -sOutputFile=Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_transp.png  Superconductivity_Timeline_figure_2026vs4-withPressure-onlygreyBackground_cropped.pdf
 
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_nopressure.pdf Superconductivity_Timeline_figure_nopressure_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_nopressure_cropped.png Superconductivity_Timeline_figure_nopressure_cropped.pdf
+pdfcrop --hires --margin 1 Superconductivity_Timeline_figure_pressure.pdf Superconductivity_Timeline_figure_pressure_cropped.pdf
+"C:\Program Files\gs\gs10.01.1\bin\gswin64c.exe" -dBATCH -dNOPAUSE -sDEVICE=png16m -r900 -sOutputFile=Superconductivity_Timeline_figure_pressure_cropped.png Superconductivity_Timeline_figure_pressure_cropped.pdf
 

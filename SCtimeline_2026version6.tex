@@ -1,7 +1,7 @@
 % Superconductor Timeline Figure (PSTricks)
 % =======================================================================================================================================================
 % Version:        2026 version 6
-% Last update:    December 11, 2026
+% Last update:    December 17, 2026
 % Author:         Pia Jensen Ray
 %
 % DESCRIPTION
@@ -170,6 +170,7 @@
 %   - Removed RbV_3Sb_5, since it overlaps so much with KV_3Sb_5 - this was also done in the Edward figure update suggestion (though I'm keeping the entry in the data table, with a comment about this!)
 %   - Changed a few other values a little bit, while doing more detailed literature reviews (for example, setting Hg to 4.19 instead of 4.2 K, correcting some months to first-online-available dates instead of issue dates, etc.)
 %   - Added the PQP-treated HgBaCaCuO ambient cuprate result from 2026
+%   - Added in >270 K La-Sc-H result from December 2026
 %   - 
 %   
 %   
@@ -196,7 +197,7 @@
 %\psset{xunit=0.1111\plotwidth,yunit=0.002941\plotwidth}
 \psset{xunit=0.1111\plotwidth,yunit=0.0032\plotwidth}
 
-\def\xmax{11.45}% 11.4 corresponds to 2027
+\def\xmax{11.5}% 11.4 corresponds to 2027
 \def\ymax{250}% 250 is 300 K, previously I had it all the way up at 255
 \def\xmaxHALF{5.6}
 \def\ymaxHALF{125}
@@ -677,23 +678,23 @@
     
       % the horizontal special dashed line
       %\def\ygridval{125} \multido{\r=0.2+0.1}{111}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
-      \def\ygridval{125} \multido{\r=0.125+0.125}{90}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
+      \def\ygridval{125} \multido{\r=0.125+0.125}{91}{\rput(\r,\ygridval){\psline(-1.25pt,0)(1.25pt,0)}}
       
       % the vertical special dashed line
       \def\xgridval{ 2} \multido{\r=5+5}{49}{\rput(\xgridval,\r){\psline(0,-1.25pt)(0,1.25pt)}}
     }
     
     % horizontal grid lines 
-    \def\ygridval{ 25} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{ 50} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{ 75} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{100} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    %\def\ygridval{125} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{150} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{175} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{200} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    \def\ygridval{225} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
-    %\def\ygridval{250} \multido{\r=0.2+0.1}{111}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 25} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 50} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{ 75} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{100} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    %\def\ygridval{125} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{150} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{175} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{200} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    \def\ygridval{225} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
+    %\def\ygridval{250} \multido{\r=0.2+0.1}{112}{\psdot(\r,\ygridval)}
     
     % vertical grid lines 
     \def\xgridval{ 1} \multido{\r=4.16666666667+4.16666666667}{58}{\psdot(\xgridval,\r)}  %\def\xgridval{ 1} \multido{\r=5+5}{50}{\psdot(\xgridval,\r)}
@@ -1013,6 +1014,9 @@
 %          - PRL issued an Expression of Concern in December 2023 (DOI:10.1103/PhysRevLett.131.239902) 
 %          - Retracted the paper in June 2024 (DOI:10.1103/PhysRevLett.132.249901). 
 %\rput(10.2,231){\superconductordot \uput[135](0.1,0){\textlabel{\ce{Y-Pd-H}\pressure{182~GPa}}} }%    %PRL, Snider 2021, DOI:10.1103/PhysRevLett.126.117003
+
+% La-Sc-H
+\SCrput{\SCyearmonth{2026}{12}}{270}{\superconductordotPRESSURE}[165][5pt]{\textlabel{\ce{LaSc_2H_{24}}\pressure{200~GPa}}}
 
 
 
