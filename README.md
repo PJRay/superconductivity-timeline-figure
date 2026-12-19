@@ -51,6 +51,8 @@ The script `export_timeline_table_markdown.py` generates a Markdown format file,
 The files `PJRthesis.cls`, `PJRbst.bst`, `PJRfncychap.sty`, and `macros.tex` are all old files belonging to my PhD thesis class, which defines looks and macros that I use in many of my figures. 
 They are called from the main file, and could probably be replaced with shorter, simpler files, if I ever felt like making things more consise. 
 
+Note that all of these files currently call way more packages and do way more settings than what is needed for this project. I have not had the time to clean this up, yet.
+
 In addition, the file `SCtimeline_project.tcp` is a TeXnicCenter project file, for more efficient editing of the project.
 
 ### Other files
