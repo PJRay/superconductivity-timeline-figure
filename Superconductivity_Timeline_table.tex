@@ -18,9 +18,11 @@
 % NEEDS
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
 % PJRthesis.cls and macros.tex (same as Superconductivity_Timeline_figure.tex).
-% Does NOT need the SCtimeline_YYYYversionX.tex file: the color and marker definitions below are copies of the ones in that file (see the two COPIED 
-% blocks) -- keep them in sync if the figure changes them!
-% Compile twice, so that the per-family counts in the key and in the family rows are filled in.
+% Also needs the figure file SCtimeline_2026version6.tex, which is \input in the "Figure example" box on the first page (search for the
+% \scalebox{0.35}{\input{...}} line). The color and marker definitions below are copies of the ones in the main figure file and in that file (see the
+% two COPIED blocks) -- keep them in sync if the figure changes them, and update the \input line when the figure version changes!
+% Compile with latex, bibtex, latex, latex: bibtex fills in the reference list (backend=bibtex), and the extra latex runs fill in the per-family
+% counts in the key and in the family rows.
 %
 % HOW TO ADD A DATA POINT
 % -------------------------------------------------------------------------------------------------------------------------------------------------------
