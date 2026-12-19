@@ -1,0 +1,53 @@
+%% macros_min.tex -- condensed replacement for macros.tex (3285 lines)
+%%
+%% Of the whole macros.tex, the timeline figure (SCtimeline_2026version6.tex) uses exactly two things (the table document adds \fullcite):
+%%   \Tc            critical temperature symbol, used in the note box:  $\Tc$
+%%   \gridlinecolor only referenced in a branch that is NOT taken when \SCtimelineStandardGridColor is defined
+%%                  (the main file defines it), but kept so the figure file also works without that definition.
+\newcommand{\TC}{T_\text{c}}\let\Tc\TC
+\newcommand{\gridlinecolor}{Black}
+
+%%   \fullcite  citation command used in the table document: biblatex's \fullcite with url, doi, pages, issue, number, editors, city
+%%              etc. removed (copied from macros.tex lines 2292-2331). Only defined when biblatex is loaded (class option 'table').
+\makeatletter
+\@ifpackageloaded{biblatex}{%
+\DeclareCiteCommand{\fullcite}
+  {\usebibmacro{prenote}}
+  {\clearfield{url}%
+   \clearfield{doi}%
+   \clearfield{pages}%
+   \clearfield{issue}%
+   \clearfield{number}%
+   \clearfield{pagetotal}%
+   \clearfield{edition}%
+   \clearfield{isbn}%
+   \clearlist{isbn}%
+   \clearlist{editor}%
+   \clearname{editor}%
+   \clearlist{editora}%
+   \clearlist{editorb}%
+   \clearlist{editorc}%
+   \clearfield{editortype}%
+   \clearfield{editoratype}%
+   \clearfield{editorbtype}%
+   \clearfield{editorctype}%
+   \clearfield{urldate}%
+   \clearfield{city}%
+   \clearlist{location}%
+   \clearfield{address}%
+   \ifkeyword{master_thesis}{}{\clearlist{institution}}%
+   \ifkeyword{master_report}{}{\clearlist{institution}}%
+   \clearfield{labelyear}%
+   \clearfield{urldate}%
+   \clearfield{urlyear}%
+   \clearfield{urlmonth}%
+   \usedriver
+     {\DeclareNameAlias{sortname}{default}}
+     {\thefield{entrytype}}
+   \ifkeyword{master_website}{(URL in Bibliography)}{}
+  }
+  {\multicitedelim}
+  {\usebibmacro{postnote}}
+}{}
+\makeatother
+\endinput
