@@ -2,7 +2,7 @@
 %%
 %% Use:  \documentclass[final,biblatex,colorlinks,showsubbibsintoc,smallbib,OldScience]{PJRfigure}
 %% The original PJRthesis options may be left in the \documentclass line: only the colour options (UCPH, BrightUCPH, OldScience,
-%% BrightOldScience, Science) do anything here, all other options are silently ignored. Extra option: 'nolucida' falls back
+%% BrightOldScience, Science) do anything here, all other options are silently ignored. Extra options: 'charter' uses the free Charter text font instead of Lucida, 'nolucida' falls back
 %% to Computer Modern (useful when the Lucida fonts are not installed - but then the text in the figure looks different!).
 %%
 %% Compile as before: latex -> dvips -> ps2pdf (PSTricks).
@@ -20,6 +20,7 @@
 % ---------------------------------------------------------------------------------------------------------------------------------
 % Options: colour scheme (same names and meaning as in PJRthesis.cls); everything else is ignored
 \newif\ifPJR@lucida \PJR@lucidatrue
+\newif\ifPJR@charter \PJR@charterfalse
 \newif\ifPJR@table \PJR@tablefalse
 \newif\ifPJR@colorlinks \PJR@colorlinksfalse
 \def\PJR@colorchoice{newgreen}                       % PJRthesis default
@@ -29,6 +30,7 @@
 \DeclareOption{BrightOldScience}{\def\PJR@colorchoice{supergreen}}
 \DeclareOption{Science}{         \def\PJR@colorchoice{newgreen}}
 \DeclareOption{nolucida}{\PJR@lucidafalse}
+\DeclareOption{charter}{\PJR@lucidafalse\PJR@chartertrue}
 \DeclareOption{table}{\PJR@tabletrue}
 \DeclareOption{colorlinks}{\PJR@colorlinkstrue}   % only has an effect together with 'table' (links need hyperref)
 \DeclareOption*{}
@@ -147,6 +149,7 @@
   \DeclareEncodingSubset{TS1}{hlh}{1}
 \else
   \RequirePackage[T1]{fontenc}            % fallback (option 'nolucida'): Computer Modern, but still T1-encoded as in the Lucida setup
+  \ifPJR@charter\RequirePackage{charter}\fi   % option 'charter': Bitstream Charter as a free, Lucida-like text font (part of psnfss)
 \fi
 \linespread{1.2}                         % line spacing of the final layout (affects the two-line tabular in the note box)
 
