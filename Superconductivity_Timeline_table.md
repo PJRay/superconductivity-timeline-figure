@@ -226,4 +226,4 @@ References use linked footnote markers followed by compact author–year labels;
 
 ---
 
-*Generated with the `export_timeline_table_markdown.py` script using `Superconductivity_Timeline_table.tex` and `SCtimeline_refs.bib`. Run the script again to incorporate changes to either source file.*
+*Generated with the `export_timeline_table_markdown.py` script using `SCtimeline_table_content.tex` and `SCtimeline_refs.bib`. Run the script again to incorporate changes to either source file.*
