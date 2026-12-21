@@ -38,13 +38,18 @@
 *.xdv
 
 
-# Generated output for this particular figure
+# Generated output for particular compiles
 # -----------------------------------------------------
 
 /Superconductivity_Timeline_figure.pdf
 /Superconductivity_Timeline_figure.ps
 
 /Superconductivity_Timeline_table.ps
+
+/Superconductivity_Timeline_figure_min.pdf
+/Superconductivity_Timeline_figure_min.ps
+/Superconductivity_Timeline_table_min.pdf
+/Superconductivity_Timeline_table_min.ps
 
 
 # Archived files
