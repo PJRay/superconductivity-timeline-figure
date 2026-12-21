@@ -613,7 +613,7 @@ def main():
     # current working directory. This lets the script be run from elsewhere.
     base = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description='Export the timeline table and bibliography to Markdown.')
-    ap.add_argument('--tex', default=str(base/'Superconductivity_Timeline_table.tex'))
+    ap.add_argument('--tex', default=str(base/'SCtimeline_table_content.tex'))
     ap.add_argument('--bib', default=str(base/'SCtimeline_refs.bib'))
     ap.add_argument('--out', default=str(base/'Superconductivity_Timeline_table.md'))
     args = ap.parse_args()
